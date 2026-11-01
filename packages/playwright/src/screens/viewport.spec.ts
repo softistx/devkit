@@ -26,6 +26,10 @@ function fakePage(
 			sizes.push(next);
 		},
 		evaluate: async () => 0,
+		evaluateHandle: async () => ({
+			evaluate: async () => undefined,
+			dispose: async () => undefined,
+		}),
 		screenshot: async () => {
 			sizes.push(size);
 			if (fail) throw new Error('screenshot failed');
