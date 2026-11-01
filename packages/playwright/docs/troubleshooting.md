@@ -1123,8 +1123,9 @@ its full text in a `title` or `aria-label`, or leave the box out:
 ```
 
 The height is judged by where the text itself is drawn: an absolutely positioned
-pseudo-element that sticks out of a clipped box (a tap-area extension) is not text
-and is not reported.
+pseudo-element that sticks out of a box (a tap-area extension) is not text
+and is not reported. A false report caused by such an `::after` goes away after
+upgrading to this patch.
 
 `expectNoTextOverflow(page, { exclude: '.marquee' })` leaves a box out. A text
 under a CSS `transform`, `scale` or `rotate`, in shadow DOM or in an iframe is
