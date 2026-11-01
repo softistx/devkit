@@ -4,6 +4,7 @@ import type { Page, PageScreenshotOptions, TestInfo } from '@playwright/test';
 import { nextFrames, settled } from '../helpers/frames';
 import { screensDir, screensMetadata } from './dir';
 import { type FixedElements, withFixedElements } from './fixed-elements';
+import { restoreScroll, type SavedScroll, scrollToTop } from './scroll';
 import { reapplyPointer } from './with-pointer';
 import { type ScreenViewport, withViewport } from './with-viewport';
 
@@ -64,7 +65,9 @@ function hiddenHeight(page: Page): Promise<number> {
  * path. An app shell as tall as the viewport, whose content scrolls
  * inside it, stops a plain full-page screenshot at the fold: the viewport is
  * stretched until no inner scroll container hides anything, the shot taken,
- * then the viewport put back and the page left to settle.
+ * then the viewport put back and the page left to settle. The page and every
+ * scrolled box are scrolled to the top for the shot (a sticky header is laid
+ * out at the current offset) and their scroll is restored afterwards.
  *
  * Animations are finished and disabled and the caret hidden; the rest (data,
  * clock, motion) is as deterministic as the spec makes it.
@@ -95,7 +98,11 @@ async function saveCurrentScreen(
 	mkdirSync(dirname(path), { recursive: true });
 	const viewport = page.viewportSize();
 	await settled(page);
+	let scroll: SavedScroll | undefined;
 	try {
+		// Sticky elements are laid out at the current scroll offset: from the
+		// top, the capture paints them where the page rests.
+		scroll = await scrollToTop(page, () => nextFrames(page));
 		for (let i = 0, size = viewport; size && i < maxGrowth; i++) {
 			const hidden = await hiddenHeight(page);
 			if (hidden <= 1) break;
@@ -115,12 +122,17 @@ async function saveCurrentScreen(
 			}),
 		);
 	} finally {
-		if (viewport) {
-			await page.setViewportSize(viewport);
-			// What reacts to a resize (a menu placed against its trigger)
-			// settles before the spec reads the page again.
-			await nextFrames(page);
-			await settled(page);
+		try {
+			if (viewport) {
+				await page.setViewportSize(viewport);
+				// What reacts to a resize (a menu placed against its trigger)
+				// settles before the spec reads the page again.
+				await nextFrames(page);
+				await settled(page);
+			}
+		} finally {
+			// Always runs, so the handle is disposed and the scroll put back.
+			if (scroll) await restoreScroll(scroll);
 		}
 	}
 	// A page taller than the viewport is captured beyond it, which turns the

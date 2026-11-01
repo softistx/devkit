@@ -1,5 +1,11 @@
 # @nxgt/playwright
 
+## 0.16.1
+
+### Patch Changes
+
+- [#135](https://github.com/softistx/nxgt-devkit/pull/135) [`47c2bc3`](https://github.com/softistx/nxgt-devkit/commit/47c2bc3758872a9eb95a33425f81621f0d2261c2) Thanks [@SteveGT96](https://github.com/SteveGT96)! - `saveScreen` scrolls the page and its scrolled boxes to the top before the full-page capture and restores them afterwards, so a sticky header is painted at the top of the page, not mid-page after a `focus()` has scrolled the page.
+
 ## 0.16.0
 
 ### Minor Changes

@@ -4,7 +4,9 @@ import { saveScreen } from '../../src/screens';
 
 // A 1200px page with a red 100px dock fixed to the bottom-left corner of a
 // 400px viewport: a full-page capture used to paint it at y = 300..400.
-const PAGE = `<style>body{margin:0;background:#fff}main{height:1200px}
+/** Without it a mobile project lays the page out 980px wide, zoomed out. */
+const META = '<meta name="viewport" content="width=device-width">';
+const PAGE = `${META}<style>body{margin:0;background:#fff}main{height:1200px}
 #dock{position:fixed;left:0;bottom:0;width:100px;height:100px;background:#f00}</style>
 <main>Content</main><div id="dock">Dock</div>`;
 
@@ -21,7 +23,7 @@ async function pixel(
 			const image = new Image();
 			image.src = `data:image/png;base64,${src}`;
 			await image.decode();
-			const scale = image.width / document.documentElement.clientWidth;
+			const scale = image.width / window.innerWidth;
 			const canvas = document.createElement('canvas');
 			canvas.width = image.width;
 			canvas.height = image.height;
@@ -80,7 +82,7 @@ test('a fixed element under a positioned ancestor lands at the end of the docume
 }, testInfo) => {
 	await page.setViewportSize({ width: 400, height: 400 });
 	await page.setContent(
-		`<style>body{margin:0}#wrap{position:relative;margin-top:50px;height:1200px}
+		`${META}<style>body{margin:0}#wrap{position:relative;margin-top:50px;height:1200px}
 #dock{position:fixed;left:0;bottom:0;width:100px;height:100px;background:#f00}</style>
 <div id="wrap"><div id="dock" style="color:blue"></div></div>`,
 	);
@@ -94,7 +96,10 @@ test('a fixed element under a positioned ancestor lands at the end of the docume
 	expect(await pixel(page, path, 50, 350)).toEqual(WHITE);
 	expect(await pixel(page, path, 50, 1170)).toEqual(RED);
 	const scale = testInfo.project.use.deviceScaleFactor ?? 1;
-	expect(readFileSync(path).readUInt32BE(20) / scale).toBe(scrollHeight);
+	expect(readFileSync(path).readUInt32BE(20) / scale).toBeCloseTo(
+		scrollHeight,
+		0,
+	);
 	expect(await page.locator('#dock').getAttribute('style')).toBe('color:blue');
 });
 
@@ -103,7 +108,7 @@ test('a fixed header stays at the top of the image', async ({
 }, testInfo) => {
 	await page.setViewportSize({ width: 400, height: 400 });
 	await page.setContent(
-		`<style>body{margin:0}main{height:1200px}
+		`${META}<style>body{margin:0}main{height:1200px}
 #bar{position:fixed;top:0;left:0;width:100px;height:40px;background:#f00}</style>
 <main>Content</main><div id="bar"></div>`,
 	);
@@ -141,7 +146,7 @@ test('a tall fixed element stays where the browser paints it', async ({
 }, testInfo) => {
 	await page.setViewportSize({ width: 400, height: 400 });
 	await page.setContent(
-		`<style>body{margin:0}main{height:1200px}
+		`${META}<style>body{margin:0}main{height:1200px}
 #side{position:fixed;top:40px;left:0;width:100px;height:360px;background:#f00}</style>
 <main>Content</main><div id="side"></div>`,
 	);
