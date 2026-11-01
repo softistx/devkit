@@ -53,7 +53,8 @@ test("defaults to the config's folder, saving only when its variable is 1", asyn
 test('captures a sticky header at its resting place, then restores the scroll', async ({
 	page,
 }, testInfo) => {
-	await page.setContent(`<style>body{margin:0}
+	await page.setContent(`<meta name="viewport" content="width=device-width">
+<style>body{margin:0}
 header{position:sticky;top:8px;height:40px;background:#f00}
 main{height:3000px}</style>
 <header>Header</header><main><input id="last"></main>`);
