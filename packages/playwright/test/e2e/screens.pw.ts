@@ -49,3 +49,31 @@ test("defaults to the config's folder, saving only when its variable is 1", asyn
 		),
 	);
 });
+
+test('captures a sticky header at its resting place, then restores the scroll', async ({
+	page,
+}, testInfo) => {
+	await page.setContent(`<meta name="viewport" content="width=device-width">
+<style>body{margin:0}
+header{position:sticky;top:8px;height:40px;background:#f00}
+main{height:3000px}</style>
+<header>Header</header><main><input id="last"></main>`);
+	// What a spec's `focus()` on the last input does: the page scrolls.
+	await page.evaluate(() => scrollTo(0, 1500));
+	// The page as it is when the screenshot is taken.
+	let atCapture: { scrollY: number; headerTop: number } | undefined;
+	const screenshot = page.screenshot.bind(page);
+	page.screenshot = async (options) => {
+		atCapture = await page.evaluate(() => ({
+			scrollY,
+			headerTop:
+				document.querySelector('header')?.getBoundingClientRect().top ?? -1,
+		}));
+		return screenshot(options);
+	};
+	await saveScreen(page, testInfo, 'sticky', {
+		dir: testInfo.outputPath('screens'),
+	});
+	expect(atCapture).toEqual({ scrollY: 0, headerTop: 8 });
+	expect(await page.evaluate(() => scrollY)).toBe(1500);
+});
