@@ -39,6 +39,9 @@ Nothing is planned yet.
 
 ## Shipped
 
+- **Fixed docks in full-page screens** — `fixed: 'end' | 'keep'` on
+  `saveScreen` (and `checkScreen`'s `save`): bottom-fixed docks and bars are
+  painted at the end of the image, where a user sees them, not over the middle.
 - **Coarse pointer for `checkScreen`** — `pointer: 'coarse'` judges a phone
   screen with a finger from a desktop Chromium project, so touch-only tap-target
   sizes are measured; other engines throw a clear error.

@@ -35,6 +35,7 @@ SCREENS=1 bunx playwright test e2e/screens --project=chromium --project=mobile-c
 ```ts
 type SaveScreenOptions = {
 	dir?: string;
+	fixed?: 'end' | 'keep'; // default 'end'
 	maxGrowth?: number; // default 5
 	screenshot?: Omit<PageScreenshotOptions, 'path'>;
 	viewport?: { width: number; height: number };
@@ -50,6 +51,7 @@ hold folders (`'auth/sign-in'`); a project without a name saves under
 | Option | Type | Default | Effect |
 | --- | --- | --- | --- |
 | `dir` | `string` | the config's `screens` folder, else `./playwright/screenshots` | The screens folder, relative to the config file. |
+| `fixed` | `'end' \| 'keep'` | `'end'` | What the full-page image does with `position: fixed` elements and bottom-stuck `sticky` ones. `'end'` shows them where a user sees them at the end of the scroll; `'keep'` leaves them where the browser paints them. See below. |
 | `maxGrowth` | `number` | `5` | How many times the viewport may grow to show nested scrolling content. |
 | `screenshot` | `PageScreenshotOptions` without `path` | `{}` | Passed to `page.screenshot`, over the defaults below. |
 | `viewport` | `{ width, height }` | the page's own | Resizes the page for the save, then restores the previous viewport in a `finally`, so a save that throws restores it too. |
@@ -66,6 +68,33 @@ header is laid out at the current scroll offset, so a page scrolled by a
 lists) see the page pass through offset 0. Scrolled elements inside shadow roots
 and iframes are not reset.
 Whatever else moves (data, the clock) is as deterministic as the spec makes it.
+
+### Fixed docks and sticky bars
+
+A full-page image is taller than the viewport, and the browser paints a
+`position: fixed` element (a floating action dock, a bottom bar) at its
+viewport position on it: over the middle of the page, covering content that is
+clear of it once the user has scrolled to the end. By default (`fixed: 'end'`)
+`saveScreen` moves each **short, bottom-anchored** fixed element (under half the
+viewport tall, its centre in the lower half) to `position: absolute` at the same distance from
+the bottom of the *document*, and puts a `sticky` element that has a `bottom`
+back in the flow, for the capture only; inline styles are restored in a
+`finally`. Tall fixed elements (sidebars, drawers, overlays, modals) and
+top-anchored headers are left alone (the capture already puts
+them at the top), as are hidden elements and fixed elements inside a
+`transform`, `filter`, `perspective` or `contain` ancestor. A page that fits
+the viewport is not touched.
+
+Limits: a moved dock is clipped by a positioned ancestor with `overflow:
+hidden` or `clip` that ends above the bottom of the document; the element's `transform` is dropped during the capture; z-index and
+stacking contexts are not recomputed; shadow DOM and iframes are not walked.
+**Existing full-page screens with a bottom-fixed element will differ** after
+upgrading: use `fixed: 'keep'` for the browser's own painting, or re-record.
+
+```ts
+await saveScreen(page, testInfo, 'list-phone', { viewport: { width: 390, height: 844 } });
+await saveScreen(page, testInfo, 'list-phone-raw', { fixed: 'keep' });
+```
 
 ### A phone screen inside a desktop pass
 
@@ -164,7 +193,7 @@ test('students list', async ({ page }, testInfo) => {
 | `max` | `5` | How many offending elements the sideways-scroll message lists (and the text-overflow and tap-target ones', unless `textOverflow` or `tapTargets` sets its own). |
 | `viewport` | the page's own | `{ width, height }`: the page is resized for the whole call, so the save and every check (sideways scroll, axe, text overflow, tap targets) judge that size, then the previous viewport is restored in a `finally`, also when a check throws. Wins over `save.viewport`. |
 | `pointer` | the project's own | `'coarse'` judges the screen with a finger for the whole call: `@media (pointer: coarse)` and `hover: none` match, so tap targets a component library enlarges on touch are measured at the size a phone gets. **Chromium only** (CDP `Emulation.setTouchEmulationEnabled`, switched off and detached in a `finally`, also when a check throws); on Firefox or WebKit it throws `checkScreen: pointer: 'coarse' needs Chromium …` before anything runs, because a silent skip would judge the wrong sizes and report a pass or a failure for the wrong reason. `'fine'` keeps the project's own pointer (it does not force a mouse). A page that already has touch (`navigator.maxTouchPoints > 0`, a `hasTouch` project) is left alone. Any other value throws `checkScreen: pointer must be 'fine' or 'coarse', got …`. |
-| `save` | none | `saveScreen`'s options (`dir`, `maxGrowth`, `screenshot`), used when the run saves screens. |
+| `save` | none | `saveScreen`'s options (`dir`, `fixed`, `maxGrowth`, `screenshot`), used when the run saves screens. |
 
 `@axe-core/playwright` is needed when the scan runs (the default, or an options
 object), and loaded only then: with `a11y: false` or a function, `/screens` needs nothing beyond

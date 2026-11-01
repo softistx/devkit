@@ -1020,6 +1020,39 @@ test('dialog is accessible', async ({ page }) => {
 });
 ```
 
+### A full-page screen shows a fixed dock or bar over the middle of the page
+
+A floating action dock or bottom bar covers a card in the middle of the saved
+image, though the card is clear of it once you scroll to the end.
+
+**When:** `saveScreen` / `checkScreen` on a long page, before 0.17.
+**Why:** a full-page image is taller than the viewport, and the browser paints
+`position: fixed` elements at their viewport position on it.
+**Fix:** update; `fixed: 'end'` is the default and places fixed elements at the
+end of the document for the capture. `fixed: 'keep'` brings the old painting
+back. A `sticky` bar with a `top` (a header) is not moved.
+
+```ts
+await checkScreen(page, testInfo, 'list-phone', {
+	viewport: { width: 390, height: 844 },
+	save: { fixed: 'end' },
+});
+```
+
+### Full-page screenshot baselines changed after upgrading (a dock or bar moved)
+
+A saved screen differs from the previous run: a floating dock or bottom bar is
+now at the bottom of the image instead of over the middle.
+
+**When:** `saveScreen` / `checkScreen` after upgrading to 0.17.
+**Why:** `fixed: 'end'` is the new default. The old image painted the element
+at its viewport position, which no user sees on a long page.
+**Fix:** re-record the screens, or keep the old output with `fixed: 'keep'`.
+
+```ts
+await saveScreen(page, testInfo, 'list-phone', { fixed: 'keep' });
+```
+
 ### A screenshot or scan shows the old and new content on top of each other
 
 Two states of the same area are drawn at once: the button that was clicked and
