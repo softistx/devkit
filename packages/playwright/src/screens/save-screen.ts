@@ -111,14 +111,18 @@ async function saveCurrentScreen(
 			path,
 		});
 	} finally {
-		if (viewport) {
-			await page.setViewportSize(viewport);
-			// What reacts to a resize (a menu placed against its trigger)
-			// settles before the spec reads the page again.
-			await nextFrames(page);
-			await settled(page);
+		try {
+			if (viewport) {
+				await page.setViewportSize(viewport);
+				// What reacts to a resize (a menu placed against its trigger)
+				// settles before the spec reads the page again.
+				await nextFrames(page);
+				await settled(page);
+			}
+		} finally {
+			// Always runs, so the handle is disposed and the scroll put back.
+			if (scroll) await restoreScroll(scroll);
 		}
-		if (scroll) await restoreScroll(scroll);
 	}
 	// A page taller than the viewport is captured beyond it, which turns the
 	// coarse pointer of `checkScreen` off: put it back, after the restore.

@@ -62,7 +62,8 @@ shot with `fullPage: true`, `animations: 'disabled'` and the caret hidden,
 then puts the viewport back and waits for frames and [`settled`](helpers.md#nextframes-and-settled).
 The document and every scrolled box are scrolled to the top first (a sticky
 header is laid out at the current scroll offset, so a page scrolled by a
-`focus()` would paint it mid-page) and their scroll is restored afterwards.
+`focus()` would paint it mid-page) and their scroll is restored afterwards. Scrolled elements inside shadow roots
+and iframes are not reset.
 Whatever else moves (data, the clock) is as deterministic as the spec makes it.
 
 ### A phone screen inside a desktop pass

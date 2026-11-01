@@ -30,7 +30,12 @@ export async function scrollToTop(
 		scrollTo({ left: 0, top: 0, behavior: 'instant' });
 		return state;
 	});
-	await frames();
+	try {
+		await frames();
+	} catch (error) {
+		await restoreScroll(saved);
+		throw error;
+	}
 	return saved;
 }
 
