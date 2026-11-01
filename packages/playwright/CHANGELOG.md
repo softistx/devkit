@@ -1,5 +1,11 @@
 # @nxgt/playwright
 
+## 0.16.0
+
+### Minor Changes
+
+- [#131](https://github.com/softistx/nxgt-devkit/pull/131) [`6a36fe7`](https://github.com/softistx/nxgt-devkit/commit/6a36fe7a5f2df093d2e462b3a92f6db0a528fe48) Thanks [@SteveGT96](https://github.com/SteveGT96)! - Make `withHydration` reach the contexts a spec opens itself. It adds a `newContext` fixture (`newContext(options?)`, with the project's `baseURL`, closed after the test) whose pages' `goto` wait for hydration, and `hydrateContext(context, options?)` (`/helpers`) wires a context created with `browser.newContext()` the same way, the open pages and the later ones. A multi-user journey no longer calls `hydrated(page)` by hand after each `goto`.
+
 ## 0.15.1
 
 ### Patch Changes
