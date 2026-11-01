@@ -60,9 +60,10 @@ the viewport until no inner scroll container hides content (only boxes at
 least 200px tall count, so a short list in a card is left alone), takes the
 shot with `fullPage: true`, `animations: 'disabled'` and the caret hidden,
 then puts the viewport back and waits for frames and [`settled`](helpers.md#nextframes-and-settled).
-The document and every scrolled box are scrolled to the top first (a sticky
+Before the shot, the document and every scrolled box are scrolled to the top, then restored (a sticky
 header is laid out at the current scroll offset, so a page scrolled by a
-`focus()` would paint it mid-page) and their scroll is restored afterwards. Scrolled elements inside shadow roots
+`focus()` would paint it mid-page). Scroll listeners (lazy loading, infinite
+lists) see the page pass through offset 0. Scrolled elements inside shadow roots
 and iframes are not reset.
 Whatever else moves (data, the clock) is as deterministic as the spec makes it.
 
