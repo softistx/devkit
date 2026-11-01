@@ -70,13 +70,19 @@ A full-page image is taller than the viewport, and the browser paints a
 `position: fixed` element (a floating action dock, a bottom bar) at its
 viewport position on it: over the middle of the page, covering content that is
 clear of it once the user has scrolled to the end. By default (`fixed: 'end'`)
-`saveScreen` moves each fixed element to `position: absolute` at the same
-distance from the bottom of the *document*, and puts a `sticky` element that
-has a `bottom` back in the flow, for the capture only; their inline styles are
-restored in a `finally`. A page that fits the viewport is not touched, so its
-screenshot is unchanged. A fixed element with a `transform` is placed by its
-box and loses the transform during the capture. Use `fixed: 'keep'` to get the
-browser's own painting back.
+`saveScreen` moves each **bottom-anchored** fixed element (its centre in the
+lower half of the viewport) to `position: absolute` at the same distance from
+the bottom of the *document*, and puts a `sticky` element that has a `bottom`
+back in the flow, for the capture only; inline styles are restored in a
+`finally`. Top-anchored fixed headers are left alone (the capture already puts
+them at the top), as are hidden elements and fixed elements inside a
+`transform`, `filter`, `perspective` or `contain` ancestor. A page that fits
+the viewport is not touched.
+
+Limits: the element's `transform` is dropped during the capture; z-index and
+stacking contexts are not recomputed; shadow DOM and iframes are not walked.
+**Existing full-page screens with a bottom-fixed element will differ** after
+upgrading: use `fixed: 'keep'` for the browser's own painting, or re-record.
 
 ```ts
 await saveScreen(page, testInfo, 'list-phone', { viewport: { width: 390, height: 844 } });

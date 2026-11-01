@@ -1039,6 +1039,20 @@ await checkScreen(page, testInfo, 'list-phone', {
 });
 ```
 
+### Full-page screenshot baselines changed after upgrading (a dock or bar moved)
+
+A saved screen differs from the previous run: a floating dock or bottom bar is
+now at the bottom of the image instead of over the middle.
+
+**When:** `saveScreen` / `checkScreen` after upgrading to 0.17.
+**Why:** `fixed: 'end'` is the new default. The old image painted the element
+at its viewport position, which no user sees on a long page.
+**Fix:** re-record the screens, or keep the old output with `fixed: 'keep'`.
+
+```ts
+await saveScreen(page, testInfo, 'list-phone', { fixed: 'keep' });
+```
+
 ### A screenshot or scan shows the old and new content on top of each other
 
 Two states of the same area are drawn at once: the button that was clicked and

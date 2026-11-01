@@ -1,14 +1,14 @@
 import type { Page } from '@playwright/test';
 
 /**
- * What a full-page capture does with `position: fixed` (and bottom-stuck
- * `sticky`) elements. A full-page image is taller than the viewport, and a
+ * What a full-page capture does with bottom-anchored `position: fixed` and
+ * `sticky` elements. A full-page image is taller than the viewport, and a
  * fixed element is painted at its viewport position on it: a bottom dock lands
  * over the middle of the page, an overlap no user sees.
  *
  * - `'end'` (default): shown where a user sees them at the end of the scroll.
- *   A fixed element becomes `absolute` at the bottom of the document, a
- *   bottom-stuck sticky one goes back to its place in the flow.
+ *   A bottom-anchored fixed element becomes `absolute` at the bottom of the
+ *   document, a bottom-stuck sticky one goes back to its place in the flow.
  * - `'keep'`: left as the browser paints them.
  */
 export type FixedElements = 'end' | 'keep';
@@ -32,61 +32,77 @@ export async function withFixedElements<T>(
 		const root = document.documentElement;
 		const viewportHeight = window.innerHeight;
 		if (root.scrollHeight <= viewportHeight + 1) return;
-		const shift = root.scrollHeight - viewportHeight - window.scrollY;
+		const shift = root.scrollHeight - viewportHeight;
 		const saved: Saved[] = [];
-		const edits: Array<() => void> = [];
+		const moved: HTMLElement[] = [];
+		// An ancestor with one of these is the containing block of its fixed
+		// descendants: they are not placed against the viewport.
+		const containsFixed = (style: CSSStyleDeclaration) =>
+			style.transform !== 'none' ||
+			style.filter !== 'none' ||
+			style.perspective !== 'none' ||
+			/paint|layout|strict|content/.test(style.contain) ||
+			/transform|filter|perspective/.test(style.willChange);
+		const insideContainingBlock = (el: HTMLElement) => {
+			for (let a = el.parentElement; a; a = a.parentElement)
+				if (containsFixed(getComputedStyle(a))) return true;
+			return false;
+		};
 		for (const el of document.querySelectorAll<HTMLElement>('body *')) {
 			const style = getComputedStyle(el);
+			if (style.display === 'none') continue;
+			if (moved.some((m) => m.contains(el))) continue;
 			if (style.position === 'sticky' && style.bottom !== 'auto') {
-				edits.push(() =>
-					el.style.setProperty('position', 'static', 'important'),
-				);
 				saved.push({ el, style: el.getAttribute('style') });
+				el.style.setProperty('position', 'static', 'important');
 				continue;
 			}
-			if (style.position !== 'fixed') continue;
+			if (style.position !== 'fixed' || insideContainingBlock(el)) continue;
 			const box = el.getBoundingClientRect();
-			// The positioned ancestor the absolute box will resolve against.
-			const parent = el.offsetParent;
-			const origin = parent
-				? (() => {
-						const rect = parent.getBoundingClientRect();
-						return {
-							x: rect.left + window.scrollX + parent.clientLeft,
-							y: rect.top + window.scrollY + parent.clientTop,
-						};
-					})()
-				: { x: 0, y: 0 };
+			// Computed top and bottom are used values, never `auto`: the
+			// element's centre in the lower half of the viewport says it is
+			// anchored to the bottom. A header or a sidebar stays.
+			if (box.top + box.height / 2 <= viewportHeight / 2) continue;
 			saved.push({ el, style: el.getAttribute('style') });
-			edits.push(() => {
-				const set = (name: string, value: string) =>
-					el.style.setProperty(name, value, 'important');
-				set('position', 'absolute');
-				set('box-sizing', 'border-box');
-				set('margin', '0');
-				set('width', `${box.width}px`);
-				set('height', `${box.height}px`);
-				set('left', `${box.left + window.scrollX - origin.x}px`);
-				set('top', `${box.top + window.scrollY + shift - origin.y}px`);
-				set('right', 'auto');
-				set('bottom', 'auto');
-				set('transform', 'none');
-			});
+			moved.push(el);
+			const set = (name: string, value: string) =>
+				el.style.setProperty(name, value, 'important');
+			const targetTop = box.top + shift;
+			const targetLeft = box.left + window.scrollX;
+			set('position', 'absolute');
+			set('box-sizing', 'border-box');
+			set('margin', '0');
+			set('width', `${box.width}px`);
+			set('height', `${box.height}px`);
+			set('right', 'auto');
+			set('bottom', 'auto');
+			set('transform', 'none');
+			set('left', `${targetLeft}px`);
+			set('top', `${targetTop}px`);
+			// The containing block may not be the page's origin (a positioned
+			// ancestor): read where it landed and correct by the difference.
+			const placed = el.getBoundingClientRect();
+			set('left', `${targetLeft + (box.left - placed.left)}px`);
+			set(
+				'top',
+				`${targetTop + (targetTop - (placed.top + window.scrollY))}px`,
+			);
 		}
-		// Measured above, written below: a write must not move the next read.
-		for (const edit of edits) edit();
 		(window as unknown as Record<string, Saved[]>)[key] = saved;
 	}, KEY);
 	try {
 		return await step();
 	} finally {
-		await page.evaluate((key) => {
-			const w = window as unknown as Record<string, Saved[] | undefined>;
-			for (const { el, style } of w[key] ?? []) {
-				if (style === null) el.removeAttribute('style');
-				else el.setAttribute('style', style);
-			}
-			delete w[key];
-		}, KEY);
+		// A failed restore must not hide the step's own error.
+		await page
+			.evaluate((key) => {
+				const w = window as unknown as Record<string, Saved[] | undefined>;
+				for (const { el, style } of w[key] ?? []) {
+					if (style === null) el.removeAttribute('style');
+					else el.setAttribute('style', style);
+				}
+				delete w[key];
+			}, KEY)
+			.catch(() => undefined);
 	}
 }

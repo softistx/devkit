@@ -75,7 +75,7 @@ test("fixed: 'keep' paints the dock where the viewport has it", async ({
 	expect(await pixel(page, path, 50, 1150)).toEqual(WHITE);
 });
 
-test('a fixed element inside a positioned ancestor lands at the end too, and a restore survives a throw', async ({
+test('a fixed element under a positioned ancestor lands at the end of the document, and its style is restored', async ({
 	page,
 }, testInfo) => {
 	await page.setViewportSize({ width: 400, height: 400 });
@@ -84,10 +84,54 @@ test('a fixed element inside a positioned ancestor lands at the end too, and a r
 #dock{position:fixed;left:0;bottom:0;width:100px;height:100px;background:#f00}</style>
 <div id="wrap"><div id="dock" style="color:blue"></div></div>`,
 	);
+	const scrollHeight = await page.evaluate(
+		() => document.documentElement.scrollHeight,
+	);
+	expect(scrollHeight).toBe(1250);
 	const path = await saveScreen(page, testInfo, 'dock-nested', {
 		dir: testInfo.outputPath('screens'),
 	});
 	expect(await pixel(page, path, 50, 350)).toEqual(WHITE);
-	expect(await pixel(page, path, 50, 1200)).toEqual(RED);
+	expect(await pixel(page, path, 50, 1170)).toEqual(RED);
+	const scale = testInfo.project.use.deviceScaleFactor ?? 1;
+	expect(readFileSync(path).readUInt32BE(20) / scale).toBe(scrollHeight);
 	expect(await page.locator('#dock').getAttribute('style')).toBe('color:blue');
+});
+
+test('a fixed header stays at the top of the image', async ({
+	page,
+}, testInfo) => {
+	await page.setViewportSize({ width: 400, height: 400 });
+	await page.setContent(
+		`<style>body{margin:0}main{height:1200px}
+#bar{position:fixed;top:0;left:0;width:100px;height:40px;background:#f00}</style>
+<main>Content</main><div id="bar"></div>`,
+	);
+	const scrollHeight = await page.evaluate(
+		() => document.documentElement.scrollHeight,
+	);
+	const path = await saveScreen(page, testInfo, 'header', {
+		dir: testInfo.outputPath('screens'),
+	});
+	expect(await pixel(page, path, 50, 10)).toEqual(RED);
+	expect(await pixel(page, path, 50, scrollHeight - 400 + 10)).not.toEqual(RED);
+});
+
+test('a hidden fixed element and a failing capture leave the page as it was', async ({
+	page,
+}, testInfo) => {
+	await page.setViewportSize({ width: 400, height: 400 });
+	await page.setContent(
+		`${PAGE}<div id="gone" style="position:fixed;bottom:0;display:none"></div>`,
+	);
+	await expect(
+		saveScreen(page, testInfo, 'bad', {
+			dir: testInfo.outputPath('screens'),
+			screenshot: { type: 'nope' as 'png' },
+		}),
+	).rejects.toThrow();
+	expect(await page.locator('#dock').getAttribute('style')).toBeFalsy();
+	expect(await page.locator('#gone').getAttribute('style')).toBe(
+		'position:fixed;bottom:0;display:none',
+	);
 });
