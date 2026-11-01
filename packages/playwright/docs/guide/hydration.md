@@ -129,13 +129,20 @@ fixture, `context.newPage()`, and a page object's `goto()` (including
 function withHydration<T extends PlaywrightTestArgs, W extends object>(
 	test: TestType<T, W>,
 	options?: HydrationOptions,
-): TestType<T & { hydration: HydrationOptions | false }, W>;
+): TestType<T & HydrationFixture, W>;
+
+type HydrationFixture = {
+	hydration: HydrationOptions | false;
+	newContext: (options?: BrowserContextOptions) => Promise<BrowserContext>;
+};
 ```
 
 - A response that is not a document (`/manifest.webmanifest`, JSON, an image),
   `about:blank` and a `data:` URL are returned without waiting.
 - It adds an option fixture, `hydration`: `false` turns the wait off, an
   object changes the marker or the timeout.
+- It adds a `newContext(options?)` fixture for the contexts a spec opens
+  itself ([below](#extra-contexts)).
 
 ```ts
 test.describe('static pages', () => {
@@ -150,6 +157,37 @@ test.describe('slow page', () => {
 
 Use `hydration: false` for a block of specs against a page that never sets
 the marker: a static page, a production build without the effect.
+
+### Extra contexts
+
+A context made with `browser.newContext()` is not the test's `context`, so its
+pages are not patched. Take it from the `newContext` fixture instead: the
+context has the project's `baseURL`, every page's `goto` waits for hydration
+(honouring `hydration`, so `false` gives a plain context), and it is closed
+after the test. `newContext` takes the usual `BrowserContextOptions`; only `baseURL` comes from the project, so pass a `viewport`, `locale` or device settings the spec needs.
+
+```ts
+test('the admin hands a project to the member', async ({ newContext }) => {
+	const admin = await (await newContext({ storageState: 'admin.json' })).newPage();
+	const member = await (await newContext({ storageState: 'member.json' })).newPage();
+	await admin.goto('/projects'); // hydrated on return
+	await member.goto('/projects');
+});
+```
+
+```ts
+function hydrateContext(context: BrowserContext, options?: HydrationOptions): BrowserContext;
+```
+
+For a context you create yourself, `hydrateContext` does the
+same wiring (the pages already open and the later ones) and returns the
+context; you close it.
+
+```ts
+import { hydrateContext } from '@nxgt/playwright/helpers';
+
+const context = hydrateContext(await browser.newContext());
+```
 
 ### Combining with the other fixtures
 
