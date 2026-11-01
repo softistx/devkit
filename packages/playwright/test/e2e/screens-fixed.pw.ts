@@ -135,3 +135,19 @@ test('a hidden fixed element and a failing capture leave the page as it was', as
 		'position:fixed;bottom:0;display:none',
 	);
 });
+
+test('a tall fixed element stays where the browser paints it', async ({
+	page,
+}, testInfo) => {
+	await page.setViewportSize({ width: 400, height: 400 });
+	await page.setContent(
+		`<style>body{margin:0}main{height:1200px}
+#side{position:fixed;top:40px;left:0;width:100px;height:360px;background:#f00}</style>
+<main>Content</main><div id="side"></div>`,
+	);
+	const path = await saveScreen(page, testInfo, 'sidebar', {
+		dir: testInfo.outputPath('screens'),
+	});
+	expect(await pixel(page, path, 50, 100)).toEqual(RED);
+	expect(await pixel(page, path, 50, 900)).not.toEqual(RED);
+});
