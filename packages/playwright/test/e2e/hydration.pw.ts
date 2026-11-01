@@ -1,5 +1,10 @@
 import { test as base, expect } from '@playwright/test';
-import { hydrated, hydrationWarnings, withHydration } from '../../src/helpers';
+import {
+	hydrateContext,
+	hydrated,
+	hydrationWarnings,
+	withHydration,
+} from '../../src/helpers';
 
 const test = withHydration(base);
 const marker = (page: import('@playwright/test').Page) =>
@@ -20,6 +25,41 @@ test('so does the goto of a page opened later in the context', async ({
 	const page = await context.newPage();
 	await page.goto('/hydrating');
 	expect(await marker(page)).toBe('');
+});
+
+test('a context from the newContext fixture hydrates its pages too', async ({
+	newContext,
+}) => {
+	const other = await newContext();
+	const page = await other.newPage();
+	await page.goto('/hydrating');
+	expect(await marker(page)).toBe('');
+	await page.getByTestId('go').click();
+	await expect(page.getByTestId('out')).toHaveText('clicked');
+});
+
+test('hydrateContext wires a context opened by hand, pages already open included', async ({
+	browser,
+}) => {
+	const context = await browser.newContext();
+	const early = await context.newPage();
+	hydrateContext(context);
+	const late = await context.newPage();
+	await early.goto('/hydrating');
+	await late.goto('/hydrating');
+	expect(await marker(early)).toBe('');
+	expect(await marker(late)).toBe('');
+	await context.close();
+});
+
+test.describe('newContext with hydration: false', () => {
+	test.use({ hydration: false });
+
+	test('opens a plain context', async ({ newContext }) => {
+		const page = await (await newContext()).newPage();
+		await page.goto('/hydrating');
+		expect(await marker(page)).toBeUndefined();
+	});
 });
 
 test('a response that is not a document is returned without waiting', async ({

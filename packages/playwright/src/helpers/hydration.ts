@@ -1,7 +1,10 @@
 import type {
+	BrowserContext,
+	BrowserContextOptions,
 	Fixtures,
 	Page,
 	PlaywrightTestArgs,
+	PlaywrightWorkerArgs,
 	TestType,
 } from '@playwright/test';
 import { nextFrames } from './frames';
@@ -94,8 +97,35 @@ function patchGoto(page: Page, options: HydrationOptions): void {
 	};
 }
 
-/** The fixture {@link withHydration} adds: `false` turns the wait off. */
-export type HydrationFixture = { hydration: HydrationOptions | false };
+/**
+ * Makes `page.goto` wait for hydration on every page of `context`, the ones
+ * already open and the ones opened later. It is what {@link withHydration}
+ * does for the test's own `context`; call it for a context you create
+ * yourself (`browser.newContext()`), or use the `newContext` fixture.
+ *
+ * ```ts
+ * const nurse = hydrateContext(await browser.newContext({ storageState }));
+ * const page = await nurse.newPage();
+ * await page.goto('/records'); // resolves once hydrated
+ * ```
+ */
+export function hydrateContext(
+	context: BrowserContext,
+	options: HydrationOptions = {},
+): BrowserContext {
+	for (const page of context.pages()) patchGoto(page, options);
+	context.on('page', (page) => patchGoto(page, options));
+	return context;
+}
+
+/**
+ * The fixtures {@link withHydration} adds: `hydration` (`false` turns the wait
+ * off) and `newContext`, which opens an extra, hydration-aware context.
+ */
+export type HydrationFixture = {
+	hydration: HydrationOptions | false;
+	newContext: (options?: BrowserContextOptions) => Promise<BrowserContext>;
+};
 
 /**
  * Extends a `test` so that `page.goto` on every page of the context — the
@@ -103,6 +133,11 @@ export type HydrationFixture = { hydration: HydrationOptions | false };
  * once the page it opened is {@link hydrated}. A response that is not a
  * document (`/manifest.webmanifest`, an image), `about:blank` and a `data:`
  * URL are returned without waiting.
+ *
+ * A context a spec opens itself (two users in one journey) is not the test's
+ * `context`: take it from the `newContext` fixture, which is hydration-aware
+ * and closed after the test (only the project's `baseURL` is carried over),
+ * or pass it to {@link hydrateContext}.
  *
  * ```ts
  * export const test = withHydration(base);
@@ -124,11 +159,30 @@ export function withHydration<T extends PlaywrightTestArgs, W extends object>(
 			}: { context: PlaywrightTestArgs['context'] } & HydrationFixture,
 			use: (context: PlaywrightTestArgs['context']) => Promise<void>,
 		) => {
-			if (hydration) {
-				for (const page of context.pages()) patchGoto(page, hydration);
-				context.on('page', (page) => patchGoto(page, hydration));
-			}
+			if (hydration) hydrateContext(context, hydration);
 			await use(context);
+		},
+		newContext: async (
+			{
+				browser,
+				baseURL,
+				hydration,
+			}: {
+				browser: PlaywrightWorkerArgs['browser'];
+				baseURL: string | undefined;
+			} & Pick<HydrationFixture, 'hydration'>,
+			use: (open: HydrationFixture['newContext']) => Promise<void>,
+		) => {
+			const opened: BrowserContext[] = [];
+			await use(async (contextOptions) => {
+				const created = await browser.newContext({
+					baseURL,
+					...contextOptions,
+				});
+				opened.push(created);
+				return hydration ? hydrateContext(created, hydration) : created;
+			});
+			await Promise.all(opened.map((created) => created.close()));
 		},
 	};
 	return test.extend<HydrationFixture>(

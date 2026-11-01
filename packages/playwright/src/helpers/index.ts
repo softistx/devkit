@@ -5,6 +5,7 @@ export {
 	type HydrationFixture,
 	type HydrationMarker,
 	type HydrationOptions,
+	hydrateContext,
 	hydrated,
 	hydrationWarnings,
 	withHydration,
