@@ -453,6 +453,10 @@ await saveScreen(page, testInfo, 'projects-phone', {
 });
 ```
 
+Fixed docks and bottom-stuck sticky bars are painted where a user sees them at
+the end of the scroll, not over the middle of the full-page image
+(`fixed: 'end'`, the default; `'keep'` leaves the browser's own painting).
+
 ```bash
 SCREENS=1 bunx playwright test   # playwright/screenshots/chromium/projects.png, …/mobile-chromium/…
 ```

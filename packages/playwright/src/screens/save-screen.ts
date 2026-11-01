@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path';
 import type { Page, PageScreenshotOptions, TestInfo } from '@playwright/test';
 import { nextFrames, settled } from '../helpers/frames';
 import { screensDir, screensMetadata } from './dir';
+import { type FixedElements, withFixedElements } from './fixed-elements';
 import { reapplyPointer } from './with-pointer';
 import { type ScreenViewport, withViewport } from './with-viewport';
 
@@ -17,6 +18,14 @@ export type SaveScreenOptions = {
 	 * Default `5`.
 	 */
 	maxGrowth?: number;
+	/**
+	 * What the full-page image does with `position: fixed` elements (a bottom
+	 * dock) and bottom-stuck `sticky` ones: `'end'` shows them where a user
+	 * sees them at the end of the scroll, `'keep'` leaves them where the
+	 * browser paints them (over the middle of a long page). Styles are put
+	 * back after the capture. Default `'end'`.
+	 */
+	fixed?: FixedElements;
 	/** Passed to `page.screenshot`, over the defaults. */
 	screenshot?: Omit<PageScreenshotOptions, 'path'>;
 	/**
@@ -75,7 +84,7 @@ async function saveCurrentScreen(
 	page: Page,
 	testInfo: TestInfo,
 	name: string,
-	{ dir, maxGrowth = 5, screenshot }: SaveScreenOptions,
+	{ dir, fixed = 'end', maxGrowth = 5, screenshot }: SaveScreenOptions,
 ): Promise<string> {
 	const path = join(
 		screensDir(testInfo.config, dir),
@@ -96,13 +105,15 @@ async function saveCurrentScreen(
 			// hidden height would be added twice.
 			await nextFrames(page);
 		}
-		await page.screenshot({
-			fullPage: true,
-			animations: 'disabled',
-			caret: 'hide',
-			...screenshot,
-			path,
-		});
+		await withFixedElements(page, fixed, () =>
+			page.screenshot({
+				fullPage: true,
+				animations: 'disabled',
+				caret: 'hide',
+				...screenshot,
+				path,
+			}),
+		);
 	} finally {
 		if (viewport) {
 			await page.setViewportSize(viewport);
