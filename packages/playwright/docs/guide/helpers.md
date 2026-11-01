@@ -304,7 +304,9 @@ It waits for web fonts, then compares each text with the box that holds it
 (the nearest ancestor that is not `inline`), tolerating one pixel of rounding.
 Sideways, the text's rectangles are compared with the box's padding box;
 vertically, a box that holds inline content only is compared by `scrollHeight`
-and `clientHeight` (a line clamp, or a fixed height). What happens next
+and `clientHeight` (a line clamp, or a fixed height), and the text's own
+rectangles must also leave the box's padding box vertically, so an absolutely
+positioned pseudo-element that only grows `scrollHeight` is not reported. What happens next
 depends on the box's `overflow` on that axis:
 
 | `overflow` | Result |

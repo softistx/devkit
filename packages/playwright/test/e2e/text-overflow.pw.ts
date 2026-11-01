@@ -257,6 +257,18 @@ test('too many lines for a fixed height spill on the y axis', async ({
 	);
 });
 
+test('an absolutely positioned pseudo-element past a clipped box is not text', async ({
+	page,
+}) => {
+	// A tap-area extension: invisible, outside the box, no text in it.
+	await page.setContent(
+		html(
+			`<style>.tap{position:relative;display:inline-block;height:36px;line-height:36px;overflow:clip;white-space:nowrap}.tap::after{content:'';position:absolute;inset-block:-4px;inset-inline:0}</style><a class="tap" href="#">Short label</a>`,
+		),
+	);
+	await expectNoTextOverflow(page);
+});
+
 test('form controls, svg text and contenteditable are not measured', async ({
 	page,
 }) => {

@@ -157,8 +157,16 @@ export async function measure(args: {
 		if ((textRight > right + 1 || textLeft < left - 1) && once(box, 'x')) {
 			report(box, 'x', text, textRight - textLeft, box.clientWidth);
 		}
+		// The text's own rectangles, not `scrollHeight`: an absolutely
+		// positioned pseudo-element (a tap-area extension) also grows the
+		// scrollable height, and holds no text.
+		const top = box.getBoundingClientRect().top + box.clientTop;
+		const bottom = top + box.clientHeight;
+		const textTop = Math.min(...rects.map((r) => r.top));
+		const textBottom = Math.max(...rects.map((r) => r.bottom));
 		if (
 			box.scrollHeight > box.clientHeight + 1 &&
+			(textBottom > bottom + 1 || textTop < top - 1) &&
 			is.inlineOnly(box) &&
 			once(box, 'y')
 		) {
