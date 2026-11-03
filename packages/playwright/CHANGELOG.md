@@ -1,5 +1,11 @@
 # @nxgt/playwright
 
+## 0.17.2
+
+### Patch Changes
+
+- [#142](https://github.com/softistx/nxgt-devkit/pull/142) [`39a6b1a`](https://github.com/softistx/nxgt-devkit/commit/39a6b1aa45ab71b19b487dcf19b96b955548e69d) Thanks [@SteveGT96](https://github.com/SteveGT96)! - `saveScreen` and `checkScreen` keep the horizontal scroll of the page and of inner scrollers in full-page captures: only the vertical scroll is reset to the top, so a tab strip that scrolled to reveal its active tab is no longer captured at `scrollLeft` 0.
+
 ## 0.17.1
 
 ### Patch Changes
