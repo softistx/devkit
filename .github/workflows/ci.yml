@@ -20,13 +20,24 @@ concurrency:
 
 jobs:
   cache-warm:
-    # Push to develop only: saves the Playwright browser caches (same keys as
-    # the `ci` and `storybook-browsers` jobs) under refs/heads/develop. No
-    # lint, typecheck or tests here.
+    # Push to develop only: saves each Playwright browser cache (same keys,
+    # path and install commands as the `ci` and `storybook-browsers` jobs)
+    # under refs/heads/develop. No lint, typecheck or tests here. One matrix
+    # entry per cache, so each entry holds only its own browsers.
     if: github.event_name == 'push'
-    name: Warm the Playwright cache
+    name: Warm the Playwright cache (${{ matrix.name }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: chromium
+            key: playwright
+            browsers: chromium-headless-shell
+          - name: firefox and webkit
+            key: playwright-ffwk
+            browsers: firefox webkit
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -36,18 +47,10 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('bun.lock') }}
-      - name: Install Chromium
+          key: ${{ matrix.key }}-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+      - name: Install the browsers
         working-directory: packages/playwright
-        run: bunx playwright install --with-deps chromium-headless-shell
-      - name: Cache the Firefox and WebKit browsers
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-ffwk-${{ runner.os }}-${{ hashFiles('bun.lock') }}
-      - name: Install Firefox and WebKit
-        working-directory: packages/playwright
-        run: bunx playwright install --with-deps firefox webkit
+        run: bunx playwright install --with-deps ${{ matrix.browsers }}
 
   ci:
     # Pull requests only: a push to develop just warms the cache above.
