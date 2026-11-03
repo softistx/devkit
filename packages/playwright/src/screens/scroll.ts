@@ -8,8 +8,10 @@ export type SavedScroll = JSHandle<{
 
 /**
  * Records the scroll of the document and of every element scrolled away from
- * its origin, then scrolls them all to `0, 0` (`behavior: 'instant'`) and waits
- * for the frames. A sticky element is laid out at the current scroll offset,
+ * its origin, then scrolls them all to the top (`behavior: 'instant'`) and waits
+ * for the frames. Only the vertical offset is reset: a horizontal strip the
+ * page scrolled on purpose (a tab bar revealing its active tab) keeps its
+ * `scrollLeft`. A sticky element is laid out at the current scroll offset,
  * so a full-page capture taken from a scrolled page paints it mid-page.
  */
 export async function scrollToTop(
@@ -25,9 +27,9 @@ export async function scrollToTop(
 		}
 		const state = { page: [scrollX, scrollY] as [number, number], boxes };
 		for (const [el] of boxes) {
-			el.scrollTo({ left: 0, top: 0, behavior: 'instant' });
+			el.scrollTo({ left: el.scrollLeft, top: 0, behavior: 'instant' });
 		}
-		scrollTo({ left: 0, top: 0, behavior: 'instant' });
+		scrollTo({ left: scrollX, top: 0, behavior: 'instant' });
 		return state;
 	});
 	try {
