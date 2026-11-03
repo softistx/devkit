@@ -77,3 +77,46 @@ main{height:3000px}</style>
 	expect(atCapture).toEqual({ scrollY: 0, headerTop: 8 });
 	expect(await page.evaluate(() => scrollY)).toBe(1500);
 });
+
+test('keeps a horizontal strip scrolled, resets only the vertical scroll', async ({
+	page,
+}, testInfo) => {
+	await page.setContent(`<meta name="viewport" content="width=device-width">
+<style>body{margin:0}
+#tabs{width:200px;overflow-x:auto;white-space:nowrap}
+#tabs div{width:5000px;height:30px}
+#list{height:100px;overflow:auto}
+#list div{height:1000px;width:5000px}</style>
+<div id="tabs"><div>Tabs</div></div><div id="list"><div>List</div></div>`);
+	// A tab strip that revealed its active tab, and a list scrolled both ways.
+	await page.evaluate(() => {
+		(document.querySelector('#tabs') as HTMLElement).scrollLeft = 300;
+		const list = document.querySelector('#list') as HTMLElement;
+		list.scrollTop = 400;
+		list.scrollLeft = 50;
+	});
+	let atCapture: Record<string, number> | undefined;
+	const screenshot = page.screenshot.bind(page);
+	page.screenshot = async (options) => {
+		atCapture = await page.evaluate(() => {
+			const tabs = document.querySelector('#tabs') as HTMLElement;
+			const list = document.querySelector('#list') as HTMLElement;
+			return {
+				tabsLeft: tabs.scrollLeft,
+				listTop: list.scrollTop,
+				listLeft: list.scrollLeft,
+			};
+		});
+		return screenshot(options);
+	};
+	await saveScreen(page, testInfo, 'strip', {
+		dir: testInfo.outputPath('screens'),
+	});
+	expect(atCapture).toEqual({ tabsLeft: 300, listTop: 0, listLeft: 50 });
+	expect(
+		await page.evaluate(() => {
+			const list = document.querySelector('#list') as HTMLElement;
+			return [list.scrollTop, list.scrollLeft];
+		}),
+	).toEqual([400, 50]);
+});

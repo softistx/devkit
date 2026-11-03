@@ -419,8 +419,9 @@ size nobody sees. Add the tag to the app's document first.
 Saves every screen of a run, full page, under `<dir>/<project>/<name>.png`,
 to be looked at before a pull request. An app shell whose content scrolls
 inside it is captured whole: the viewport is stretched to the content for the
-shot, then put back (the scroll is reset to the top for the shot and restored). With `screens`, a run whose `SCREENS` is `1` saves them,
-in a folder emptied first:
+shot, then put back (the vertical scroll is reset to the top for the shot and
+restored; the horizontal scroll is kept). With `screens`, a run whose `SCREENS`
+is `1` saves them, in a folder emptied first:
 
 ```ts
 // playwright.config.ts

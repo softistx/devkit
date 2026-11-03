@@ -67,7 +67,8 @@ function hiddenHeight(page: Page): Promise<number> {
  * stretched until no inner scroll container hides anything, the shot taken,
  * then the viewport put back and the page left to settle. The page and every
  * scrolled box are scrolled to the top for the shot (a sticky header is laid
- * out at the current offset) and their scroll is restored afterwards.
+ * out at the current offset; their horizontal scroll is kept) and their scroll
+ * is restored afterwards.
  *
  * Animations are finished and disabled and the caret hidden; the rest (data,
  * clock, motion) is as deterministic as the spec makes it.
