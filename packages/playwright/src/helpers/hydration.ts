@@ -136,7 +136,8 @@ export type HydrationFixture = {
  *
  * A context a spec opens itself (two users in one journey) is not the test's
  * `context`: take it from the `newContext` fixture, which is hydration-aware
- * and closed after the test (only the project's `baseURL` is carried over),
+ * and closed after the test (the project's `baseURL` and `extraHTTPHeaders`, such
+ * as a mock scope, are carried over),
  * or pass it to {@link hydrateContext}.
  *
  * ```ts
@@ -166,10 +167,12 @@ export function withHydration<T extends PlaywrightTestArgs, W extends object>(
 			{
 				browser,
 				baseURL,
+				extraHTTPHeaders,
 				hydration,
 			}: {
 				browser: PlaywrightWorkerArgs['browser'];
 				baseURL: string | undefined;
+				extraHTTPHeaders: Record<string, string> | undefined;
 			} & Pick<HydrationFixture, 'hydration'>,
 			use: (open: HydrationFixture['newContext']) => Promise<void>,
 		) => {
@@ -178,6 +181,12 @@ export function withHydration<T extends PlaywrightTestArgs, W extends object>(
 				const created = await browser.newContext({
 					baseURL,
 					...contextOptions,
+					// The test's headers (the mock scope of `createMockServerTest`)
+					// carry over; the caller's win on a clash.
+					extraHTTPHeaders: {
+						...extraHTTPHeaders,
+						...contextOptions?.extraHTTPHeaders,
+					},
 				});
 				opened.push(created);
 				return hydration ? hydrateContext(created, hydration) : created;
