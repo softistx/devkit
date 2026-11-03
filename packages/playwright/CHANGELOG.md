@@ -1,5 +1,11 @@
 # @nxgt/playwright
 
+## 0.17.3
+
+### Patch Changes
+
+- [#146](https://github.com/softistx/nxgt-devkit/pull/146) [`332e855`](https://github.com/softistx/nxgt-devkit/commit/332e855872fdb217670a819693562e55a1721b38) Thanks [@SteveGT96](https://github.com/SteveGT96)! - `withHydration`'s `newContext` carries the test's `extraHTTPHeaders` into the contexts it opens (merged with the caller's), so `createMockServerTest(base, { scope: true })` keeps its `x-mock-scope` header there. Fixes [#145](https://github.com/softistx/nxgt-devkit/issues/145).
+
 ## 0.17.2
 
 ### Patch Changes
