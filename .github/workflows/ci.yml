@@ -6,9 +6,10 @@ on:
     # each slice into its integration branch `feat/<slug>` without waiting for
     # a human, and those slices need CI as much as a pull request to develop.
     branches: [develop, main, 'feat/**']
-  # On `develop` as well, so the Playwright browser cache is written under
-  # `refs/heads/develop`, the one scope every pull request can read. A cache
-  # written by a pull request is readable by that pull request only.
+  # Push to develop stays ONLY for the `cache-warm` job: the Playwright browser
+  # cache is scoped to `refs/heads/develop`, the one scope every pull request
+  # can read (a cache written by a pull request is readable by that PR only).
+  # Tests run on pull requests only.
   push:
     branches: [develop]
 
@@ -18,7 +19,39 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  cache-warm:
+    # Push to develop only: saves the Playwright browser caches (same keys as
+    # the `ci` and `storybook-browsers` jobs) under refs/heads/develop. No
+    # lint, typecheck or tests here.
+    if: github.event_name == 'push'
+    name: Warm the Playwright cache
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Setup
+        uses: ./.github/actions/setup
+      - name: Cache the Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+      - name: Install Chromium
+        working-directory: packages/playwright
+        run: bunx playwright install --with-deps chromium-headless-shell
+      - name: Cache the Firefox and WebKit browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-ffwk-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+      - name: Install Firefox and WebKit
+        working-directory: packages/playwright
+        run: bunx playwright install --with-deps firefox webkit
+
   ci:
+    # Pull requests only: a push to develop just warms the cache above.
+    if: github.event_name == 'pull_request'
     name: CI
     # GitHub-hosted: this repository is public, so the minutes are free.
     runs-on: ubuntu-latest
@@ -134,6 +167,7 @@ jobs:
         run: bun run verify:artifacts
 
   storybook-browsers:
+    if: github.event_name == 'pull_request'
     # NOT a required check. @nxgt/playwright/storybook promises Firefox and
     # WebKit, and the main job runs Chromium only. This runs the Storybook
     # fixture there. Red means a real engine difference (or an upstream
