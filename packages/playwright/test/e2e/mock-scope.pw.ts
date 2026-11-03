@@ -1,9 +1,10 @@
 import { test as base, expect } from '@playwright/test';
+import { withHydration } from '../../src/helpers/hydration';
 import { createMockServerTest } from '../../src/mock-server';
 
 // Two workers share the one server; each test forces its own failing status
 // and reads it back through the page and the request while the others run.
-const test = createMockServerTest(base, { scope: true });
+const test = createMockServerTest(withHydration(base), { scope: true });
 test.describe.configure({ mode: 'parallel' });
 
 type Seen = { scope: string | null; failing: number | null };
@@ -61,4 +62,21 @@ test('a reset of one scope leaves the others untouched', async ({
 		await control('isolation-a', 'reset', {});
 		await control('isolation-b', 'reset', {});
 	}
+});
+
+test('a newContext context carries the worker scope, and the caller headers win', async ({
+	newContext,
+	mockServer,
+}, testInfo) => {
+	await mockServer.fail(507);
+	const context = await newContext({ extraHTTPHeaders: { 'x-other': '1' } });
+	const page = await context.newPage();
+	await page.goto('/__scope');
+	expect(JSON.parse((await page.locator('body').innerText()) || '{}')).toEqual({
+		scope: String(testInfo.workerIndex),
+		failing: 507,
+	});
+	const own = await newContext({ extraHTTPHeaders: { 'x-mock-scope': 'own' } });
+	const seen = (await (await own.request.get('/__scope')).json()) as Seen;
+	expect(seen).toEqual({ scope: 'own', failing: null });
 });

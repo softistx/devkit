@@ -164,7 +164,7 @@ A context made with `browser.newContext()` is not the test's `context`, so its
 pages are not patched. Take it from the `newContext` fixture instead: the
 context has the project's `baseURL`, every page's `goto` waits for hydration
 (honouring `hydration`, so `false` gives a plain context), and it is closed
-after the test. `newContext` takes the usual `BrowserContextOptions`; only `baseURL` comes from the project, so pass a `viewport`, `locale` or device settings the spec needs.
+after the test. `newContext` takes the usual `BrowserContextOptions`; `baseURL` and `extraHTTPHeaders` (such as the `x-mock-scope` header of `createMockServerTest(base, { scope: true })`, merged with yours) come from the project, so pass a `viewport`, `locale` or device settings the spec needs.
 
 ```ts
 test('the admin hands a project to the member', async ({ newContext }) => {
