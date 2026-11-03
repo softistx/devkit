@@ -194,7 +194,8 @@ control calls (`reset`, `fail`, `scenario`, `override`) and, through
 `extraHTTPHeaders`, on every request of the `page` and the `request` fixture.
 Each worker then has its own forced failure, overrides and streams on the
 server, and one worker's reset leaves the others untouched. Other
-`extraHTTPHeaders` of the project are kept. Off by default: without it nothing is
+`extraHTTPHeaders` of the project are kept. Contexts opened with the
+`newContext` fixture of `withHydration` carry the header too. Off by default: without it nothing is
 sent and the mocks stay process-global.
 
 The server must cooperate. With `@nxgt/msw-graphql`, `control.handle` reads the
