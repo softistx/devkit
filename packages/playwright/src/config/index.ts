@@ -1,3 +1,4 @@
+export type { ServerIdentity } from '../server-identity/server-identity';
 export {
 	type AppConfigOptions,
 	type Browser,
@@ -11,4 +12,3 @@ export {
 	selectedProjects,
 } from './selected-projects';
 export type { WarmUpOption } from './warm-up';
-export type { ServerIdentity } from '../server-identity/server-identity';
