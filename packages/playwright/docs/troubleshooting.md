@@ -364,8 +364,9 @@ export default defineAppConfig({
 
 ### `defineAppConfig: the server on <url> is not this application's`
 
-Or, without `identity`: every spec fails on pages, headings or a sign-in that are
-another application's.
+Without an `identity`, the same cause shows as every spec failing on pages,
+headings or a sign-in that are another application's. The message may end
+`it did not answer: <reason>` when nothing answers the check's request.
 
 **When:** `playwright test`, locally, before the first spec.
 **Why:** another application (or a stale dev server) listens on the configured
