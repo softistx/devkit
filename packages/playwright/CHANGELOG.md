@@ -1,5 +1,11 @@
 # @nxgt/playwright
 
+## 0.18.0
+
+### Minor Changes
+
+- [#149](https://github.com/softistx/nxgt-devkit/pull/149) [`66e73ed`](https://github.com/softistx/nxgt-devkit/commit/66e73ed923cae6e6602726e2d557e970b47ee33a) Thanks [@SteveGT96](https://github.com/SteveGT96)! - `withHydration` (and `hydrateContext`) now make `page.reload()`, `page.goBack()` and `page.goForward()` wait for hydration, as `page.goto()` already did, so a screenshot taken right after a reload no longer races the hydration. Fixes [#148](https://github.com/softistx/nxgt-devkit/issues/148).
+
 ## 0.17.3
 
 ### Patch Changes
