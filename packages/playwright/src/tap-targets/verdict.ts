@@ -409,6 +409,16 @@ export async function tapTargetVerdict(
 				const cy = box.top + box.height / 2;
 				if (x > cx || x + size < cx || y > cy || y + size < cy) continue;
 				if (ancestors && !visibleInAncestors(el, x, y)) continue;
+				// Cheap first: a corner on a neighbour (not a floating layer)
+				// fails the square without the whole grid.
+				const labels = labelsOf(el);
+				const cornerFails = [1, size - 1].some((a) =>
+					[1, size - 1].some((b) => {
+						const hit = document.elementFromPoint(x + a, y + b);
+						return !hit || !(owns(el, labels, hit) || inLayer(el, hit));
+					}),
+				);
+				if (cornerFails) continue;
 				if (hits(el, x, y)) return true;
 			}
 		}
