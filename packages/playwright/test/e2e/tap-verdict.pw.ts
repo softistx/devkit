@@ -154,3 +154,21 @@ test('a stretched link covered by a card button elsewhere still passes on the fr
 	);
 	expect(await verdictOf(page, '#a')).toMatchObject({ ok: true });
 });
+
+test('a stretched link on a card narrower than 44px stays small', async ({
+	page,
+}) => {
+	await page.setContent(
+		`${stretched}<div class="card" style="width:30px"><a id="a" href="#x" style="width:20px">T</a></div>`,
+	);
+	expect(await verdictOf(page, '#a')).toMatchObject({ ok: false });
+});
+
+test('a small link beside a large unrelated block stays small', async ({
+	page,
+}) => {
+	await page.setContent(
+		'<style>body{margin:24px}a::after{content:""}</style><a id="a" href="#x" style="display:inline-block;width:59px;height:22px">Title</a><div style="height:120px;background:#eee">Other</div>',
+	);
+	expect(await verdictOf(page, '#a')).toMatchObject({ ok: false });
+});

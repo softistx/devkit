@@ -376,7 +376,8 @@ export async function tapTargetVerdict(
 	) => {
 		if (hits(el, at.x, at.y)) return true;
 		const { cw, ch } = viewport();
-		// A surface larger than the box covers the points just outside it:
+		// A surface larger than the box covers the points just outside it (4px
+		// beyond its edges and corners):
 		// without one of them, the search below cannot succeed.
 		const box = rectOf(el);
 		if (!box) return false;
@@ -403,6 +404,10 @@ export async function tapTargetVerdict(
 				if (dx === 0 && dy === 0) continue;
 				const x = Math.min(Math.max(at.x + dx, 0), cw - size);
 				const y = Math.min(Math.max(at.y + dy, 0), ch - size);
+				// A square the viewport pushed off the box's centre proves nothing.
+				const cx = box.left + box.width / 2;
+				const cy = box.top + box.height / 2;
+				if (x > cx || x + size < cx || y > cy || y + size < cy) continue;
 				if (ancestors && !visibleInAncestors(el, x, y)) continue;
 				if (hits(el, x, y)) return true;
 			}
