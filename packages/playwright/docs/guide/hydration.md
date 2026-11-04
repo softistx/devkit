@@ -1,7 +1,7 @@
 # Hydration
 
 Wait for a server-rendered page to be interactive before a spec touches it:
-`hydrated` for one page, `withHydration` so that every `goto` does it, and an
+`hydrated` for one page, `withHydration` so that every `goto`, `reload`, `goBack` and `goForward` does it, and an
 adapter for React Router, from `@nxgt/playwright/helpers` (also the root) and
 `@nxgt/playwright/react-router`.
 
@@ -120,8 +120,11 @@ The marker reads `a function` when it is one. See
 
 ## `withHydration`
 
-Returns a `test` whose `page.goto` resolves once the page it opened is
-hydrated. It applies to every page of the browser context: the `page`
+Returns a `test` whose `page.goto`, `page.reload`, `page.goBack` and
+`page.goForward` resolve once the page they loaded is hydrated (a `reload`
+throws the hydrated document away, so a screenshot right after it would
+otherwise race the hydration; a `goBack` or `goForward` to a same-document
+entry or a restored page returns at once, its marker already set). It applies to every page of the browser context: the `page`
 fixture, `context.newPage()`, and a page object's `goto()` (including
 `BasePage`'s).
 
@@ -162,7 +165,7 @@ the marker: a static page, a production build without the effect.
 
 A context made with `browser.newContext()` is not the test's `context`, so its
 pages are not patched. Take it from the `newContext` fixture instead: the
-context has the project's `baseURL`, every page's `goto` waits for hydration
+context has the project's `baseURL`, every page's `goto`, `reload`, `goBack` and `goForward` waits for hydration
 (honouring `hydration`, so `false` gives a plain context), and it is closed
 after the test. `newContext` takes the usual `BrowserContextOptions`; `baseURL` and `extraHTTPHeaders` (such as the `x-mock-scope` header of `createMockServerTest(base, { scope: true })`, merged with yours) come from the project, so pass a `viewport`, `locale` or device settings the spec needs.
 

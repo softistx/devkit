@@ -5,6 +5,7 @@ import type {
 	Page,
 	PlaywrightTestArgs,
 	PlaywrightWorkerArgs,
+	Response,
 	TestType,
 } from '@playwright/test';
 import { nextFrames } from './frames';
@@ -71,11 +72,8 @@ export async function hydrated(
 	await nextFrames(page);
 }
 
-/** Whether a `goto` landed on a document, the only thing that hydrates. */
-function isDocument(
-	response: Awaited<ReturnType<Page['goto']>>,
-	url: string,
-): boolean {
+/** Whether a navigation landed on a document, the only thing that hydrates. */
+function isDocument(response: Response | null, url: string): boolean {
 	// No response: a same-document navigation (the page is still the app's),
 	// or `about:blank` and `data:` URLs, which never hydrate.
 	if (!response) return /^https?:/.test(url);
@@ -85,20 +83,30 @@ function isDocument(
 
 const PATCHED = Symbol.for('@nxgt/playwright/hydrated-goto');
 
-function patchGoto(page: Page, options: HydrationOptions): void {
+/** The navigations that load a document: each waits for hydration. */
+const NAVIGATIONS = ['goto', 'reload', 'goBack', 'goForward'] as const;
+
+function patchNavigations(page: Page, options: HydrationOptions): void {
 	const patched = page as Page & { [PATCHED]?: true };
 	if (patched[PATCHED]) return;
 	patched[PATCHED] = true;
-	const goto = page.goto.bind(page);
-	page.goto = async (...args: Parameters<Page['goto']>) => {
-		const response = await goto(...args);
-		if (isDocument(response, page.url())) await hydrated(page, options);
-		return response;
-	};
+	for (const name of NAVIGATIONS) {
+		const navigate = (
+			page[name] as (...args: unknown[]) => Promise<Response | null>
+		).bind(page);
+		// Assigned by name in a loop: the four methods share one wrapper.
+		(page as unknown as Record<string, unknown>)[name] = async (
+			...args: unknown[]
+		) => {
+			const response = await navigate(...args);
+			if (isDocument(response, page.url())) await hydrated(page, options);
+			return response;
+		};
+	}
 }
 
 /**
- * Makes `page.goto` wait for hydration on every page of `context`, the ones
+ * Makes `page.goto`, `reload`, `goBack` and `goForward` wait for hydration on every page of `context`, the ones
  * already open and the ones opened later. It is what {@link withHydration}
  * does for the test's own `context`; call it for a context you create
  * yourself (`browser.newContext()`), or use the `newContext` fixture.
@@ -113,8 +121,8 @@ export function hydrateContext(
 	context: BrowserContext,
 	options: HydrationOptions = {},
 ): BrowserContext {
-	for (const page of context.pages()) patchGoto(page, options);
-	context.on('page', (page) => patchGoto(page, options));
+	for (const page of context.pages()) patchNavigations(page, options);
+	context.on('page', (page) => patchNavigations(page, options));
 	return context;
 }
 
@@ -128,9 +136,10 @@ export type HydrationFixture = {
 };
 
 /**
- * Extends a `test` so that `page.goto` on every page of the context — the
- * `page` fixture, `context.newPage()`, a page object's `goto()` — resolves
- * once the page it opened is {@link hydrated}. A response that is not a
+ * Extends a `test` so that `page.goto`, `page.reload`, `page.goBack` and
+ * `page.goForward` on every page of the context — the
+ * `page` fixture, `context.newPage()`, a page object's `goto()` — resolve
+ * once the page they loaded is {@link hydrated}. A response that is not a
  * document (`/manifest.webmanifest`, an image), `about:blank` and a `data:`
  * URL are returned without waiting.
  *

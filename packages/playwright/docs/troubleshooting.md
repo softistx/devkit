@@ -585,7 +585,7 @@ The message continues `Look for a client error in the console, a module that
 failed to load, or an app that never sets the marker.` The marker reads
 `a function` when it is one.
 
-**When:** on every `goto` once `withHydration` wraps the `test`, or on a call
+**When:** on every `goto`, `reload`, `goBack` and `goForward` once `withHydration` wraps the `test`, or on a call
 to `hydrated`.
 **Why:** the page's hydration marker (`html[data-hydrated]` by default) never
 appears. The app does not set it, its client bundle failed to load or threw,
