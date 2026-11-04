@@ -30,6 +30,7 @@ type AppConfigOptions = {
 	setup?: boolean | { testDir?: string; testMatch?: RegExp };
 	mobile?: boolean | MobileProject[];
 	webServer?: PlaywrightTestConfig['webServer'] | false;
+	identity?: { path?: string; header?: { name: string; value?: string }; body?: string };
 	env?: Record<string, string>;
 	testDir?: string;
 	testIdAttribute?: string;
@@ -52,6 +53,7 @@ function defineAppConfig(options: AppConfigOptions): PlaywrightTestConfig;
 | `setup` | `boolean \| { testDir?, testMatch? }` | `false` | Adds a `setup` project every browser depends on. `true` = `./playwright/config`, `/auth\.setup\.ts$/`. |
 | `mobile` | `boolean \| MobileProject[]` | `false` | Phone projects after the desktop ones. `true` = `['Pixel 7']`, named `mobile-chromium`. |
 | `webServer` | `PlaywrightTestConfig['webServer'] \| false` | `bun dev -m test --port <port>` | The server Playwright starts. `false` for a stack already running. |
+| `identity` | `{ path?, header?, body? }` | none | Fails the run when the server on the base URL is not this app's: [`identity`](#identity). |
 | `env` | `Record<string, string>` | none | Extra environment for the **default** web server only. |
 | `testDir` | `string` | `./playwright/e2e` | Where the browser projects look for specs. |
 | `testIdAttribute` | `string` | `data-pw` | What `getByTestId` matches. |
@@ -231,6 +233,34 @@ export default defineAppConfig({
 	webServer: false,
 });
 ```
+
+### `identity`
+
+```ts
+export default defineAppConfig({
+	port: 5174,
+	identity: { header: { name: 'x-app', value: 'billing' } },
+	// or a text of the page: identity: { body: '<title>Billing' }
+});
+```
+
+Playwright reuses whatever listens on the port when `reuseExistingServer` is on
+(the default locally). Two applications on one port then run against each other,
+and every spec fails on the wrong pages. With `identity`, a global setup (run
+first, once the server is up, started or reused) fetches `path` (default `/`)
+and stops the run when the answer lacks the `header` (with `value`, it must
+equal it) or the `body` text:
+
+```text
+defineAppConfig: the server on http://localhost:5174/ is not this application's
+(`x-app` is "other", expected "billing"). Another application, or a stale server,
+is listening on that port and Playwright reused it. Stop it, or run with PW_PORT
+other than 5174.
+```
+
+Both given: both must match. Default: no check, so existing configs are
+unchanged. `expectServerIdentity(baseURL, identity)` is the same check for your
+own setup.
 
 ### `testIdAttribute`
 

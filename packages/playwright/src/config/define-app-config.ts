@@ -4,9 +4,15 @@ import {
 	type PlaywrightTestConfig,
 	type Project,
 } from '@playwright/test';
+import type { ServerIdentity } from '../server-identity/server-identity';
 import { type ScreensOption, withScreens } from './screens';
 import { selectedProjects } from './selected-projects';
-import { chainSetups, type WarmUpOption, warmUpConfig } from './warm-up';
+import {
+	chainSetups,
+	identityConfig,
+	type WarmUpOption,
+	warmUpConfig,
+} from './warm-up';
 
 export type Browser = 'chromium' | 'firefox' | 'webkit' | 'msedge' | 'chrome';
 
@@ -50,6 +56,16 @@ export type AppConfigOptions = {
 	 * reused locally, fresh on CI. `false` for a stack that is already up.
 	 */
 	webServer?: PlaywrightTestConfig['webServer'] | false;
+	/**
+	 * Checks that the server on the base URL is this application's, once the
+	 * web server is up. Playwright reuses whatever listens on the port when
+	 * `reuseExistingServer` is on (the default locally), so two applications on
+	 * one port run against each other. Give a marker only this app answers
+	 * with, `{ header: { name: 'x-app', value: 'billing' } }` or
+	 * `{ body: '<title>Billing' }`; the run stops with a message naming the
+	 * mismatch. Default: no check.
+	 */
+	identity?: ServerIdentity;
 	/** Extra environment for the default web server (`MOCK_AUTH`, …). */
 	env?: Record<string, string>;
 	/** Default `./playwright/e2e`. */
@@ -204,12 +220,19 @@ export function defineAppConfig(options: AppConfigOptions) {
 	);
 
 	const warm = warmUpConfig(options.warmUp);
-	const globalSetup = chainSetups(screens.globalSetup, warm.globalSetup);
+	const identity = identityConfig(options.identity);
+	// The identity check runs first: a warm-up on a foreign server is wasted.
+	const globalSetup = chainSetups(
+		identity.globalSetup,
+		screens.globalSetup,
+		warm.globalSetup,
+	);
 	// `defineConfig` replaces `metadata` wholesale: keep both options' entries
 	// and the app's own.
 	const metadata = {
 		...screens.metadata,
 		...warm.metadata,
+		...identity.metadata,
 		...overrides.metadata,
 	};
 
