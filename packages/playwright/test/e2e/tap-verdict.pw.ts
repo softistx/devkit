@@ -113,3 +113,44 @@ test('a covered element is reported covered, not small', async ({ page }) => {
 		ok: false,
 	});
 });
+
+const stretched =
+	'<style>body{margin:24px}.card{position:relative;width:320px;height:120px;padding:0 16px;box-sizing:border-box;background:#eee}.card a{display:inline-block;width:59px;height:22px;margin-top:8px}.card a::after{content:"";position:absolute;inset:0}</style>';
+
+test('a stretched link (::after inset 0) near the card edge is enlarged by the card', async ({
+	page,
+}) => {
+	await page.setContent(
+		`${stretched}<div class="card"><a id="a" href="#x">Title</a><p>Body text</p></div>`,
+	);
+	expect(await verdictOf(page, '#a')).toMatchObject({
+		verdict: 'enlarged',
+		ok: true,
+		width: 59,
+		height: 22,
+	});
+	expect(await verdictOf(page, '#a', '{ hitArea: false }')).toMatchObject({
+		verdict: 'small',
+	});
+});
+
+test('a stretched link on a card under 44px tall stays small', async ({
+	page,
+}) => {
+	await page.setContent(
+		`${stretched}<div class="card" style="height:30px"><a id="a" href="#x">Title</a></div>`,
+	);
+	expect(await verdictOf(page, '#a')).toMatchObject({
+		verdict: 'small',
+		ok: false,
+	});
+});
+
+test('a stretched link covered by a card button elsewhere still passes on the free part', async ({
+	page,
+}) => {
+	await page.setContent(
+		`${stretched}<div class="card"><a id="a" href="#x">Title</a><button style="position:relative;float:right;margin-top:60px">Menu</button></div>`,
+	);
+	expect(await verdictOf(page, '#a')).toMatchObject({ ok: true });
+});
