@@ -204,8 +204,9 @@ test('signs in', async ({ login, page }) => {
 
 A server-rendered control is visible and clickable before the framework has
 hydrated it, and a click then is lost — a checkbox that never toggles, a menu
-that never opens. `withHydration` makes `page.goto` (every page of the
-context, page objects included) resolve once the page is hydrated. The app
+that never opens. `withHydration` makes `page.goto`, `page.reload`, `page.goBack`
+and `page.goForward` (every page of the context, page objects included)
+resolve once the page is hydrated. The app
 says so with a marker, `<html data-hydrated>` by default:
 
 ```tsx
@@ -231,7 +232,7 @@ test('toggles archived', async ({ page }) => {
 });
 
 test.describe('static pages', () => {
-	test.use({ hydration: false }); // the plain goto
+	test.use({ hydration: false }); // the plain goto, reload, goBack, goForward
 });
 
 // two users in one journey: each gets its own context, hydration-aware
@@ -783,8 +784,8 @@ PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium bun run test:stories
   (and for transitions to end) first, or `color-contrast` reports colours
   mid-fade.
 - **`withHydration` waits for a marker the app sets**: without
-  `<html data-hydrated>` (or another marker), every `goto` fails with
-  "was not hydrated after 15000ms".
+  `<html data-hydrated>` (or another marker), every `goto`, `reload`, `goBack` and
+  `goForward` fails with "was not hydrated after 15000ms".
 - **A run with `SCREENS=1` empties the screens folder**, which is
   `playwright/screenshots`, `BasePage.screenshot()`'s folder too: give one a
   `dir` of its own. An `overrides.globalSetup` replaces the emptying.

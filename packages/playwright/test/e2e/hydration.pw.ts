@@ -19,6 +19,37 @@ test('goto resolves once the page is hydrated: the first click counts', async ({
 	await expect(page.getByTestId('out')).toHaveText('clicked');
 });
 
+test('reload resolves once the page is hydrated again', async ({ page }) => {
+	await page.goto('/hydrating');
+	await page.reload();
+	expect(await marker(page)).toBe('');
+	await page.getByTestId('go').click();
+	await expect(page.getByTestId('out')).toHaveText('clicked');
+});
+
+test('goBack and goForward resolve once the page is hydrated', async ({
+	page,
+}) => {
+	await page.goto('/hydrating');
+	await page.goto('/data.json');
+	await page.goBack();
+	expect(await marker(page)).toBe('');
+	await page.goto('/hydrating?second');
+	await page.goBack();
+	await page.goForward();
+	expect(await marker(page)).toBe('');
+});
+
+test.describe('reload with hydration: false', () => {
+	test.use({ hydration: false });
+
+	test('is the plain one', async ({ page }) => {
+		await page.goto('/hydrating');
+		await page.reload();
+		expect(await marker(page)).toBeUndefined();
+	});
+});
+
 test('so does the goto of a page opened later in the context', async ({
 	context,
 }) => {
