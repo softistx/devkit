@@ -5,14 +5,10 @@ import {
 	type Project,
 } from '@playwright/test';
 import type { ServerIdentity } from '../server-identity/server-identity';
+import { identityConfig } from './identity';
 import { type ScreensOption, withScreens } from './screens';
 import { selectedProjects } from './selected-projects';
-import {
-	chainSetups,
-	identityConfig,
-	type WarmUpOption,
-	warmUpConfig,
-} from './warm-up';
+import { chainSetups, type WarmUpOption, warmUpConfig } from './warm-up';
 
 export type Browser = 'chromium' | 'firefox' | 'webkit' | 'msedge' | 'chrome';
 
