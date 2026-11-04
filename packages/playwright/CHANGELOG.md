@@ -1,5 +1,11 @@
 # @nxgt/playwright
 
+## 0.19.1
+
+### Patch Changes
+
+- [#157](https://github.com/softistx/nxgt-devkit/pull/157) [`b599831`](https://github.com/softistx/nxgt-devkit/commit/b59983106d540b5c367e0ef75f0d13fae43862a2) Thanks [@SteveGT96](https://github.com/SteveGT96)! - `expectTapTargets`, `checkScreen({ tapTargets })` and `tapTargetVerdict`: a stretched link (a title whose `::after { position: absolute; inset: 0 }` makes the whole card the press surface) is no longer reported as undersized. When the `size` square centred on the box is not all hit, any `size` square holding the box's centre is tried; the target is reported only when no such square of its effective surface hits it. Fixes [#156](https://github.com/softistx/nxgt-devkit/issues/156).
+
 ## 0.19.0
 
 ### Minor Changes
