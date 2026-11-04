@@ -24,6 +24,7 @@ throws itself are quoted exactly.
 - [Configuration](#configuration)
   - [`Error: No tests found`](#error-no-tests-found)
   - [`Process from config.webServer was not able to start`](#process-from-configwebserver-was-not-able-to-start)
+  - [`defineAppConfig: the server on <url> is not this application's`](#defineappconfig-the-server-on-url-is-not-this-applications)
   - [`… is already used, make sure that nothing is running on the port/url`](#-is-already-used-make-sure-that-nothing-is-running-on-the-porturl)
   - [`Found a setup file with "setProjectAnnotations"`](#found-a-setup-file-with-setprojectannotations)
   - [`waiting for getByTestId('…')` until the test times out](#waiting-for-getbytestid-until-the-test-times-out)
@@ -358,6 +359,25 @@ export default defineAppConfig({
 		url: 'http://localhost:3000',
 		reuseExistingServer: !process.env.CI,
 	},
+});
+```
+
+### `defineAppConfig: the server on <url> is not this application's`
+
+Without an `identity`, the same cause shows as every spec failing on pages,
+headings or a sign-in that are another application's. The message may end
+`it did not answer: <reason>` when nothing answers the check's request.
+
+**When:** `playwright test`, locally, before the first spec.
+**Why:** another application (or a stale dev server) listens on the configured
+port, and the default `reuseExistingServer: !CI` reuses it.
+**Fix:** stop that server, or run with `PW_PORT` set to a free port. Declare an
+`identity` so the next mismatch fails at once with this message:
+
+```ts
+export default defineAppConfig({
+	port: 5174,
+	identity: { header: { name: 'x-app', value: 'billing' } },
 });
 ```
 

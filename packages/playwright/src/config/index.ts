@@ -1,3 +1,4 @@
+export type { ServerIdentity } from '../server-identity/server-identity';
 export {
 	type AppConfigOptions,
 	type Browser,
