@@ -1,5 +1,11 @@
 # @nxgt/playwright
 
+## 0.19.0
+
+### Minor Changes
+
+- [#152](https://github.com/softistx/nxgt-devkit/pull/152) [`10052c5`](https://github.com/softistx/nxgt-devkit/commit/10052c52a6174d452520a236178d2f7171cac775) Thanks [@SteveGT96](https://github.com/SteveGT96)! - `defineAppConfig` takes an `identity` option (`{ path?, header?, body? }`): once the web server is up, started or reused, a global setup checks that it answers with the marker and stops the run with a message naming the mismatch when it does not, so a dev server of another application on the same port is no longer reused silently. `expectServerIdentity` is exported. No check by default. Fixes [#151](https://github.com/softistx/nxgt-devkit/issues/151).
+
 ## 0.18.0
 
 ### Minor Changes
