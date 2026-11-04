@@ -1199,6 +1199,10 @@ The usual causes:
   afterwards; a neighbour without such a role, or in the flow, is not. Since
   0.9.6 so is a positioned wrapper that holds only such a layer (a popper's
   content wrapper);
+- a stretched link (a card title whose `::after { inset: 0 }` is the card's
+  press surface) passes when some `size` square of the card holds the title's
+  centre and is all hit by the link; it fails on a card under `size` tall or
+  wide, or when another element covers every such square;
 - the rule is under `@media (pointer: coarse)` and the project is a desktop
   one: only the mobile project emulates a coarse pointer;
 - the control is fixed at the viewport's edge, so its whole hit area is not on
