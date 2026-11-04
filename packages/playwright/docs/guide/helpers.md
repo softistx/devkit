@@ -513,6 +513,20 @@ element), or, for a checkbox or radio, one of its labels or their descendants.
 The square is centred on the target's box, joined with its labels' for a
 checkbox or radio.
 
+When that square is not all hit, the check tries the other `size` squares that
+hold the box's centre, if the points just outside the box belong to the target.
+A stretched link passes this way: a card title whose `::after` is the card's
+press surface, however near the card's edge the title sits.
+
+```css
+.card { position: relative; }
+.card a::after { content: ""; position: absolute; inset: 0; }
+```
+
+The title passes when the card holds a `size` square around the title's centre
+that the link hits. A card under `size` tall or wide, or one with another
+element over every such square, still fails.
+
 What makes an undersized target a candidate for the probe: a `::before` or
 `::after` with `content` on it, on its checkbox or radio labels, or on a
 descendant; a descendant drawn outside its box (an absolutely positioned child

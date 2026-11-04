@@ -51,7 +51,9 @@ export type TapTargetVerdict = {
  * `<input>` checkbox or radio). A box under `size` still passes when a
  * `size` square centred on it, moved inside the viewport, is all hit (a 5x5
  * grid inset 1px) by the element, its descendants (`::before` / `::after`
- * count), or a checkbox's or radio's labels; a floating layer over part of
+ * count), or a checkbox's or radio's labels; failing that, any such square
+ * holding the box's centre (a stretched link: a title whose `::after` covers
+ * its card, off-centre in it); a floating layer over part of
  * the square is measured through. An element that is off screen, clipped by
  * a scrolling ancestor or covered where it sits is scrolled to the middle
  * for the probe; every scroll position is put back. Hence async.
@@ -362,6 +364,66 @@ export async function tapTargetVerdict(
 				),
 		);
 	};
+	// Whether a `size` square is all hit by the target: the one centred on
+	// its box, else (a stretched link: a title whose `::after` covers its
+	// card, off-centre in it) any square that holds the box's centre, moved
+	// inside the viewport. The effective surface is not centred on the box, so
+	// the centred square may stick out of it while a full square fits inside.
+	const enlargedAt = (
+		el: Element,
+		at: { x: number; y: number },
+		ancestors: boolean,
+	) => {
+		if (hits(el, at.x, at.y)) return true;
+		const { cw, ch } = viewport();
+		// A surface larger than the box covers the points just outside it (4px
+		// beyond its edges and corners):
+		// without one of them, the search below cannot succeed.
+		const box = rectOf(el);
+		if (!box) return false;
+		const owned = [0, 0.5, 1].some((u) =>
+			[0, 0.5, 1].some((v) => {
+				if (u === 0.5 && v === 0.5) return false;
+				const hit = document.elementFromPoint(
+					Math.min(
+						Math.max(box.left + box.width * u + (u - 0.5) * 4, 0),
+						cw - 1,
+					),
+					Math.min(
+						Math.max(box.top + box.height * v + (v - 0.5) * 4, 0),
+						ch - 1,
+					),
+				);
+				return !!hit && owns(el, labelsOf(el), hit);
+			}),
+		);
+		if (!owned) return false;
+		const step = Math.max(1, Math.round(size / 4));
+		for (let dy = -size / 2; dy <= size / 2; dy += step) {
+			for (let dx = -size / 2; dx <= size / 2; dx += step) {
+				if (dx === 0 && dy === 0) continue;
+				const x = Math.min(Math.max(at.x + dx, 0), cw - size);
+				const y = Math.min(Math.max(at.y + dy, 0), ch - size);
+				// A square the viewport pushed off the box's centre proves nothing.
+				const cx = box.left + box.width / 2;
+				const cy = box.top + box.height / 2;
+				if (x > cx || x + size < cx || y > cy || y + size < cy) continue;
+				if (ancestors && !visibleInAncestors(el, x, y)) continue;
+				// Cheap first: a corner on a neighbour (not a floating layer)
+				// fails the square without the whole grid.
+				const labels = labelsOf(el);
+				const cornerFails = [1, size - 1].some((a) =>
+					[1, size - 1].some((b) => {
+						const hit = document.elementFromPoint(x + a, y + b);
+						return !hit || !(owns(el, labels, hit) || inLayer(el, hit));
+					}),
+				);
+				if (cornerFails) continue;
+				if (hits(el, x, y)) return true;
+			}
+		}
+		return false;
+	};
 	type Verdict = 'enlarged' | 'covered' | 'small';
 	const judge = async (el: Element, candidate: boolean): Promise<Verdict> => {
 		const { cw, ch } = viewport();
@@ -370,7 +432,7 @@ export async function tapTargetVerdict(
 		if (!before) return 'small';
 		const at = square(before);
 		if (at.inside && visibleInAncestors(el, at.x, at.y)) {
-			if (candidate && hits(el, at.x, at.y)) return 'enlarged';
+			if (candidate && enlargedAt(el, at, true)) return 'enlarged';
 			if (!candidate && reached(el)) return 'small';
 		}
 		// Off screen, the square sticks out, a scrolling ancestor hides it, or
@@ -389,7 +451,7 @@ export async function tapTargetVerdict(
 			const moved = rectOf(el);
 			if (!moved) return 'small';
 			const to = square(moved);
-			if (candidate && hits(el, to.x, to.y)) return 'enlarged';
+			if (candidate && enlargedAt(el, to, false)) return 'enlarged';
 			return reached(el) ? 'small' : 'covered';
 		};
 		// A miss right after the scroll may be a layer the page has not moved
