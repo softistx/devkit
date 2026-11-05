@@ -22,7 +22,7 @@ export type ExpectAccessibleOptions = A11yOptions & {
 };
 
 export const MISSING_AXE =
-	'@nxgt/playwright/a11y needs @axe-core/playwright, an optional peer that is ' +
+	'@softistx/playwright/a11y needs @axe-core/playwright, an optional peer that is ' +
 	'not installed. Install it: bun add -d @axe-core/playwright';
 
 type AxeModule = { AxeBuilder: typeof AxeBuilder };

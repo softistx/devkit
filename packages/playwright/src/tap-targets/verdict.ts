@@ -42,7 +42,7 @@ export type TapTargetVerdict = {
  * Storybook play, a Vitest browser test or any page script can call.
  *
  * ```ts
- * import { tapTargetVerdict } from '@nxgt/playwright/tap-targets';
+ * import { tapTargetVerdict } from '@softistx/playwright/tap-targets';
  * const { ok, width, height } = await tapTargetVerdict(button);
  * expect(ok, `${width}x${height}`).toBe(true);
  * ```

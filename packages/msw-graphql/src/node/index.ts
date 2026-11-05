@@ -17,7 +17,7 @@ type Started = {
 	control: ReturnType<typeof createMockControl>;
 };
 
-const STARTED = Symbol.for('@nxgt/msw-graphql/node');
+const STARTED = Symbol.for('@softistx/msw-graphql/node');
 const registry = globalThis as { [STARTED]?: Started };
 
 /**
@@ -29,7 +29,7 @@ const registry = globalThis as { [STARTED]?: Started };
  * ```
  *
  * It is idempotent per process: a second call returns the `{ server, control }`
- * of the first, kept under `Symbol.for('@nxgt/msw-graphql/node')` on
+ * of the first, kept under `Symbol.for('@softistx/msw-graphql/node')` on
  * `globalThis`, so an SSR entry module re-evaluated under HMR does not stack
  * a second server's listeners. **The second call's `handlers` and `options`
  * are ignored**: to change them, `server.close()` first (which forgets the

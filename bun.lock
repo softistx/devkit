@@ -13,7 +13,7 @@
       },
     },
     "packages/msw-graphql": {
-      "name": "@nxgt/msw-graphql",
+      "name": "@softistx/msw-graphql",
       "version": "0.7.0",
       "devDependencies": {
         "@graphql-tools/mock": "^10.1.2",
@@ -37,12 +37,12 @@
       ],
     },
     "packages/playwright": {
-      "name": "@nxgt/playwright",
+      "name": "@softistx/playwright",
       "version": "0.19.1",
       "devDependencies": {
         "@axe-core/playwright": "4.13.0",
         "@msw/playwright": "^0.7.0",
-        "@nxgt/msw-graphql": "workspace:^",
+        "@softistx/msw-graphql": "workspace:^",
         "@playwright/test": "1.64.0",
         "@storybook/addon-vitest": "10.6.2",
         "@storybook/html-vite": "^10.6.2",
@@ -240,9 +240,9 @@
 
     "@napi-rs/wasm-runtime": ["@napi-rs/wasm-runtime@1.2.4", "", { "dependencies": { "@tybys/wasm-util": "^0.10.3" }, "peerDependencies": { "@emnapi/core": "^1.7.1 || ^2.0.0-alpha.4", "@emnapi/runtime": "^1.7.1 || ^2.0.0-alpha.4" } }, "sha512-AJxoUD2/15ESHbvpcyjU274nsAPLuOtPHCk0vKJM5pj//Fg/B1FXNWjPnXTT9PymCYYiHo4zPj0ZomXBKhoy7g=="],
 
-    "@nxgt/msw-graphql": ["@nxgt/msw-graphql@workspace:packages/msw-graphql"],
+    "@softistx/msw-graphql": ["@softistx/msw-graphql@workspace:packages/msw-graphql"],
 
-    "@nxgt/playwright": ["@nxgt/playwright@workspace:packages/playwright"],
+    "@softistx/playwright": ["@softistx/playwright@workspace:packages/playwright"],
 
     "@open-draft/until": ["@open-draft/until@3.0.1", "", {}, "sha512-s7/9ELP4aP9YZtW7RJaa0Xf3RISaRH9+EFN18FtykJYRHGNrl8f9ymvoNXzjhrjmftFvkQudtuDU9RYhk0xs3A=="],
 

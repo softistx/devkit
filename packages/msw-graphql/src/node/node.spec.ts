@@ -48,7 +48,7 @@ test('a second call returns the first call’s server and control, and ignores i
 });
 
 test('it is shared through globalThis, so a re-evaluated module finds it', () => {
-	const key = Symbol.for('@nxgt/msw-graphql/node');
+	const key = Symbol.for('@softistx/msw-graphql/node');
 	const first = startMockServer([]);
 	try {
 		expect((globalThis as Record<symbol, unknown>)[key]).toBe(first);
@@ -79,13 +79,15 @@ test('under production a call still throws and registers nothing', () => {
 	}
 	expect(
 		(globalThis as Record<symbol, unknown>)[
-			Symbol.for('@nxgt/msw-graphql/node')
+			Symbol.for('@softistx/msw-graphql/node')
 		],
 	).toBeUndefined();
 });
 
 const registered = () =>
-	(globalThis as Record<symbol, unknown>)[Symbol.for('@nxgt/msw-graphql/node')];
+	(globalThis as Record<symbol, unknown>)[
+		Symbol.for('@softistx/msw-graphql/node')
+	];
 
 test('a stale close() on a replaced server does not unregister its successor', () => {
 	const a = startMockServer([]);

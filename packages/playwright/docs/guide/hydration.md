@@ -2,13 +2,13 @@
 
 Wait for a server-rendered page to be interactive before a spec touches it:
 `hydrated` for one page, `withHydration` so that every `goto`, `reload`, `goBack` and `goForward` does it, and an
-adapter for React Router, from `@nxgt/playwright/helpers` (also the root) and
-`@nxgt/playwright/react-router`.
+adapter for React Router, from `@softistx/playwright/helpers` (also the root) and
+`@softistx/playwright/react-router`.
 
 ```ts
 // playwright/support/test.ts
 import { test as base } from '@playwright/test';
-import { withHydration } from '@nxgt/playwright/helpers';
+import { withHydration } from '@softistx/playwright/helpers';
 
 export const test = withHydration(base);
 export { expect } from '@playwright/test';
@@ -102,7 +102,7 @@ function hydrated(page: Page, options?: HydrationOptions): Promise<void>;
 | `timeout` | `number` (ms) | `15_000` | Give up after this long. |
 
 ```ts
-import { hydrated } from '@nxgt/playwright/helpers';
+import { hydrated } from '@softistx/playwright/helpers';
 
 await page.goto('/projects');
 await hydrated(page);
@@ -187,7 +187,7 @@ same wiring (the pages already open and the later ones) and returns the
 context; you close it.
 
 ```ts
-import { hydrateContext } from '@nxgt/playwright/helpers';
+import { hydrateContext } from '@softistx/playwright/helpers';
 
 const context = hydrateContext(await browser.newContext());
 ```
@@ -199,9 +199,9 @@ one you already have:
 
 ```ts
 // playwright/support/test.ts
-import { withLoginFixture } from '@nxgt/playwright/auth';
-import { withHydration } from '@nxgt/playwright/helpers';
-import { createMswTest } from '@nxgt/playwright/msw';
+import { withLoginFixture } from '@softistx/playwright/auth';
+import { withHydration } from '@softistx/playwright/helpers';
+import { createMswTest } from '@softistx/playwright/msw';
 import { handlers } from '../mocks/handlers';
 import { SignInPage } from '../pages/sign-in.page';
 
@@ -224,7 +224,7 @@ function hydrationWarnings(page: Page): string[];
 
 ```ts
 import { expect, test } from '@playwright/test';
-import { hydrationWarnings } from '@nxgt/playwright/helpers';
+import { hydrationWarnings } from '@softistx/playwright/helpers';
 
 test('projects hydrate cleanly', async ({ page }) => {
 	const warnings = hydrationWarnings(page); // before goto
@@ -248,8 +248,8 @@ specs and reloads it until it hydrates.
 
 ```ts
 // playwright.config.ts
-import { defineAppConfig } from '@nxgt/playwright';
-import { reactRouterHydrated } from '@nxgt/playwright/react-router';
+import { defineAppConfig } from '@softistx/playwright';
+import { reactRouterHydrated } from '@softistx/playwright/react-router';
 
 export default defineAppConfig({
 	port: 5174,
@@ -281,7 +281,7 @@ call the helper:
 
 ```ts
 import type { FullConfig } from '@playwright/test';
-import { warmUp } from '@nxgt/playwright';
+import { warmUp } from '@softistx/playwright';
 
 export default (config: FullConfig) =>
 	warmUp(config.projects[0].use.baseURL!, { path: '/sign-in' });
@@ -291,13 +291,13 @@ export default (config: FullConfig) =>
 
 ## React Router
 
-`@nxgt/playwright/react-router` is an adapter for a React Router app (framework
+`@softistx/playwright/react-router` is an adapter for a React Router app (framework
 or data mode) that renders the whole document. It needs no extra peer.
 
 ```ts
 import { test as base } from '@playwright/test';
-import { withHydration } from '@nxgt/playwright/helpers';
-import { reactRouterHydrated } from '@nxgt/playwright/react-router';
+import { withHydration } from '@softistx/playwright/helpers';
+import { reactRouterHydrated } from '@softistx/playwright/react-router';
 
 export const test = withHydration(base, { marker: reactRouterHydrated });
 ```
@@ -317,7 +317,7 @@ function elementHydrated(locator: Locator, options?: { timeout?: number }): Prom
 ```
 
 ```ts
-import { elementHydrated } from '@nxgt/playwright/react-router';
+import { elementHydrated } from '@softistx/playwright/react-router';
 
 test('creates a project from the dialog', async ({ page }) => {
 	await page.goto('/projects');

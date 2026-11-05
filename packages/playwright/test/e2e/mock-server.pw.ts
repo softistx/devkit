@@ -1,12 +1,12 @@
-import type { Override } from '@nxgt/msw-graphql/control';
 import { type APIRequestContext, test as base, expect } from '@playwright/test';
+import type { Override } from '@softistx/msw-graphql/control';
 import {
 	createMockServerTest,
 	type ServerOverride,
 } from '../../src/mock-server';
 
 // The contract between this subpath's copied wire types and
-// `@nxgt/msw-graphql/control`: test/server.ts mounts the real control, this
+// `@softistx/msw-graphql/control`: test/server.ts mounts the real control, this
 // spec drives it through the fixture and reads the effect back from /__state.
 const test = createMockServerTest(base);
 

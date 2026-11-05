@@ -6,7 +6,7 @@ file and extend per test.
 
 ```ts
 // playwright/config/playwright.setup.ts
-import { createMswTest } from '@nxgt/playwright/msw';
+import { createMswTest } from '@softistx/playwright/msw';
 import { HttpResponse, http } from 'msw';
 
 export const test = createMswTest([
@@ -85,7 +85,7 @@ one test is still there in the next test of the same worker. Reseed it in
 
 ```ts
 // playwright/config/playwright.setup.ts
-import { createMswTest } from '@nxgt/playwright/msw';
+import { createMswTest } from '@softistx/playwright/msw';
 import { HttpResponse, http } from 'msw';
 
 type Project = { id: number; name: string };
@@ -174,7 +174,7 @@ same array:
 
 ```ts
 // playwright/config/playwright.setup.ts
-import { createMswTest } from '@nxgt/playwright/msw';
+import { createMswTest } from '@softistx/playwright/msw';
 import { resetMockDb } from '../../src/mocks/db';
 import { handlers } from '../../src/mocks/handlers';
 

@@ -15,7 +15,7 @@ import type { Measured } from './measure';
  *
  * It is the SOURCE of an in-page function (a string Playwright evaluates),
  * built around `tapTargetVerdict`'s own source: the check and the
- * `@nxgt/playwright/tap-targets` export are one piece of logic. Each
+ * `@softistx/playwright/tap-targets` export are one piece of logic. Each
  * undersized target gets the verdict of `tapTargetVerdict`; see there for
  * the probe (5x5 grid inset 1px, floating layers measured through, scroll to
  * the middle and put back). `enlarged`: the indices whose `size` square is

@@ -5,7 +5,7 @@ GraphQL one: a REST endpoint, a token refresh, a health check.
 
 ```ts
 import { http } from 'msw';
-import { notFound, ok, unauthorized } from '@nxgt/msw-graphql/response';
+import { notFound, ok, unauthorized } from '@softistx/msw-graphql/response';
 
 export const rest = [
 	http.get('https://api.example.com/health', () => ok({ up: true })),
@@ -32,7 +32,7 @@ a `Date`, serialised as an ISO string).
 error without going through the executor:
 
 ```ts
-import { graphqlErrors } from '@nxgt/msw-graphql/response';
+import { graphqlErrors } from '@softistx/msw-graphql/response';
 
 graphqlErrors([{ message: 'forbidden', extensions: { code: 'FORBIDDEN', http: { status: 403 } } }], 403);
 ```

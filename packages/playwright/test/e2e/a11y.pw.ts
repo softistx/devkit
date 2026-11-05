@@ -170,7 +170,9 @@ base(
 );
 
 const unstickKey = (page: Page) =>
-	page.evaluate(() => Symbol.for('@nxgt/playwright/a11y/unstick') in window);
+	page.evaluate(
+		() => Symbol.for('@softistx/playwright/a11y/unstick') in window,
+	);
 
 base(
 	'a selector that matches nothing leaves the page untouched',

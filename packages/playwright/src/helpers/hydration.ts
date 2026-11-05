@@ -81,7 +81,7 @@ function isDocument(response: Response | null, url: string): boolean {
 	return type.includes('text/html') || type.includes('xhtml');
 }
 
-const PATCHED = Symbol.for('@nxgt/playwright/hydrated-goto');
+const PATCHED = Symbol.for('@softistx/playwright/hydrated-goto');
 
 /** The navigations that load a document: each waits for hydration. */
 const NAVIGATIONS = ['goto', 'reload', 'goBack', 'goForward'] as const;

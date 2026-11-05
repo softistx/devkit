@@ -5,7 +5,7 @@ their types unless you wrote a resolver; `loadSdl` reads the SDL in Vite and
 in Node alike.
 
 ```ts
-import { buildMockSchema } from '@nxgt/msw-graphql/schema';
+import { buildMockSchema } from '@softistx/msw-graphql/schema';
 
 const schema = buildMockSchema({
 	typeDefs: /* GraphQL */ `
@@ -68,7 +68,7 @@ function loadSdl(options: LoadSdlOptions): Promise<string>;
 ```
 
 ```ts
-import { loadSdl } from '@nxgt/msw-graphql/sdl';
+import { loadSdl } from '@softistx/msw-graphql/sdl';
 
 const typeDefs = await loadSdl({
 	vite: () => import('~/graphql/schema.graphql?raw'),

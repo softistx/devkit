@@ -29,7 +29,7 @@ export type MockServerTestOptions = {
 	scope?: boolean;
 };
 
-/** The header that carries the scope; the same name as `@nxgt/msw-graphql`'s `SCOPE_HEADER`. */
+/** The header that carries the scope; the same name as `@softistx/msw-graphql`'s `SCOPE_HEADER`. */
 export const SCOPE_HEADER = 'x-mock-scope';
 
 function client(
@@ -68,7 +68,7 @@ function client(
  *
  * Server mocks are process-global unless `scope: true`: then each worker's
  * control calls and traffic carry `x-mock-scope: <workerIndex>`, and an app
- * whose control keeps a state per scope (`@nxgt/msw-graphql`'s) can run with
+ * whose control keeps a state per scope (`@softistx/msw-graphql`'s) can run with
  * `workers > 1`. Without it, run those projects with `workers: 1`.
  *
  * ```ts

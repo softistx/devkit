@@ -1,13 +1,13 @@
 # Content-Security-Policy
 
-`@nxgt/playwright/csp` fails a spec when a page ran into its own
+`@softistx/playwright/csp` fails a spec when a page ran into its own
 Content-Security-Policy, and checks that a server nonces its scripts. It needs
 only `@playwright/test`; the root barrel does not re-export it.
 
 ## Fail a test on a refusal
 
 ```ts
-import { cspTest as test } from '@nxgt/playwright/csp';
+import { cspTest as test } from '@softistx/playwright/csp';
 
 test('home', async ({ page }) => {
 	await page.goto('/');
@@ -19,7 +19,7 @@ own `test` (login, hydration…), compose it:
 
 ```ts
 import { test as base } from '@playwright/test';
-import { withCspGuard } from '@nxgt/playwright/csp';
+import { withCspGuard } from '@softistx/playwright/csp';
 
 export const test = withCspGuard(base);
 ```
@@ -55,7 +55,7 @@ call for the same context returns the same array and adds no listener.
 
 ```ts
 import { expect, test } from '@playwright/test';
-import { watchCsp } from '@nxgt/playwright/csp';
+import { watchCsp } from '@softistx/playwright/csp';
 
 test('the widget loads', async ({ context, page }) => {
 	const refusals = await watchCsp(context); // before the first goto
@@ -71,7 +71,7 @@ test('the widget loads', async ({ context, page }) => {
 
 ```ts
 import { test } from '@playwright/test';
-import { expectNoncedPage } from '@nxgt/playwright/csp';
+import { expectNoncedPage } from '@softistx/playwright/csp';
 
 test('the home page is nonced', async ({ request }) => {
 	await expectNoncedPage(request, '/', {
@@ -99,7 +99,7 @@ and `cspNonce(policy)` reads the nonce of a policy string, for your own checks:
 
 ```ts
 import { expect, test } from '@playwright/test';
-import { cspNonce, loadPolicy } from '@nxgt/playwright/csp';
+import { cspNonce, loadPolicy } from '@softistx/playwright/csp';
 
 test('the policy forbids unsafe-inline', async ({ request }) => {
 	const { policy, nonce } = await loadPolicy(request, '/');

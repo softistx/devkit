@@ -1,4 +1,4 @@
-# @nxgt/playwright
+# @softistx/playwright
 
 The Playwright boilerplate every app ends up writing, written once: a shared
 `playwright.config.ts`, `BasePage` and `FormPage` page objects, sign-in and
@@ -12,8 +12,22 @@ previews of your components.
 
 ## Install
 
+`@softistx/playwright` is a private package on GitHub Packages. It moved from
+`@nxgt/playwright` (npm), which gets no new version: replace the name in your imports
+and `package.json`. Tell your package manager where the scope lives and give it
+a token with `read:packages`. With Bun, in `bunfig.toml`:
+
+```toml
+[install.scopes]
+"@softistx" = { url = "https://npm.pkg.github.com/", token = "$GITHUB_TOKEN" }
+```
+
+```sh
+export GITHUB_TOKEN=$(gh auth token)   # locally; CI passes its own secret
+```
+
 ```bash
-bun add -d @nxgt/playwright @playwright/test
+bun add -d @softistx/playwright @playwright/test
 ```
 
 Every peer is optional except `typescript` (`^6.0.3 || ^7.0.0`); install the ones for the
@@ -44,23 +58,23 @@ imports, so the consumer's `tsconfig.json` needs
 
 | Subpath | Exports | Runs in |
 | --- | --- | --- |
-| `@nxgt/playwright` | everything from `/config`, `/pages`, `/auth`, `/helpers`, `/screens`, `/pwa`, `warmUp`, `WarmUpOptions`, `expectServerIdentity`, `ServerIdentity`, `DEFAULT_WARM_UP_TIMEOUT`, `DEFAULT_WARM_UP_RELOAD_EVERY` | Node |
-| `@nxgt/playwright/config` | `defineAppConfig`, `ServerIdentity`, `selectedProjects`, `projectsFromArgv`, `PROJECTS_ENV`; types `AppConfigOptions`, `WarmUpOption`, `Browser`, `DeviceName`, `MobileProject` | Node |
-| `@nxgt/playwright/pages` | `BasePage`, `FormPage`, `DEFAULT_SCREENSHOT_DIR`, option types | Node |
-| `@nxgt/playwright/auth` | `authSetup`, `authFile`, `withLoginFixture`, `DEFAULT_AUTH_DIR` | Node |
-| `@nxgt/playwright/helpers` | `withHydration`, `hydrateContext`, `hydrated`, `hydrationWarnings`, `DEFAULT_HYDRATION_MARKER`, `settled`, `nextFrames`, `toastsGone`, `isMobileProject`, `fillSettled`, `fillUntilEnabled`, `expectNoHorizontalScroll`, `formatOverflow`, `expectNoTextOverflow`, `formatTextOverflow`, `expectTapTargets`, `formatTapTargets`, `DEFAULT_TAP_TARGETS`, `screenshotName` | Node |
-| `@nxgt/playwright/tap-targets` | `tapTargetVerdict`; types `TapTargetVerdict`, `TapTargetVerdictKind`, `TapTargetVerdictOptions` | Browser (and Node to import) |
-| `@nxgt/playwright/screens` | `checkScreen`, `saveScreen`, `savingScreens`, `withViewport`, `withPointer`, `DEFAULT_SCREENS_DIR`, `CheckScreenOptions`, `ScreenViewport`, `ScreenPointer` | Node |
-| `@nxgt/playwright/pwa` | `pwaProject`, `isPwaRun`, `serviceWorkerControlled`, `goOffline`, `goOnline`, `nextWorkerVersion`, `appendVersionComment`, `cachedUrls`, `expectNotCached`, `fillCaches`, `expectOnlyCaches`, `cacheProblems`, `filledCacheUrl`; types `PwaProjectOptions`, `GoOfflineOptions`, `NextWorkerVersionOptions`, `CacheMatcher` | Node |
-| `@nxgt/playwright/react-router` | `reactRouterHydrated`, `elementHydrated` | Node |
-| `@nxgt/playwright/a11y` | `expectAccessible`, `accessibilityScan`, `withA11y`, `expectFocusAboveActions`, `expectFieldsAboveActions`, `formatViolations`, `withOverlaysInFlow`, `DEFAULT_TAGS`, `DEFAULT_UNSTICK`; types `A11yOptions`, `FocusOptions`, `FocusFieldsOptions`, `DisabledRule`, `AccessibilityResults` | Node |
-| `@nxgt/playwright/csp` | `watchCsp`, `withCspGuard`, `cspTest`, `expectNoncedPage`, `cspNonce`, `loadPolicy`; types `CspGuardFixtures`, `ExpectNoncedPageOptions`, `LoadedPolicy` | Node |
-| `@nxgt/playwright/msw` | `createMswTest`, `MswFixtures`, `MswTestOptions` | Node |
-| `@nxgt/playwright/mock-server` | `createMockServerTest`, `MockServer`, `ServerOverride`, `MockServerFixtures`, `MockServerTestOptions` | Node |
-| `@nxgt/playwright/mailpit` | `mailpit`, `Mailpit`, `MailpitMessage`, `MailpitOptions`, `WaitForLinkOptions` | Node |
-| `@nxgt/playwright/storybook` | `storybookProject`, `componentId`, `titleToComponentId`; types `StorybookProjectOptions`, `StorybookBrowser`, `PreviewCaptureOptions`, `StoryPreviewParameters` | Node (Vitest config) |
-| `@nxgt/playwright/storybook/capture` | `capturePreview` | **browser only** |
-| `@nxgt/playwright/storybook/setup` | an `afterEach(capturePreview)` side effect | **browser only** |
+| `@softistx/playwright` | everything from `/config`, `/pages`, `/auth`, `/helpers`, `/screens`, `/pwa`, `warmUp`, `WarmUpOptions`, `expectServerIdentity`, `ServerIdentity`, `DEFAULT_WARM_UP_TIMEOUT`, `DEFAULT_WARM_UP_RELOAD_EVERY` | Node |
+| `@softistx/playwright/config` | `defineAppConfig`, `ServerIdentity`, `selectedProjects`, `projectsFromArgv`, `PROJECTS_ENV`; types `AppConfigOptions`, `WarmUpOption`, `Browser`, `DeviceName`, `MobileProject` | Node |
+| `@softistx/playwright/pages` | `BasePage`, `FormPage`, `DEFAULT_SCREENSHOT_DIR`, option types | Node |
+| `@softistx/playwright/auth` | `authSetup`, `authFile`, `withLoginFixture`, `DEFAULT_AUTH_DIR` | Node |
+| `@softistx/playwright/helpers` | `withHydration`, `hydrateContext`, `hydrated`, `hydrationWarnings`, `DEFAULT_HYDRATION_MARKER`, `settled`, `nextFrames`, `toastsGone`, `isMobileProject`, `fillSettled`, `fillUntilEnabled`, `expectNoHorizontalScroll`, `formatOverflow`, `expectNoTextOverflow`, `formatTextOverflow`, `expectTapTargets`, `formatTapTargets`, `DEFAULT_TAP_TARGETS`, `screenshotName` | Node |
+| `@softistx/playwright/tap-targets` | `tapTargetVerdict`; types `TapTargetVerdict`, `TapTargetVerdictKind`, `TapTargetVerdictOptions` | Browser (and Node to import) |
+| `@softistx/playwright/screens` | `checkScreen`, `saveScreen`, `savingScreens`, `withViewport`, `withPointer`, `DEFAULT_SCREENS_DIR`, `CheckScreenOptions`, `ScreenViewport`, `ScreenPointer` | Node |
+| `@softistx/playwright/pwa` | `pwaProject`, `isPwaRun`, `serviceWorkerControlled`, `goOffline`, `goOnline`, `nextWorkerVersion`, `appendVersionComment`, `cachedUrls`, `expectNotCached`, `fillCaches`, `expectOnlyCaches`, `cacheProblems`, `filledCacheUrl`; types `PwaProjectOptions`, `GoOfflineOptions`, `NextWorkerVersionOptions`, `CacheMatcher` | Node |
+| `@softistx/playwright/react-router` | `reactRouterHydrated`, `elementHydrated` | Node |
+| `@softistx/playwright/a11y` | `expectAccessible`, `accessibilityScan`, `withA11y`, `expectFocusAboveActions`, `expectFieldsAboveActions`, `formatViolations`, `withOverlaysInFlow`, `DEFAULT_TAGS`, `DEFAULT_UNSTICK`; types `A11yOptions`, `FocusOptions`, `FocusFieldsOptions`, `DisabledRule`, `AccessibilityResults` | Node |
+| `@softistx/playwright/csp` | `watchCsp`, `withCspGuard`, `cspTest`, `expectNoncedPage`, `cspNonce`, `loadPolicy`; types `CspGuardFixtures`, `ExpectNoncedPageOptions`, `LoadedPolicy` | Node |
+| `@softistx/playwright/msw` | `createMswTest`, `MswFixtures`, `MswTestOptions` | Node |
+| `@softistx/playwright/mock-server` | `createMockServerTest`, `MockServer`, `ServerOverride`, `MockServerFixtures`, `MockServerTestOptions` | Node |
+| `@softistx/playwright/mailpit` | `mailpit`, `Mailpit`, `MailpitMessage`, `MailpitOptions`, `WaitForLinkOptions` | Node |
+| `@softistx/playwright/storybook` | `storybookProject`, `componentId`, `titleToComponentId`; types `StorybookProjectOptions`, `StorybookBrowser`, `PreviewCaptureOptions`, `StoryPreviewParameters` | Node (Vitest config) |
+| `@softistx/playwright/storybook/capture` | `capturePreview` | **browser only** |
+| `@softistx/playwright/storybook/setup` | an `afterEach(capturePreview)` side effect | **browser only** |
 
 The root barrel does not re-export `/a11y`, `/csp`, `/msw`, `/mock-server`, `/mailpit` or `/storybook`, so an app
 without those peers can still import it, nor the `/react-router` adapter.
@@ -71,7 +85,7 @@ without those peers can still import it, nor the `/react-router` adapter.
 
 ```ts
 // playwright.config.ts
-import { defineAppConfig } from '@nxgt/playwright/config';
+import { defineAppConfig } from '@softistx/playwright/config';
 
 export default defineAppConfig({ port: 5174, setup: true });
 ```
@@ -100,7 +114,7 @@ each worker. `selectedProjects()` gives both the `--project` names the command
 line selected:
 
 ```ts
-import { defineAppConfig, selectedProjects } from '@nxgt/playwright/config';
+import { defineAppConfig, selectedProjects } from '@softistx/playwright/config';
 
 // `playwright test --project=pwa`: a production build on a port of its own.
 const pwa = selectedProjects().includes('pwa');
@@ -120,8 +134,8 @@ options for you: see [PWA](#pwa).
 ```ts
 // playwright/pages/sign-in.page.ts
 import type { Locator, Page } from '@playwright/test';
-import { fillUntilEnabled } from '@nxgt/playwright/helpers';
-import { FormPage } from '@nxgt/playwright/pages';
+import { fillUntilEnabled } from '@softistx/playwright/helpers';
+import { FormPage } from '@softistx/playwright/pages';
 
 export type Account = { email: string; password: string };
 
@@ -160,7 +174,7 @@ state:
 ```ts
 // playwright/config/auth.setup.ts
 import { test } from '@playwright/test';
-import { authSetup } from '@nxgt/playwright/auth';
+import { authSetup } from '@softistx/playwright/auth';
 import { SignInPage } from '../pages/sign-in.page';
 
 authSetup(test, {
@@ -179,7 +193,7 @@ authSetup(test, {
 ```ts
 // playwright/e2e/projects.spec.ts
 import { expect, test as base } from '@playwright/test';
-import { authFile, withLoginFixture } from '@nxgt/playwright/auth';
+import { authFile, withLoginFixture } from '@softistx/playwright/auth';
 import { SignInPage } from '../pages/sign-in.page';
 
 // Adds `login`: the sign-in page, already open.
@@ -219,7 +233,7 @@ useEffect(() => {
 ```ts
 // playwright/support/test.ts — every spec imports `test` from here
 import { test as base } from '@playwright/test';
-import { withHydration } from '@nxgt/playwright/helpers';
+import { withHydration } from '@softistx/playwright/helpers';
 
 export const test = withHydration(base);
 export { expect } from '@playwright/test';
@@ -247,8 +261,8 @@ and React. `elementHydrated` waits for one element shown later (a dialog's
 button):
 
 ```ts
-import { withHydration } from '@nxgt/playwright/helpers';
-import { elementHydrated, reactRouterHydrated } from '@nxgt/playwright/react-router';
+import { withHydration } from '@softistx/playwright/helpers';
+import { elementHydrated, reactRouterHydrated } from '@softistx/playwright/react-router';
 
 export const test = withHydration(base, { marker: reactRouterHydrated });
 
@@ -273,8 +287,8 @@ before the specs and reloads it until it hydrates (`reloadEvery` 15 s,
 `globalSetup` of your own:
 
 ```ts
-import { defineAppConfig } from '@nxgt/playwright';
-import { reactRouterHydrated } from '@nxgt/playwright/react-router';
+import { defineAppConfig } from '@softistx/playwright';
+import { reactRouterHydrated } from '@softistx/playwright/react-router';
 
 export default defineAppConfig({
 	port: 5174,
@@ -290,7 +304,7 @@ committed and the effects it scheduled have run. Call them before an axe scan, w
 colours mid-fade, or a screenshot:
 
 ```ts
-import { nextFrames, settled } from '@nxgt/playwright/helpers';
+import { nextFrames, settled } from '@softistx/playwright/helpers';
 
 await page.getByRole('button', { name: 'Open menu' }).click();
 await settled(page);
@@ -302,7 +316,7 @@ every toast to go, moving the pointer off it first (a pointer resting on a
 toast pauses it). The default selector is sonner's, `[data-sonner-toast]`:
 
 ```ts
-import { toastsGone } from '@nxgt/playwright/helpers';
+import { toastsGone } from '@softistx/playwright/helpers';
 
 await page.getByRole('button', { name: 'Save' }).click();
 await toastsGone(page, 'Saved');
@@ -321,7 +335,7 @@ button, which enables on the first fill and is disabled again by the reset.
 
 ```ts
 import { expect, test } from '@playwright/test';
-import { fillSettled, fillUntilEnabled } from '@nxgt/playwright/helpers';
+import { fillSettled, fillUntilEnabled } from '@softistx/playwright/helpers';
 
 test('creates a project', async ({ page }) => {
 	await page.goto('/projects/new');
@@ -338,7 +352,7 @@ On a phone project, check the layout does not scroll sideways; the failure
 names the widest elements past the edge:
 
 ```ts
-import { expectNoHorizontalScroll } from '@nxgt/playwright/helpers';
+import { expectNoHorizontalScroll } from '@softistx/playwright/helpers';
 
 test('fits a phone', async ({ page }) => {
 	await page.goto('/projects');
@@ -352,7 +366,7 @@ page without it, such as an error page, checks the document only).
 `isMobileProject(testInfo)` tells a phone project:
 
 ```ts
-import { expectNoHorizontalScroll, isMobileProject } from '@nxgt/playwright/helpers';
+import { expectNoHorizontalScroll, isMobileProject } from '@softistx/playwright/helpers';
 
 test('fits', async ({ page }, testInfo) => {
 	await page.goto('/projects');
@@ -368,7 +382,7 @@ a clipped text with a `title` or an `aria-label` pass); `checkScreen` runs it
 with `textOverflow: true`:
 
 ```ts
-import { expectNoTextOverflow } from '@nxgt/playwright/helpers';
+import { expectNoTextOverflow } from '@softistx/playwright/helpers';
 
 test('labels fit a phone', async ({ page }) => {
 	await page.goto('/projects');
@@ -386,7 +400,7 @@ Chromium project, `checkScreen(…, { viewport, tapTargets: true, pointer: 'coar
 judges the sizes a finger gets (`@media (pointer: coarse)`); other engines throw. Afterwards, on headless Linux, that page reports `hover: none` and `pointer: none` (a new page does not; [why](docs/troubleshooting.md#after-pointer-coarse-the-page-reports-hover-none-on-linux-ci)), so make it the page's last check. `withPointer(page, pointer, run)` is the same switch around your own code:
 
 ```ts
-import { expectTapTargets } from '@nxgt/playwright/helpers';
+import { expectTapTargets } from '@softistx/playwright/helpers';
 
 test('tap targets fit a thumb', async ({ page }) => {
 	await page.goto('/projects');
@@ -395,7 +409,7 @@ test('tap targets fit a thumb', async ({ page }) => {
 ```
 
 ```ts
-import { withPointer } from '@nxgt/playwright/screens';
+import { withPointer } from '@softistx/playwright/screens';
 
 await withPointer(page, 'coarse', () => expectTapTargets(page));
 ```
@@ -404,7 +418,7 @@ The same verdict runs in the browser for one element, where Playwright is not
 there, such as a Storybook play or a Vitest browser test:
 
 ```ts
-import { tapTargetVerdict } from '@nxgt/playwright/tap-targets';
+import { tapTargetVerdict } from '@softistx/playwright/tap-targets';
 
 export const SelectAll = {
 	play: async ({ canvas }) => {
@@ -437,7 +451,7 @@ export default defineAppConfig({ port: 5174, mobile: true, screens: true }); // 
 
 ```ts
 // playwright/e2e/projects.spec.ts
-import { checkScreen } from '@nxgt/playwright/screens';
+import { checkScreen } from '@softistx/playwright/screens';
 
 test('projects', async ({ page }, testInfo) => {
 	await page.goto('/projects');
@@ -485,8 +499,8 @@ every other project keeps the dev server:
 
 ```ts
 // playwright.config.ts
-import { defineAppConfig } from '@nxgt/playwright/config';
-import { isPwaRun, pwaProject } from '@nxgt/playwright/pwa';
+import { defineAppConfig } from '@softistx/playwright/config';
+import { isPwaRun, pwaProject } from '@softistx/playwright/pwa';
 
 // `--project=pwa` (or PWA=1): bun run build && bun run start, PORT=5274, ./playwright/pwa in Chromium.
 export default defineAppConfig(
@@ -504,7 +518,7 @@ import {
 	goOnline,
 	nextWorkerVersion,
 	serviceWorkerControlled,
-} from '@nxgt/playwright/pwa';
+} from '@softistx/playwright/pwa';
 
 test('offline, a load shows the offline page', async ({ page }) => {
 	await page.goto('/');
@@ -535,7 +549,7 @@ under the dev server, and `expectOnlyCaches` fails on any cache but those it
 keeps (an exact name must be there; a pattern or a predicate may be):
 
 ```ts
-import { expectOnlyCaches, fillCaches } from '@nxgt/playwright/pwa';
+import { expectOnlyCaches, fillCaches } from '@softistx/playwright/pwa';
 
 await fillCaches(page, ['app-precache-v2', 'app-pages-v2']);
 await page.getByRole('button', { name: 'Sign out' }).click();
@@ -552,7 +566,7 @@ attached to the test.
 
 ```ts
 import { expect, test } from '@playwright/test';
-import { expectAccessible } from '@nxgt/playwright/a11y';
+import { expectAccessible } from '@softistx/playwright/a11y';
 
 test('projects page is accessible', async ({ page }) => {
 	await page.goto('/projects');
@@ -574,7 +588,7 @@ Add your own sticky bars (a sticky header included), or turn it off with
 `unstick: []`:
 
 ```ts
-import { DEFAULT_UNSTICK, expectAccessible } from '@nxgt/playwright/a11y';
+import { DEFAULT_UNSTICK, expectAccessible } from '@softistx/playwright/a11y';
 
 await expectAccessible(page, {
 	unstick: [...DEFAULT_UNSTICK, '.app-header', '.app-bottom-bar'],
@@ -586,7 +600,7 @@ that sticky bar is yours to check: `expectFocusAboveActions` for the focused
 control, `expectFieldsAboveActions` to tab from it up to the submit:
 
 ```ts
-import { expectFieldsAboveActions } from '@nxgt/playwright/a11y';
+import { expectFieldsAboveActions } from '@softistx/playwright/a11y';
 
 await page.getByLabel('Name').focus();
 await expectFieldsAboveActions(page); // or { actions: '.app-bottom-bar', until: page.getByRole('button', { name: 'Save' }) }
@@ -595,7 +609,7 @@ await expectFieldsAboveActions(page); // or { actions: '.app-bottom-bar', until:
 ### Content-Security-Policy
 
 ```ts
-import { cspTest as test, expectNoncedPage } from '@nxgt/playwright/csp';
+import { cspTest as test, expectNoncedPage } from '@softistx/playwright/csp';
 
 // Fails any test whose pages met a Content-Security-Policy refusal.
 test('home', async ({ page }) => {
@@ -616,7 +630,7 @@ returns the refusals collected so far. See [docs/guide/csp.md](docs/guide/csp.md
 
 ```ts
 // playwright/config/playwright.setup.ts
-import { createMswTest } from '@nxgt/playwright/msw';
+import { createMswTest } from '@softistx/playwright/msw';
 import { HttpResponse, http } from 'msw';
 
 let projects = [{ id: 1, name: 'Apollo' }];
@@ -659,13 +673,13 @@ test('shows a server error', async ({ page, network }) => {
 
 When the app's **server** calls the API (SSR, a BFF), the browser's msw never
 sees it. The mocks then live in the server, which mounts a control route
-(`@nxgt/msw-graphql`'s `createMockControl`, at `/__mocks` by default), and
+(`@softistx/msw-graphql`'s `createMockControl`, at `/__mocks` by default), and
 the spec drives it over HTTP:
 
 ```ts
 // playwright/config/playwright.setup.ts
 import { test as base } from '@playwright/test';
-import { createMockServerTest } from '@nxgt/playwright/mock-server';
+import { createMockServerTest } from '@softistx/playwright/mock-server';
 
 export const test = createMockServerTest(base); // or createMockServerTest(createMswTest(handlers))
 export { expect } from '@playwright/test';
@@ -693,7 +707,7 @@ The mocks are reset before and after every test. They are process-global:
 run these specs with `workers: 1`, or scope them per worker with
 `createMockServerTest(base, { scope: true })`: the control calls, the `page` and
 the `request` then carry `x-mock-scope: <workerIndex>`, and an app whose control
-keeps a state per scope (`@nxgt/msw-graphql`'s `control.scope`, `withScope`)
+keeps a state per scope (`@softistx/msw-graphql`'s `control.scope`, `withScope`)
 runs with `workers > 1`. See [docs/guide/mock-server.md](docs/guide/mock-server.md#parallel-workers-the-scope-option).
 
 ### Mail links (Mailpit)
@@ -703,7 +717,7 @@ against a local [Mailpit](https://mailpit.axllent.org) SMTP sink. It needs no
 peer: it only calls Mailpit's HTTP API with `fetch`.
 
 ```ts
-import { mailpit } from '@nxgt/playwright/mailpit';
+import { mailpit } from '@softistx/playwright/mailpit';
 
 const mail = mailpit(); // E2E_MAILPIT_URL, else http://localhost:8025
 
@@ -723,7 +737,7 @@ address and the pattern on timeout. See [docs/guide/mailpit.md](docs/guide/mailp
 
 ```ts
 // vite.config.ts
-import { storybookProject } from '@nxgt/playwright/storybook';
+import { storybookProject } from '@softistx/playwright/storybook';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({

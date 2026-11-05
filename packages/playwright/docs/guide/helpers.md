@@ -3,13 +3,13 @@
 Fills that survive hydration (`fillSettled`, `fillUntilEnabled`), waits for a
 page at rest (`nextFrames`, `settled`, `toastsGone`), a check that a layout
 does not scroll sideways (`expectNoHorizontalScroll`), and the screenshot file
-name `BasePage` uses (`screenshotName`), from `@nxgt/playwright/helpers` or the
+name `BasePage` uses (`screenshotName`), from `@softistx/playwright/helpers` or the
 root. Waiting for the page itself to hydrate (`hydrated`, `withHydration`) has
 its own page: [hydration.md](hydration.md).
 
 ```ts
 import { expect, test } from '@playwright/test';
-import { fillSettled } from '@nxgt/playwright/helpers';
+import { fillSettled } from '@softistx/playwright/helpers';
 
 test('searches', async ({ page }) => {
 	await page.goto('/projects');
@@ -79,7 +79,7 @@ for you.
 
 ```ts
 import { expect, test } from '@playwright/test';
-import { fillUntilEnabled } from '@nxgt/playwright/helpers';
+import { fillUntilEnabled } from '@softistx/playwright/helpers';
 
 test('signs up', async ({ page }) => {
 	await page.goto('/signup');
@@ -124,8 +124,8 @@ function settled(page: Page): Promise<void>;
   aborts it (about 4 s in Chromium and WebKit, 10 s in Firefox).
 
 ```ts
-import { expectAccessible } from '@nxgt/playwright/a11y';
-import { settled } from '@nxgt/playwright/helpers';
+import { expectAccessible } from '@softistx/playwright/a11y';
+import { settled } from '@softistx/playwright/helpers';
 
 test('projects are accessible', async ({ page }) => {
 	await page.goto('/projects');
@@ -162,7 +162,7 @@ function toastsGone(page: Page, text: string | RegExp, options?: ToastsGoneOptio
 | `timeout` | `number` (ms) | `15_000` | How long the toasts may take to go. |
 
 ```ts
-import { toastsGone } from '@nxgt/playwright/helpers';
+import { toastsGone } from '@softistx/playwright/helpers';
 
 await page.getByRole('button', { name: 'Save' }).click();
 await toastsGone(page, 'Project saved');
@@ -182,7 +182,7 @@ function isMobileProject(testInfo: TestInfo): boolean; // testInfo.project.use.i
 ```
 
 ```ts
-import { isMobileProject } from '@nxgt/playwright/helpers';
+import { isMobileProject } from '@softistx/playwright/helpers';
 
 test('opens the menu', async ({ page }, testInfo) => {
 	await page.goto('/projects');
@@ -214,7 +214,7 @@ function formatOverflow(overflow: HorizontalOverflow): string;
 
 ```ts
 import { test } from '@playwright/test';
-import { expectNoHorizontalScroll } from '@nxgt/playwright/helpers';
+import { expectNoHorizontalScroll } from '@softistx/playwright/helpers';
 
 test('projects fit a phone', async ({ page }) => {
 	await page.goto('/projects');
@@ -292,7 +292,7 @@ function formatTextOverflow(found: OverflowingText[], viewport: { width: number;
 
 ```ts
 import { test } from '@playwright/test';
-import { expectNoTextOverflow } from '@nxgt/playwright/helpers';
+import { expectNoTextOverflow } from '@softistx/playwright/helpers';
 
 test('labels fit a phone', async ({ page }) => {
 	await page.goto('/projects');
@@ -393,7 +393,7 @@ const DEFAULT_TAP_TARGETS: readonly string[];
 
 ```ts
 import { test } from '@playwright/test';
-import { expectTapTargets } from '@nxgt/playwright/helpers';
+import { expectTapTargets } from '@softistx/playwright/helpers';
 
 test.use({ viewport: { width: 412, height: 839 } });
 
@@ -445,7 +445,7 @@ neighbour.
 Make each at least 44x44px (padding, or min-width and min-height, on the element itself), or exclude it.
 ```
 
-### `tapTargetVerdict` in the browser (`@nxgt/playwright/tap-targets`)
+### `tapTargetVerdict` in the browser (`@softistx/playwright/tap-targets`)
 
 `expectTapTargets` judges a page from Node. To judge one element where there
 is no Playwright (a Storybook `play`, a Vitest browser test, a page script),
@@ -464,7 +464,7 @@ function tapTargetVerdict(
 ```
 
 ```ts
-import { tapTargetVerdict } from '@nxgt/playwright/tap-targets';
+import { tapTargetVerdict } from '@softistx/playwright/tap-targets';
 
 export const SelectAll = {
 	play: async ({ canvas }) => {
@@ -617,7 +617,7 @@ function screenshotName(path: string, suffix?: string): string;
 ```
 
 ```ts
-import { screenshotName } from '@nxgt/playwright/helpers';
+import { screenshotName } from '@softistx/playwright/helpers';
 
 screenshotName('/projects/42'); // 'projects-42'
 screenshotName('/a/b?tab=1#top'); // 'a-b'

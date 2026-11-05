@@ -6,7 +6,7 @@ this package, one file at a time. Each step stands alone: the suite stays green
 between them.
 
 ```bash
-bun add -d @nxgt/playwright
+bun add -d @softistx/playwright
 ```
 
 `@playwright/test`, `msw` and `@msw/playwright` are already installed in such
@@ -54,7 +54,7 @@ export default defineConfig({
 After:
 
 ```ts
-import { defineAppConfig } from '@nxgt/playwright/config';
+import { defineAppConfig } from '@softistx/playwright/config';
 
 export default defineAppConfig({
 	port: 5174,
@@ -126,7 +126,7 @@ After: delete both files and change the imports of every page object.
 ```ts
 // playwright/pages/projects.page.ts
 import type { Page } from '@playwright/test';
-import { BasePage } from '@nxgt/playwright/pages';
+import { BasePage } from '@softistx/playwright/pages';
 
 export class ProjectsPage extends BasePage {
 	constructor(page: Page) {
@@ -176,7 +176,7 @@ After:
 
 ```ts
 // playwright/config/playwright.setup.ts
-import { createMswTest } from '@nxgt/playwright/msw';
+import { createMswTest } from '@softistx/playwright/msw';
 import { resetMockDb } from '../../src/mocks/db';
 import { handlers } from '../../src/mocks/handlers';
 
@@ -220,7 +220,7 @@ After:
 ```ts
 // playwright/config/auth.setup.ts
 import { test } from '@playwright/test';
-import { authSetup } from '@nxgt/playwright/auth';
+import { authSetup } from '@softistx/playwright/auth';
 import { SignInPage } from '../pages/sign-in.page';
 import { ADMIN, USER } from './accounts';
 
@@ -266,7 +266,7 @@ After: delete `utils.ts`.
 
 ```ts
 // playwright/e2e/settings.spec.ts
-import { authFile } from '@nxgt/playwright/auth';
+import { authFile } from '@softistx/playwright/auth';
 import { test } from '../config/playwright.setup';
 
 test.use({ storageState: authFile('admin') });
@@ -275,9 +275,9 @@ test.use({ storageState: authFile('admin') });
 | Before | After |
 | --- | --- |
 | `PATHS.auth.<account>` | `authFile('<account>')` |
-| `'playwright/.auth'` | `DEFAULT_AUTH_DIR` from `@nxgt/playwright/auth` |
-| `PATHS.screenshots` | `DEFAULT_SCREENSHOT_DIR` from `@nxgt/playwright/pages` |
-| a slug helper for screenshot names | `screenshotName` from `@nxgt/playwright/helpers` |
+| `'playwright/.auth'` | `DEFAULT_AUTH_DIR` from `@softistx/playwright/auth` |
+| `PATHS.screenshots` | `DEFAULT_SCREENSHOT_DIR` from `@softistx/playwright/pages` |
+| a slug helper for screenshot names | `screenshotName` from `@softistx/playwright/helpers` |
 
 Routes a `PATHS` object may also hold (`PATHS.projects = '/projects'`) belong in
 the page object that owns them, as its `path`.

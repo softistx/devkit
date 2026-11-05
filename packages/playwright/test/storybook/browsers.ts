@@ -1,4 +1,4 @@
-import type { StorybookBrowser } from '@nxgt/playwright/storybook';
+import type { StorybookBrowser } from '@softistx/playwright/storybook';
 
 export type Browser = StorybookBrowser;
 

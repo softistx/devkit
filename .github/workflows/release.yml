@@ -28,12 +28,9 @@ permissions:
 jobs:
   release:
     name: Release
-    # GitHub-hosted: this repository is public, so the minutes are free and
-    # unlimited.
-    runs-on: ubuntu-latest
-    # NPM_TOKEN lives in the `npm` environment, whose deployment branches are
-    # limited to develop: a workflow on any other branch cannot read it.
-    environment: npm
+    # The runner comes from the org variable CI_RUNNER_LIBS (JSON); ubuntu-latest
+    # when unset.
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}
     outputs:
       published: ${{ steps.changesets.outputs.published }}
       published-packages: ${{ steps.changesets.outputs.published-packages }}
@@ -46,8 +43,8 @@ jobs:
         uses: ./.github/actions/setup
       - name: Build packages
         run: bun run build
-      # No npmrc step: `bunfig.toml` reads $NPM_TOKEN from the environment.
-      # v2 of the action no longer writes one from NPM_TOKEN either.
+      # No npmrc: `bun publish` authenticates with `Bearer $GITHUB_TOKEN` from
+      # the `[install.scopes]` entry of `bunfig.toml`.
       - name: Version or publish
         id: changesets
         uses: changesets/action@v2
@@ -59,24 +56,23 @@ jobs:
           # v2 ignores GITHUB_TOKEN in env for its own GitHub API calls.
           github-token: ${{ secrets.GITHUB_TOKEN }}
         env:
-          # changelog-github still reads GITHUB_TOKEN while versioning.
-          # NPM_TOKEN publishes, read through bunfig.toml.
+          # changelog-github reads GITHUB_TOKEN while versioning, and `bun publish`
+          # reads it through bunfig.toml to publish to GitHub Packages.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
 
   # Comments on, labels `released` and closes the issues the published versions
   # fix. A job of its own so that `issues: write` reaches this step only, not
-  # the job that holds the npm token. `published-packages` (hyphenated in v2 of
+  # the job that holds the publish token. `published-packages` (hyphenated in v2 of
   # the action) is a JSON array built from the `git-tag` events
   # scripts/publish.ts writes to $CHANGESETS_OUTPUT. `continue-on-error`: the
-  # packages are on npm by now, and a failure here must not turn the release
+  # packages are published by now, and a failure here must not turn the release
   # red. scripts/close-released-issues*.ts is a byte-for-byte copy of the
   # canonical script in nxgt-core; do not edit it here.
   close-issues:
     name: Close released issues
     needs: release
     if: ${{ !cancelled() && needs.release.outputs.published == 'true' }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}
     timeout-minutes: 10
     permissions:
       contents: read

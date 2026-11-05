@@ -6,8 +6,8 @@ function, not an msw handler, so `graphqlEndpoint`, a hand-written handler and
 a unit test all share it.
 
 ```ts
-import { createExecutor, graphqlEndpoint } from '@nxgt/msw-graphql';
-import { buildMockSchema } from '@nxgt/msw-graphql/schema';
+import { createExecutor, graphqlEndpoint } from '@softistx/msw-graphql';
+import { buildMockSchema } from '@softistx/msw-graphql/schema';
 
 const execute = createExecutor({
 	schema: buildMockSchema({ typeDefs: 'type Query { hello: String! }' }),
@@ -58,7 +58,7 @@ string, answers `400` before the executor runs.
 Refuse a request the real API would, for instance a client header it demands:
 
 ```ts
-import { createExecutor, GraphQLHttpError } from '@nxgt/msw-graphql';
+import { createExecutor, GraphQLHttpError } from '@softistx/msw-graphql';
 
 const execute = createExecutor({
 	schema,
@@ -74,7 +74,7 @@ API would judge (see [the control](./control.md)).
 ## The context
 
 ```ts
-import { bearerToken, createExecutor } from '@nxgt/msw-graphql';
+import { bearerToken, createExecutor } from '@softistx/msw-graphql';
 
 const execute = createExecutor<{ token: string | null }>({
 	schema,
@@ -99,7 +99,7 @@ The message is the `code`; `extensions` is `{ code, http: { status }, ...extensi
 Throw it from a resolver to answer a status:
 
 ```ts
-import { GraphQLHttpError } from '@nxgt/msw-graphql';
+import { GraphQLHttpError } from '@softistx/msw-graphql';
 
 const resolvers = {
 	Query: {
@@ -134,8 +134,8 @@ any async iterable) per subscription field. Without `resolve`, the yielded
 object is keyed by the field name, as graphql-js defaults:
 
 ```ts
-import { GraphQLHttpError } from '@nxgt/msw-graphql';
-import { buildMockSchema } from '@nxgt/msw-graphql/schema';
+import { GraphQLHttpError } from '@softistx/msw-graphql';
+import { buildMockSchema } from '@softistx/msw-graphql/schema';
 
 const schema = buildMockSchema({
 	typeDefs: `
@@ -194,8 +194,8 @@ same `Response` by hand. `createMockState()` makes a private `MockState` for a
 test that must not share the process-global one:
 
 ```ts
-import { createExecutor, createMockState } from '@nxgt/msw-graphql';
-import { createMockControl } from '@nxgt/msw-graphql/control';
+import { createExecutor, createMockState } from '@softistx/msw-graphql';
+import { createMockControl } from '@softistx/msw-graphql/control';
 
 const state = createMockState();
 const execute = createExecutor({ schema, state });

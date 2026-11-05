@@ -1,6 +1,6 @@
 /**
  * The wire types of the mock control channel, copied on purpose from
- * `@nxgt/msw-graphql/control`: this subpath talks HTTP and imports neither
+ * `@softistx/msw-graphql/control`: this subpath talks HTTP and imports neither
  * msw nor that package, so an app that mocks its API some other way can
  * still use it. `test/e2e/mock-server.pw.ts` drives both packages against
  * each other, so a drift fails there.

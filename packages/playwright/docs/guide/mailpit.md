@@ -3,12 +3,12 @@
 End-to-end tests of a mail flow (address verification, password reset,
 sign-in link) run against a local [Mailpit](https://mailpit.axllent.org) SMTP
 sink and need the link inside the latest message sent to an address.
-`@nxgt/playwright/mailpit` reads it over Mailpit's HTTP API. It uses `fetch`
+`@softistx/playwright/mailpit` reads it over Mailpit's HTTP API. It uses `fetch`
 only: no peer, no dependency, and it does not need Playwright at all.
 
 ```ts
 import { expect, test } from '@playwright/test';
-import { mailpit } from '@nxgt/playwright/mailpit';
+import { mailpit } from '@softistx/playwright/mailpit';
 
 const mail = mailpit();
 

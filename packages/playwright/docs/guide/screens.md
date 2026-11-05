@@ -2,13 +2,13 @@
 
 Save a full-page PNG of what a page looks like, per project, for a review of
 the design on desktop and phone: `saveScreen` and `savingScreens` from
-`@nxgt/playwright/screens` (also the root), switched on by
+`@softistx/playwright/screens` (also the root), switched on by
 `defineAppConfig({ screens })`. `checkScreen` does the whole round for a
 screen in one call: save, accessibility scan, no sideways scroll.
 
 ```ts
 // playwright.config.ts
-import { defineAppConfig } from '@nxgt/playwright/config';
+import { defineAppConfig } from '@softistx/playwright/config';
 
 export default defineAppConfig({ port: 5173, mobile: true, screens: true });
 ```
@@ -16,7 +16,7 @@ export default defineAppConfig({ port: 5173, mobile: true, screens: true });
 ```ts
 // playwright/e2e/screens.spec.ts
 import { test } from '@playwright/test';
-import { saveScreen } from '@nxgt/playwright/screens';
+import { saveScreen } from '@softistx/playwright/screens';
 
 test('projects', async ({ page }, testInfo) => {
 	await page.goto('/projects');
@@ -168,8 +168,8 @@ tap-target check (last).
 ```ts
 // playwright/e2e/quality-students.spec.ts
 import { test } from '@playwright/test';
-import { isMobileProject } from '@nxgt/playwright/helpers';
-import { checkScreen } from '@nxgt/playwright/screens';
+import { isMobileProject } from '@softistx/playwright/helpers';
+import { checkScreen } from '@softistx/playwright/screens';
 
 test.use({ locale: 'en-US', reducedMotion: 'reduce' });
 
@@ -247,8 +247,8 @@ to the page's own either way. See
 switch around code of your own, with the same Chromium-only rule:
 
 ```ts
-import { expectTapTargets } from '@nxgt/playwright/helpers';
-import { withPointer } from '@nxgt/playwright/screens';
+import { expectTapTargets } from '@softistx/playwright/helpers';
+import { withPointer } from '@softistx/playwright/screens';
 
 await withPointer(page, 'coarse', () => expectTapTargets(page));
 ```
@@ -263,9 +263,9 @@ so a failing check still leaves the image to look at, then check:
 ```ts
 // playwright/support/check-screen.ts
 import type { Page, TestInfo } from '@playwright/test';
-import { expectAccessible } from '@nxgt/playwright/a11y';
-import { expectNoHorizontalScroll, settled } from '@nxgt/playwright/helpers';
-import { saveScreen, savingScreens } from '@nxgt/playwright/screens';
+import { expectAccessible } from '@softistx/playwright/a11y';
+import { expectNoHorizontalScroll, settled } from '@softistx/playwright/helpers';
+import { saveScreen, savingScreens } from '@softistx/playwright/screens';
 
 export async function myCheckScreen(page: Page, testInfo: TestInfo, name: string) {
 	await page.evaluate(() => document.fonts.ready);
@@ -281,7 +281,7 @@ export async function myCheckScreen(page: Page, testInfo: TestInfo, name: string
 ```
 
 If the build of the package is broken, `defineAppConfig` throws
-`defineAppConfig: the screens' global setup is missing at <path>. Reinstall @nxgt/playwright.`
+`defineAppConfig: the screens' global setup is missing at <path>. Reinstall @softistx/playwright.`
 See [troubleshooting.md](../troubleshooting.md#defineappconfig-the-screens-global-setup-is-missing-at-path).
 
 Next: [config.md](config.md) for the rest of `defineAppConfig`.

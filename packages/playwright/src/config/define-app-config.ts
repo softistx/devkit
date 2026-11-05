@@ -69,7 +69,7 @@ export type AppConfigOptions = {
 	/** Default `data-pw`. */
 	testIdAttribute?: string;
 	/**
-	 * Full-page screens saved by `saveScreen` (`@nxgt/playwright/screens`) on
+	 * Full-page screens saved by `saveScreen` (`@softistx/playwright/screens`) on
 	 * a run whose `env` variable (default `SCREENS`) is `1`: the folder `dir`
 	 * (default `./playwright/screenshots`, relative to the config) is emptied
 	 * first by a global setup, and each screen saved under

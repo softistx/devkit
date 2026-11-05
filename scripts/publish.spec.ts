@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { afterEach, describe, expect, test } from 'bun:test';
 import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -6,6 +6,7 @@ import {
 	appendChangesetsOutput,
 	changesetsGitTagEvent,
 	inDependencyOrder,
+	isPublished,
 	type Pkg,
 } from './publish';
 
@@ -78,5 +79,47 @@ describe('inDependencyOrder', () => {
 				pkg('@nxgt/b', ['@nxgt/a']),
 			]),
 		).toThrow('dependency cycle between: @nxgt/a, @nxgt/b');
+	});
+});
+
+describe('isPublished (GitHub Packages)', () => {
+	const saved = process.env.GITHUB_TOKEN;
+	afterEach(() => {
+		if (saved === undefined) delete process.env.GITHUB_TOKEN;
+		else process.env.GITHUB_TOKEN = saved;
+	});
+	const answer = (status: number, body?: unknown): typeof fetch =>
+		(async () =>
+			new Response(body === undefined ? null : JSON.stringify(body), {
+				status,
+			})) as unknown as typeof fetch;
+
+	test('404 means never published', async () => {
+		process.env.GITHUB_TOKEN = 't';
+		expect(await isPublished('@softistx/x', '1.0.0', answer(404))).toBe(false);
+	});
+
+	test('a listed version is published, an unlisted one is not', async () => {
+		process.env.GITHUB_TOKEN = 't';
+		const doc = answer(200, { versions: { '1.0.0': {} } });
+		expect(await isPublished('@softistx/x', '1.0.0', doc)).toBe(true);
+		expect(await isPublished('@softistx/x', '1.0.1', doc)).toBe(false);
+	});
+
+	test('401 and 403 throw instead of reading as not published', async () => {
+		process.env.GITHUB_TOKEN = 't';
+		await expect(
+			isPublished('@softistx/x', '1.0.0', answer(401)),
+		).rejects.toThrow('answered 401');
+		await expect(
+			isPublished('@softistx/x', '1.0.0', answer(403)),
+		).rejects.toThrow('answered 403');
+	});
+
+	test('an unset token throws', async () => {
+		delete process.env.GITHUB_TOKEN;
+		await expect(
+			isPublished('@softistx/x', '1.0.0', answer(404)),
+		).rejects.toThrow('GITHUB_TOKEN is unset');
 	});
 });

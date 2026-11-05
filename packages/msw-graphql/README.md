@@ -1,4 +1,4 @@
-# @nxgt/msw-graphql
+# @softistx/msw-graphql
 
 Mock a GraphQL API with [msw](https://mswjs.io) by executing the real
 operations against your schema: the operation is parsed, validated and run
@@ -9,8 +9,22 @@ reset, fail or reseed the mocks.
 
 ## Install
 
+`@softistx/msw-graphql` is a private package on GitHub Packages. It moved from
+`@nxgt/msw-graphql` (npm), which gets no new version: replace the name in your imports
+and `package.json`. Tell your package manager where the scope lives and give it
+a token with `read:packages`. With Bun, in `bunfig.toml`:
+
+```toml
+[install.scopes]
+"@softistx" = { url = "https://npm.pkg.github.com/", token = "$GITHUB_TOKEN" }
+```
+
+```sh
+export GITHUB_TOKEN=$(gh auth token)   # locally; CI passes its own secret
+```
+
 ```bash
-bun add -d @nxgt/msw-graphql msw graphql
+bun add -d @softistx/msw-graphql msw graphql
 bun add -d @graphql-tools/schema @graphql-tools/mock   # only for /schema
 ```
 
@@ -45,14 +59,14 @@ Node server patches the process.
 
 | Subpath | Exports | Needs |
 | --- | --- | --- |
-| `@nxgt/msw-graphql` | `createExecutor`, `graphqlEndpoint`, `GraphQLHttpError`, `bearerToken`, `createMockState`, `mockState`, `failure`, `closeStreams`, `scopeOf`, `withScope`, `currentScope`, `SCOPE_HEADER`, `scoped`, `scopedValue`, `scopedCounter`, `clearScopedState`; types `Executor`, `ExecutorInput`, `ExecutorOptions`, `MockState` | `msw`, `graphql` |
-| `@nxgt/msw-graphql/schema` | `buildMockSchema` | + `@graphql-tools/schema`, `@graphql-tools/mock` |
-| `@nxgt/msw-graphql/sdl` | `loadSdl` | nothing |
-| `@nxgt/msw-graphql/browser` | `enableMocking` (msw worker, handlers imported on demand) | `msw`, a browser |
-| `@nxgt/msw-graphql/node` | `startMockServer` (msw server for SSR/BFF loaders) | `msw` |
-| `@nxgt/msw-graphql/fetch` | `createMockFetch` (a `fetch` answered by the handlers, no global patch; `{ fetch, control, server }`); type `CreateMockFetchOptions` | `msw` |
-| `@nxgt/msw-graphql/control` | `createMockControl` (`reset`, `fail`, `scenario`, `override`, `scope(id)`, `handle`), `UnknownScenarioError`; types `Override`, `Scenarios`, `ScopeContext`, `MockControl`, `MockControlMethods` | `msw`, `graphql` |
-| `@nxgt/msw-graphql/response` | `ok`, `created`, `noContent`, `badRequest`, `unauthorized`, `forbidden`, `notFound`, `graphqlErrors` | `msw` |
+| `@softistx/msw-graphql` | `createExecutor`, `graphqlEndpoint`, `GraphQLHttpError`, `bearerToken`, `createMockState`, `mockState`, `failure`, `closeStreams`, `scopeOf`, `withScope`, `currentScope`, `SCOPE_HEADER`, `scoped`, `scopedValue`, `scopedCounter`, `clearScopedState`; types `Executor`, `ExecutorInput`, `ExecutorOptions`, `MockState` | `msw`, `graphql` |
+| `@softistx/msw-graphql/schema` | `buildMockSchema` | + `@graphql-tools/schema`, `@graphql-tools/mock` |
+| `@softistx/msw-graphql/sdl` | `loadSdl` | nothing |
+| `@softistx/msw-graphql/browser` | `enableMocking` (msw worker, handlers imported on demand) | `msw`, a browser |
+| `@softistx/msw-graphql/node` | `startMockServer` (msw server for SSR/BFF loaders) | `msw` |
+| `@softistx/msw-graphql/fetch` | `createMockFetch` (a `fetch` answered by the handlers, no global patch; `{ fetch, control, server }`); type `CreateMockFetchOptions` | `msw` |
+| `@softistx/msw-graphql/control` | `createMockControl` (`reset`, `fail`, `scenario`, `override`, `scope(id)`, `handle`), `UnknownScenarioError`; types `Override`, `Scenarios`, `ScopeContext`, `MockControl`, `MockControlMethods` | `msw`, `graphql` |
+| `@softistx/msw-graphql/response` | `ok`, `created`, `noContent`, `badRequest`, `unauthorized`, `forbidden`, `notFound`, `graphqlErrors` | `msw` |
 
 ## Usage
 
@@ -60,9 +74,9 @@ Node server patches the process.
 
 ```ts
 // mocks/handlers.ts
-import { bearerToken, createExecutor, graphqlEndpoint, GraphQLHttpError } from '@nxgt/msw-graphql';
-import { buildMockSchema } from '@nxgt/msw-graphql/schema';
-import { loadSdl } from '@nxgt/msw-graphql/sdl';
+import { bearerToken, createExecutor, graphqlEndpoint, GraphQLHttpError } from '@softistx/msw-graphql';
+import { buildMockSchema } from '@softistx/msw-graphql/schema';
+import { loadSdl } from '@softistx/msw-graphql/sdl';
 
 const typeDefs = await loadSdl({
 	vite: () => import('~/graphql/schema.graphql?raw'),
@@ -94,7 +108,7 @@ Every field without a resolver is generated from its type. Details:
 // import.meta.env.DEV is `false` in a production build: Vite removes the
 // branch and its imports, so no msw or handlers chunk is emitted.
 if (import.meta.env.DEV && import.meta.env.VITE_MOCKS === 'true') {
-	const { enableMocking } = await import('@nxgt/msw-graphql/browser');
+	const { enableMocking } = await import('@softistx/msw-graphql/browser');
 	await enableMocking({
 		enabled: true,
 		handlers: () => import('../mocks/handlers'),
@@ -126,7 +140,7 @@ let apiFetch: typeof fetch = fetch; // hand this to your API client
 
 if (process.env.MOCKS === 'true') {
 	const { handlers } = await import('./mocks/handlers');
-	const { createMockFetch } = await import('@nxgt/msw-graphql/fetch');
+	const { createMockFetch } = await import('@softistx/msw-graphql/fetch');
 
 	const mock = createMockFetch(handlers, {
 		reset: () => resetMocks(), // your reseed
@@ -148,14 +162,14 @@ It is idempotent per process: a second call returns the first call's
 `{ server, control }` and ignores its arguments.
 
 ```ts
-const { startMockServer } = await import('@nxgt/msw-graphql/node');
+const { startMockServer } = await import('@softistx/msw-graphql/node');
 const { control } = startMockServer(handlers, { reset: () => resetMocks() });
 ```
 
 ```ts
 // playwright/fixtures.ts
 import { test as base } from '@playwright/test';
-import { createMockServerTest } from '@nxgt/playwright/mock-server';
+import { createMockServerTest } from '@softistx/playwright/mock-server';
 
 export const test = createMockServerTest(base);
 ```
@@ -181,13 +195,13 @@ worker (below). Details: [control](docs/guide/control.md).
 
 #### Mock scopes: parallel workers
 
-With `createMockServerTest(base, { scope: true })` from `@nxgt/playwright`,
+With `createMockServerTest(base, { scope: true })` from `@softistx/playwright`,
 each worker's calls carry `x-mock-scope: <workerIndex>`. The control keeps a
 forced failure, overrides and event streams per scope, and the app forwards the
 scope from its incoming request to its server-side API calls:
 
 ```ts
-import { scopeOf, withScope } from '@nxgt/msw-graphql';
+import { scopeOf, withScope } from '@softistx/msw-graphql';
 
 // the app's server entry
 const controlled = await control.handle(request); // reads x-mock-scope
@@ -211,7 +225,7 @@ import {
 	scoped,
 	scopedCounter,
 	scopedValue,
-} from '@nxgt/msw-graphql';
+} from '@softistx/msw-graphql';
 
 const students = scoped(() => new Map<string, Student>()); // used as the Map
 const nextId = scopedCounter();                            // next(), reset()
@@ -250,7 +264,7 @@ See [docs/guide/executor.md](docs/guide/executor.md#subscriptions-over-sse).
 ### Unit tests without HTTP
 
 ```ts
-import { createMockControl } from '@nxgt/msw-graphql/control';
+import { createMockControl } from '@softistx/msw-graphql/control';
 import { setupServer } from 'msw/node';
 import { handlers } from './mocks/handlers';
 

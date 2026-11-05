@@ -18,7 +18,7 @@ export function identityConfig(
 	if (!existsSync(path)) {
 		throw new Error(
 			`defineAppConfig: the identity check's global setup is missing at ${path}. ` +
-				'Reinstall @nxgt/playwright.',
+				'Reinstall @softistx/playwright.',
 		);
 	}
 	return {
