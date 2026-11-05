@@ -1,0 +1,152 @@
+name: Nightly
+
+# What a pull request's CI (ci.yml) no longer runs (owner's rule of
+# 2026-11-05, "CI stays light"): the peer-range floors and majors measured in
+# scratch copies, and the newest-peers matrix, which installs versions bun.lock
+# does not hold. Every night on `develop`, and on demand. A red run here is
+# read, not required. It replaces newest-peers.yml (weekly).
+#
+# `verify:artifacts` also runs before every publish (release.yml, through
+# `changeset:publish`).
+
+on:
+  schedule:
+    # 07:23 UTC, off the hour, when scheduled runs queue.
+    - cron: '23 7 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+jobs:
+  # The pull request's job (ci.yml) plus the peer-range legs. It is also what
+  # warms develop's caches for the pull requests: no run on a push to
+  # `develop` exists any more, and a cache a pull request writes is scoped to
+  # its own `refs/pull/<N>/merge`. It installs from bun.lock and keys the
+  # caches the way ci.yml does, so the Bun install cache and the Playwright
+  # browser it saves are the ones a pull request restores.
+  full:
+    name: Full
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}
+    timeout-minutes: 45
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Setup
+        uses: ./.github/actions/setup
+      - name: Build packages
+        run: bun run build
+      - name: Type checking
+        run: bun run typecheck
+      - name: Cache the Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+      - name: Install Chromium
+        working-directory: packages/playwright
+        run: bunx playwright install --with-deps chromium-headless-shell
+      - name: Run tests
+        run: bun run test
+      # @softistx/msw-graphql promises graphql ^16 || ^17 and msw ^2.12.10 || ^3;
+      # the workspace holds graphql 17 and msw 3, so the other majors run in a
+      # scratch copy (install, build, typecheck, specs, Node smoke test).
+      - name: msw-graphql on graphql 16 and on msw 2
+        working-directory: packages/msw-graphql
+        run: |
+          bun run scripts/test-matrix.ts 16 3.0.3
+          bun run scripts/test-matrix.ts 17 2.15.0
+      # @softistx/playwright/msw promises msw ^2.12.10 || ^3 and @msw/playwright
+      # >=0.6.7 <0.8; the bottom of both ranges runs in a scratch copy.
+      - name: playwright/msw on the lowest msw and @msw/playwright
+        working-directory: packages/playwright
+        run: bun run scripts/test-lower-peers.ts 2.12.10 0.6.7
+      # @softistx/playwright promises @playwright/test ^1.61.0; the floor's
+      # newest patch runs the whole package in a scratch copy.
+      - name: playwright on the lowest @playwright/test
+        working-directory: packages/playwright
+        run: bun run scripts/test-lower-peers.ts --playwright 1.61.1
+      # The storybook entry promises vitest ^4.0.0 and @storybook/addon-vitest
+      # >=10.3.0; the floors' newest patches run in a scratch copy.
+      - name: playwright/storybook on the lowest vitest and addon-vitest
+        working-directory: packages/playwright
+        run: bun run scripts/test-lower-peers.ts --vitest 4.0.18 --storybook 10.3.6
+      - name: Verify the built artifacts load
+        run: bun run verify:artifacts
+
+  # The job above runs the lockfile's toolchain. This one runs the newest end
+  # of every peer range (TypeScript 7, graphql 17, msw 3, the latest Playwright
+  # and @msw/playwright the ranges accept) so a range stays true after the
+  # release that would break it. It resolves without a lockfile, so an upstream
+  # release can turn it red with no change here: read it, do not make it a
+  # required check.
+  newest-peers:
+    name: Newest peers
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}
+    timeout-minutes: 30
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Setup
+        uses: ./.github/actions/setup
+        with:
+          # It installs versions bun.lock does not hold, so it restores the
+          # Bun cache and never writes it.
+          save-cache: 'false'
+      # Rewrites the manifests in this checkout only, then installs what they
+      # now name. The lockfile goes: its versions satisfy the rewritten
+      # ranges, so an install that kept it would test the pinned ones again.
+      - name: Use the newest peers
+        run: bun scripts/newest-peers.ts && rm bun.lock && bun install
+      # Which versions this run resolved, so a red run names the release.
+      - name: Resolved peers
+        run: bun pm ls --all | grep -E '[ ─](graphql|msw|@msw/playwright|@playwright/test|typescript|vitest|@vitest/browser-playwright|@storybook/addon-vitest|storybook)@' | sort -u || true
+      - name: Build packages
+        run: bun run build
+      - name: Type checking
+        run: bun run typecheck
+      # No browser cache: the Playwright this run resolved is not the lockfile's.
+      - name: Install Chromium
+        working-directory: packages/playwright
+        run: bunx playwright install --with-deps chromium-headless-shell
+      - name: Run tests
+        run: bun run test
+      - name: Verify the built artifacts load
+        run: bun run verify:artifacts
+
+  # One issue for a red night, opened or updated the way nxgt-versions.yml does,
+  # and closed by the next green run.
+  alert:
+    name: Alert
+    needs: [full, newest-peers]
+    if: ${{ always() && github.event_name == 'schedule' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TITLE: Nightly run failed
+    steps:
+      - name: Open or update the issue
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: |
+          body="A job of the nightly run failed: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 500 --json number,title --jq "map(select(.title == env.TITLE))[0].number // empty")
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body "$body"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body "$body"
+          fi
+      - name: Close the issue
+        if: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
+        run: |
+          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 500 --json number,title --jq "map(select(.title == env.TITLE))[0].number // empty")
+          if [ -n "$number" ]; then
+            gh issue close "$number" --repo "$GITHUB_REPOSITORY" --comment "Green again: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          fi
