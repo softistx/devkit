@@ -113,11 +113,11 @@ experimental msw API (`msw/experimental`'s `defineNetwork`, msw's interceptors)
 may change in a minor, `getResponse` is public. Never reach for those, nor for
 `createRequire`, to make this path richer. The cost is documented: `events` and
 `boundary()` throw there, and `node:http` is not mocked. Its spec runs under
-`bun test`; the weekly newest-peers run catches a minor that changes
+`bun test`; the nightly newest-peers run catches a minor that changes
 `getResponse`. `scripts/node-smoke.mjs` runs a real msw server under Node against
 the built `dist/`. `scripts/test-matrix.ts
 <graphql> <msw>` runs the whole bar against other majors in a scratch copy;
-CI runs it for graphql 16 and for msw 2, with full versions (`16 3.0.3`,
+the nightly `Full` job runs it for graphql 16 and for msw 2, with full versions (`16 3.0.3`,
 `17 2.15.0`); on msw 2 it also runs `scripts/bun-fetch-probe.ts --expect
 intercepted`, which prints whether the installed msw sees Bun's fetch.
 
@@ -130,7 +130,7 @@ the one it uses.
 
 The `@playwright/test` floor (`^1.61.0`) is measured by the same script with
 `--playwright 1.61.1` (`bun run test:lower-peers --playwright 1.61.1`; a second
-CI step): only `@playwright/test` moves, (and `@softistx/msw-graphql`'s copy of it), with a root `overrides` entry for
+nightly step): only `@playwright/test` moves, (and `@softistx/msw-graphql`'s copy of it), with a root `overrides` entry for
 `playwright-core` (`@axe-core/playwright` takes it as a peer, and the lockfile's
 copy would be a second `Page` type). This leg downloads its own browser into the
 shared cache (the workspace's is not that version's): it runs
@@ -145,7 +145,7 @@ tried. `--grep <title>` bisects a failing spec across versions.
 
 The `@softistx/playwright/storybook` floors (`vitest` and `@vitest/browser-playwright`
 `^4.0.0`, `@storybook/addon-vitest` `>=10.3.0 <11`) are measured by the same
-script with `--vitest 4.0.18 --storybook 10.3.6` (a third CI step; `--vite`
+script with `--vitest 4.0.18 --storybook 10.3.6` (a third nightly step; `--vite`
 defaults to 7.3.7, as vitest 4.0 accepts vite 6 or 7 only). In the scratch copy
 `vitest` and `@vitest/browser-playwright` move to the first, `@storybook/addon-vitest`,
 `storybook` and `@storybook/html-vite` to the second; Playwright stays at the
@@ -160,8 +160,8 @@ Give it the newest patch of each floor's minor.
 re-raises the signal. Change both; a shared helper would cross the package
 boundary.
 
-**Newest peers.** `.github/workflows/newest-peers.yml` (weekly, and on demand)
-and ci.yml's `newest-peers` job (pull requests only; not a required check) run
+**Newest peers.** The `Newest peers` job of `.github/workflows/nightly.yml` (every
+night, and on demand; not a required check) runs
 `scripts/newest-peers.ts`. That script and its spec come from the graphql repository's
 `scripts/newest-peers.ts` (itself nxgt-data's) and are kept in step with it, but for
 one comment: theirs says the lockfile pins "the oldest end of each peer range",
@@ -226,9 +226,10 @@ the declarations anyway.
   `.storybook`, a Vitest browser project made by `storybookProject`). Part of
   the package's `test` script. It imports the built `@softistx/playwright/storybook`,
   so `bun run build` comes first. `STORYBOOK_BROWSERS=chromium,firefox,webkit`
-  picks the browsers (chromium by default); ci.yml's non-required
-  `storybook-browsers` job runs Firefox and WebKit. The lower-peers leg below
-  runs it too.
+  picks the browsers (chromium by default); Firefox and WebKit
+  run locally only (owner's rule: browser tests never run in CI; the
+  `storybook-browsers` job was removed on 2026-11-05). The lower-peers leg below
+  runs it too, on Chromium.
 - `playwright test -c test/playwright.config.ts` — the pages, fixtures, fills
   and msw against `test/server.ts`, a Bun server whose form resets its input
   once 250 ms after load, the way hydration does. The config is written with
@@ -268,6 +269,28 @@ Install steps that read @softistx packages set
 `GITHUB_TOKEN: ${{ secrets.PACKAGES_TOKEN }}` (an org secret reaching private
 repositories); none does today. Locally, `export GITHUB_TOKEN=$(gh auth token)`.
 Workflows run on `${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}`.
+
+**CI stays light** (owner, 2026-11-05): a pull request runs ONE job, `CI`
+(`ci.yml`): Biome, build, type checking, `bun run test` (both packages, their
+Chromium specs included), `verify:artifacts` and the changeset check. There is
+no affected-package selection (`scripts/affected.ts` of nxgt-data): the
+repository holds two tightly coupled packages (`@softistx/playwright` has
+`@softistx/msw-graphql` as a devDependency), so the job runs both; it takes
+under a minute on the laptop. The workflow has no `push` trigger. **`nightly.yml`**
+(07:23 UTC on `develop`, plus `workflow_dispatch`; `permissions: contents:
+read`) takes the rest: `Full` (the PR job's steps on the lock), `Peer ranges` (the graphql/msw
+matrix and the three lower-peers legs, apart so a red leg never stops `Full`
+saving the caches; it only restores) and `Newest peers`, with an `Alert` job that
+opens or updates one "Nightly run failed" issue on a scheduled red run and
+closes it on the next green one. **`Full` is the job that warms develop's
+caches for the pull requests** (the Bun install cache, keyed on `bun.lock`, and
+the Playwright Chromium, keyed on the Playwright version `bun.lock` pins, with a `restore-keys` prefix): nothing runs on a push to `develop`, and a cache a
+pull request writes is scoped to its own `refs/pull/<N>/merge`. `Newest peers`
+installs outside the lock, so it only restores (`save-cache: 'false'`) and
+never saves. A red nightly run is read, not required; a peer-range change that
+needs the matrix before its merge runs it on the branch (`gh workflow run
+nightly.yml --ref <branch>`). The Firefox and WebKit Storybook job was
+removed (browser tests never run in CI). The job's name stays `CI`.
 
 After the first publish, check
 `gh api /orgs/softistx/packages/npm/<name> -q .visibility` answers `private`.

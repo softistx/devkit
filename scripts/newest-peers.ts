@@ -11,7 +11,7 @@
  * package pins as a devDependency, one end of each peer range (here the
  * oldest for `typescript`, the newest for `graphql` and `msw`), so
  * everything CI normally runs proves only that end of it. The "Newest peers"
- * workflow (weekly, and on demand) runs this, deletes `bun.lock`, installs, then builds, typechecks, tests
+ * workflow (nightly.yml, nightly and on demand) runs this, deletes `bun.lock`, installs, then builds, typechecks, tests
  * and verifies the artifacts: the other end. The ranges come from the
  * packages' own manifests, so widening one is all it takes for this to test
  * it — and a range it could not test fails the run, rather than pass it.
