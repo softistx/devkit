@@ -14,7 +14,7 @@
     },
     "packages/msw-graphql": {
       "name": "@softistx/msw-graphql",
-      "version": "0.7.0",
+      "version": "0.8.0",
       "devDependencies": {
         "@graphql-tools/mock": "^10.1.2",
         "@graphql-tools/schema": "^11.0.7",
@@ -38,12 +38,12 @@
     },
     "packages/playwright": {
       "name": "@softistx/playwright",
-      "version": "0.19.1",
+      "version": "0.20.0",
       "devDependencies": {
         "@axe-core/playwright": "4.13.0",
         "@msw/playwright": "^0.7.0",
-        "@softistx/msw-graphql": "workspace:^",
         "@playwright/test": "1.64.0",
+        "@softistx/msw-graphql": "workspace:^",
         "@storybook/addon-vitest": "10.6.2",
         "@storybook/html-vite": "^10.6.2",
         "@types/bun": "^1.4.4",
@@ -240,10 +240,6 @@
 
     "@napi-rs/wasm-runtime": ["@napi-rs/wasm-runtime@1.2.4", "", { "dependencies": { "@tybys/wasm-util": "^0.10.3" }, "peerDependencies": { "@emnapi/core": "^1.7.1 || ^2.0.0-alpha.4", "@emnapi/runtime": "^1.7.1 || ^2.0.0-alpha.4" } }, "sha512-AJxoUD2/15ESHbvpcyjU274nsAPLuOtPHCk0vKJM5pj//Fg/B1FXNWjPnXTT9PymCYYiHo4zPj0ZomXBKhoy7g=="],
 
-    "@softistx/msw-graphql": ["@softistx/msw-graphql@workspace:packages/msw-graphql"],
-
-    "@softistx/playwright": ["@softistx/playwright@workspace:packages/playwright"],
-
     "@open-draft/until": ["@open-draft/until@3.0.1", "", {}, "sha512-s7/9ELP4aP9YZtW7RJaa0Xf3RISaRH9+EFN18FtykJYRHGNrl8f9ymvoNXzjhrjmftFvkQudtuDU9RYhk0xs3A=="],
 
     "@oxc-parser/binding-android-arm-eabi": ["@oxc-parser/binding-android-arm-eabi@0.127.0", "", { "os": "android", "cpu": "arm" }, "sha512-0LC7ye4hvqbIKxAzThzvswgHLFu2AURKzYLeSVvLdu2TBOYWQDmHnTqPLeA597BcUCxiLqLsS4CJ5uoI5WYWCQ=="],
@@ -363,6 +359,10 @@
     "@rolldown/binding-win32-x64-msvc": ["@rolldown/binding-win32-x64-msvc@1.2.13", "", { "os": "win32", "cpu": "x64" }, "sha512-UKhFaZTeTcbKrb3iU82m17jVcPEAoqDkCN5MBqgPyZSwp/cQmib21crTS0DdH7T1B7wZRWEI89YQAOJMet5yhg=="],
 
     "@rolldown/pluginutils": ["@rolldown/pluginutils@1.0.1", "", {}, "sha512-2j9bGt5Jh8hj+vPtgzPtl72j0yRxHAyumoo6TNfAjsLB04UtpSvPbPcDcBMxz7n+9CYB0c1GxQFxYRg2jimqGw=="],
+
+    "@softistx/msw-graphql": ["@softistx/msw-graphql@workspace:packages/msw-graphql"],
+
+    "@softistx/playwright": ["@softistx/playwright@workspace:packages/playwright"],
 
     "@standard-schema/spec": ["@standard-schema/spec@1.1.0", "", {}, "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w=="],
 
