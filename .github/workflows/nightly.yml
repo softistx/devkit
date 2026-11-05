@@ -23,7 +23,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # The pull request's job (ci.yml) plus the peer-range legs. It is also what
+  # The pull request's job (ci.yml) on the lockfile. It is also what
   # warms develop's caches for the pull requests: no run on a push to
   # `develop` exists any more, and a cache a pull request writes is scoped to
   # its own `refs/pull/<N>/merge`. It installs from bun.lock and keys the
@@ -32,7 +32,7 @@ jobs:
   full:
     name: Full
     runs-on: ${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}
-    timeout-minutes: 45
+    timeout-minutes: 15
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -42,16 +42,53 @@ jobs:
         run: bun run build
       - name: Type checking
         run: bun run typecheck
+      # Keyed on the Playwright version bun.lock pins, so a lock change that
+      # leaves it alone keeps the browser.
+      - name: Playwright version
+        id: pw
+        run: echo "version=$(grep -oE '"playwright@[0-9.]+"' bun.lock | head -1 | tr -dc '0-9.')" >> "$GITHUB_OUTPUT"
       - name: Cache the Playwright browsers
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+          restore-keys: playwright-${{ runner.os }}-
       - name: Install Chromium
         working-directory: packages/playwright
         run: bunx playwright install --with-deps chromium-headless-shell
       - name: Run tests
         run: bun run test
+      - name: Verify the built artifacts load
+        run: bun run verify:artifacts
+
+  # The peer-range legs, apart from `full` so a red leg never stops `full`
+  # saving the caches develop warms. Each leg installs in a scratch copy, so
+  # this job only restores the caches and never saves.
+  matrix:
+    name: Peer ranges
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}
+    timeout-minutes: 45
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Setup
+        uses: ./.github/actions/setup
+        with:
+          save-cache: 'false'
+      - name: Build packages
+        run: bun run build
+      - name: Playwright version
+        id: pw
+        run: echo "version=$(grep -oE '"playwright@[0-9.]+"' bun.lock | head -1 | tr -dc '0-9.')" >> "$GITHUB_OUTPUT"
+      - name: Restore the Playwright browsers
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+          restore-keys: playwright-${{ runner.os }}-
+      - name: Install Chromium
+        working-directory: packages/playwright
+        run: bunx playwright install --with-deps chromium-headless-shell
       # @softistx/msw-graphql promises graphql ^16 || ^17 and msw ^2.12.10 || ^3;
       # the workspace holds graphql 17 and msw 3, so the other majors run in a
       # scratch copy (install, build, typecheck, specs, Node smoke test).
@@ -75,8 +112,6 @@ jobs:
       - name: playwright/storybook on the lowest vitest and addon-vitest
         working-directory: packages/playwright
         run: bun run scripts/test-lower-peers.ts --vitest 4.0.18 --storybook 10.3.6
-      - name: Verify the built artifacts load
-        run: bun run verify:artifacts
 
   # The job above runs the lockfile's toolchain. This one runs the newest end
   # of every peer range (TypeScript 7, graphql 17, msw 3, the latest Playwright
@@ -122,7 +157,7 @@ jobs:
   # and closed by the next green run.
   alert:
     name: Alert
-    needs: [full, newest-peers]
+    needs: [full, matrix, newest-peers]
     if: ${{ always() && github.event_name == 'schedule' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5

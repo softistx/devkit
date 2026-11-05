@@ -278,12 +278,13 @@ repository holds two tightly coupled packages (`@softistx/playwright` has
 `@softistx/msw-graphql` as a devDependency), so the job runs both; it takes
 under a minute on the laptop. The workflow has no `push` trigger. **`nightly.yml`**
 (07:23 UTC on `develop`, plus `workflow_dispatch`; `permissions: contents:
-read`) takes the rest: `Full` (the PR job's steps plus the graphql/msw matrix
-and the three lower-peers legs) and `Newest peers`, with an `Alert` job that
+read`) takes the rest: `Full` (the PR job's steps on the lock), `Peer ranges` (the graphql/msw
+matrix and the three lower-peers legs, apart so a red leg never stops `Full`
+saving the caches; it only restores) and `Newest peers`, with an `Alert` job that
 opens or updates one "Nightly run failed" issue on a scheduled red run and
 closes it on the next green one. **`Full` is the job that warms develop's
 caches for the pull requests** (the Bun install cache, keyed on `bun.lock`, and
-the Playwright Chromium): nothing runs on a push to `develop`, and a cache a
+the Playwright Chromium, keyed on the Playwright version `bun.lock` pins, with a `restore-keys` prefix): nothing runs on a push to `develop`, and a cache a
 pull request writes is scoped to its own `refs/pull/<N>/merge`. `Newest peers`
 installs outside the lock, so it only restores (`save-cache: 'false'`) and
 never saves. A red nightly run is read, not required; a peer-range change that

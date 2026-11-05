@@ -34,9 +34,9 @@ jobs:
     # Measured on the laptop, 2026-11-05 (load 8): Biome, build, type checking
     # and every test 38 s, verify:artifacts 10 s. The CPU-capped vps runner can
     # take 2.5 times that, plus the install and the Chromium download: a few
-    # minutes. Past 10, it is hung, and the six-hour default would hold the
+    # minutes. Past 15, it is hung, and the six-hour default would hold the
     # runner for nothing.
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -55,13 +55,19 @@ jobs:
       - name: Type checking
         run: bun run typecheck
       # @softistx/playwright's specs drive a real Chromium. The browser is
-      # keyed on the installed playwright version, which the lockfile pins; the
-      # nightly `Full` job saves it on develop.
+      # keyed on the playwright version the lockfile pins; the nightly `Full`
+      # job saves it on develop.
+      # Keyed on the Playwright version bun.lock pins, so a lock change that
+      # leaves it alone keeps the browser.
+      - name: Playwright version
+        id: pw
+        run: echo "version=$(grep -oE '"playwright@[0-9.]+"' bun.lock | head -1 | tr -dc '0-9.')" >> "$GITHUB_OUTPUT"
       - name: Cache the Playwright browsers
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+          restore-keys: playwright-${{ runner.os }}-
       # The package's own Playwright: a bare `bunx playwright` at the root finds
       # no local bin and downloads the latest, whose browser build differs.
       - name: Install Chromium
