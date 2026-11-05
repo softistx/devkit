@@ -5,15 +5,15 @@ an SSR/BFF app that mocks in its server process and is steered by Playwright.
 Both share one `mocks/` folder: the schema, the executor and the handlers.
 
 ```bash
-bun add -d @nxgt/msw-graphql msw graphql @graphql-tools/schema @graphql-tools/mock
+bun add -d @softistx/msw-graphql msw graphql @graphql-tools/schema @graphql-tools/mock
 ```
 
 ## The shared part
 
 ```ts
 // mocks/schema.ts
-import { buildMockSchema } from '@nxgt/msw-graphql/schema';
-import { loadSdl } from '@nxgt/msw-graphql/sdl';
+import { buildMockSchema } from '@softistx/msw-graphql/schema';
+import { loadSdl } from '@softistx/msw-graphql/sdl';
 
 const typeDefs = await loadSdl({
 	vite: () => import('~/graphql/schema.graphql?raw'),
@@ -28,7 +28,7 @@ export const schema = buildMockSchema({
 
 ```ts
 // mocks/handlers.ts
-import { bearerToken, createExecutor, graphqlEndpoint } from '@nxgt/msw-graphql';
+import { bearerToken, createExecutor, graphqlEndpoint } from '@softistx/msw-graphql';
 import { schema } from './schema';
 
 const execute = createExecutor({
@@ -53,7 +53,7 @@ bunx msw init public/ --save    # the worker script, once
 // import.meta.env.DEV is `false` in a production build: Vite removes the
 // branch and its imports, so no msw or handlers chunk is emitted.
 if (import.meta.env.DEV && import.meta.env.VITE_MOCKS === 'true') {
-	const { enableMocking } = await import('@nxgt/msw-graphql/browser');
+	const { enableMocking } = await import('@softistx/msw-graphql/browser');
 	await enableMocking({
 		enabled: true,
 		handlers: () => import('../mocks/handlers'),
@@ -71,7 +71,7 @@ a dynamic `import()` behind a runtime flag alone still emits the chunk (see
 `handlers`, as `default`, or be the array itself.
 
 To drive the mocks from Playwright in a browser, use the `/msw` subpath of
-`@nxgt/playwright` (it runs the handlers in the page); the control below is
+`@softistx/playwright` (it runs the handlers in the page); the control below is
 for mocks that live in a server.
 
 ## Setup B: an SSR/BFF app
@@ -91,7 +91,7 @@ let apiFetch: typeof fetch = fetch; // hand this to your API client
 
 if (process.env.MOCKS === 'true') {
 	const { handlers } = await import('./mocks/handlers');
-	const { createMockFetch } = await import('@nxgt/msw-graphql/fetch');
+	const { createMockFetch } = await import('@softistx/msw-graphql/fetch');
 
 	const mock = createMockFetch(handlers, {
 		reset: () => resetMocks(),
@@ -108,12 +108,12 @@ if (process.env.MOCKS === 'true') {
 ```
 
 For a client that cannot take a `fetch`, replace the `createMockFetch` lines
-with `startMockServer` from `@nxgt/msw-graphql/node`, which patches the process
+with `startMockServer` from `@softistx/msw-graphql/node`, which patches the process
 (Node, or Bun, msw 2 or 3; under Bun with msw 3 it patches `fetch` only, and
 `server.events` and `server.boundary()` throw) and returns the same `control`:
 
 ```ts
-const { startMockServer } = await import('@nxgt/msw-graphql/node');
+const { startMockServer } = await import('@softistx/msw-graphql/node');
 const { control } = startMockServer(handlers, { reset: () => resetMocks() });
 ```
 
@@ -131,13 +131,13 @@ one: close, then call `startMockServer` again. A call that finds a registered
 server returns it before anything else, so it does not throw under
 `NODE_ENV=production`; the production guard ran when that server was built.
 
-Then Playwright, with `@nxgt/playwright/mock-server` (it needs only
+Then Playwright, with `@softistx/playwright/mock-server` (it needs only
 `@playwright/test`):
 
 ```ts
 // playwright/fixtures.ts
 import { test as base } from '@playwright/test';
-import { createMockServerTest } from '@nxgt/playwright/mock-server';
+import { createMockServerTest } from '@softistx/playwright/mock-server';
 
 export const test = createMockServerTest(base); // path defaults to /__mocks
 ```

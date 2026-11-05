@@ -9,7 +9,7 @@ over HTTP.
 ```ts
 // playwright/config/playwright.setup.ts
 import { test as base } from '@playwright/test';
-import { createMockServerTest } from '@nxgt/playwright/mock-server';
+import { createMockServerTest } from '@softistx/playwright/mock-server';
 
 export const test = createMockServerTest(base);
 export { expect } from '@playwright/test';
@@ -27,8 +27,8 @@ test('shows the error page when the API is down', async ({ page, mockServer }) =
 ```
 
 Only `@playwright/test` is needed: the subpath imports neither `msw` nor
-`@nxgt/msw-graphql`. It talks to a **control** the app mounts, a route that
-answers `POST <path>/reset|fail|scenario|override`. `@nxgt/msw-graphql`'s
+`@softistx/msw-graphql`. It talks to a **control** the app mounts, a route that
+answers `POST <path>/reset|fail|scenario|override`. `@softistx/msw-graphql`'s
 `createMockControl` (or `startMockServer`, which returns one) is that control;
 any app that mounts the same four routes works. The requests go through the
 `request` fixture, so the `baseURL` of the project must be the app's.
@@ -147,8 +147,8 @@ requests. An app can need both; chain them, either order:
 
 ```ts
 import { test as base } from '@playwright/test';
-import { createMockServerTest } from '@nxgt/playwright/mock-server';
-import { createMswTest } from '@nxgt/playwright/msw';
+import { createMockServerTest } from '@softistx/playwright/mock-server';
+import { createMswTest } from '@softistx/playwright/msw';
 import { handlers } from '../../src/mocks/handlers';
 
 export const test = createMockServerTest(createMswTest(handlers));
@@ -180,7 +180,7 @@ For example, `mockServer.scenario('nope')` rejects with `/__mocks/scenario answe
 followed by the control's body, which says no such scenario is registered.
 See [troubleshooting](../troubleshooting.md#mock-server). Mounting the
 control on the app side, in Hono, Elysia or a plain fetch handler, is
-`@nxgt/msw-graphql`'s `createMockControl`; the control answers 404 in production
+`@softistx/msw-graphql`'s `createMockControl`; the control answers 404 in production
 (`NODE_ENV=production` or `import.meta.env.PROD`), so a production build never obeys a spec.
 
 ## Parallel workers: the `scope` option
@@ -198,11 +198,11 @@ server, and one worker's reset leaves the others untouched. Other
 `newContext` fixture of `withHydration` carry the header too. Off by default: without it nothing is
 sent and the mocks stay process-global.
 
-The server must cooperate. With `@nxgt/msw-graphql`, `control.handle` reads the
+The server must cooperate. With `@softistx/msw-graphql`, `control.handle` reads the
 header, and the app forwards the scope from its incoming request to its API
 calls with `withScope(scopeOf(request), …)`; its `reset` and scenarios receive
 `{ scope }` to reseed per scope. See
-the ["Mock scopes" section](https://github.com/softistx/nxgt-devkit/blob/develop/packages/msw-graphql/docs/guide/control.md#mock-scopes) of `@nxgt/msw-graphql`'s control guide. An app
+the ["Mock scopes" section](https://github.com/softistx/nxgt-devkit/blob/develop/packages/msw-graphql/docs/guide/control.md#mock-scopes) of `@softistx/msw-graphql`'s control guide. An app
 that mounts the same four routes by hand must read the header itself.
 
 Two cautions. `extraHTTPHeaders` reaches **every** request of the page,
@@ -222,7 +222,7 @@ test's `fail(503)` fails the other's page). So a project whose specs use
 
 ```ts
 // playwright.config.ts
-import { defineAppConfig } from '@nxgt/playwright/config';
+import { defineAppConfig } from '@softistx/playwright/config';
 
 export default defineAppConfig({
 	port: 5174,
@@ -244,7 +244,7 @@ process. Only the one-worker rule is covered by this package's tests.
 
 ## The duplicated wire types, and the contract spec
 
-`MockServer` and `ServerOverride` are copied from `@nxgt/msw-graphql/control`
+`MockServer` and `ServerOverride` are copied from `@softistx/msw-graphql/control`
 on purpose: this subpath talks HTTP and imports neither msw nor that package,
 so an app that mocks its API some other way can still use it. To keep the
 copies from drifting, `test/e2e/mock-server.pw.ts` in the repository imports

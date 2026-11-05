@@ -49,7 +49,7 @@ which targets msw 3, instead of `typescript-msw`. Or skip generated handlers:
 one catch-all handler executes the real operations:
 
 ```ts
-import { graphqlEndpoint } from '@nxgt/msw-graphql';
+import { graphqlEndpoint } from '@softistx/msw-graphql';
 
 export const handlers = [graphqlEndpoint(API_URL, execute)];
 ```
@@ -78,12 +78,12 @@ Measured.
 Bun's native `fetch` (msw 2.15 does). msw closed
 [mswjs/msw#2811](https://github.com/mswjs/msw/issues/2811) as expected.
 **Fix:** `startMockServer` patches `fetch` itself under Bun with msw 3 since 0.3.0:
-upgrade `@nxgt/msw-graphql`. It patches `globalThis.fetch` only, so a client
+upgrade `@softistx/msw-graphql`. It patches `globalThis.fetch` only, so a client
 built on `node:http` (axios' Node adapter, `got`) is not mocked under Bun; give
 such a client `createMockFetch`'s fetch, or run it under Node:
 
 ```ts
-import { createMockFetch } from '@nxgt/msw-graphql/fetch';
+import { createMockFetch } from '@softistx/msw-graphql/fetch';
 
 const { fetch, control } = createMockFetch(handlers);
 const client = createClient({ url, fetch }); // your API client
@@ -99,7 +99,7 @@ bun -e "import{setupServer}from'msw/node';import{http,HttpResponse}from'msw';con
 
 The probe lives in this package's `scripts/` folder in the repository.
 
-## `@nxgt/msw-graphql: server.events is not available under Bun with msw 3`
+## `@softistx/msw-graphql: server.events is not available under Bun with msw 3`
 
 **When:** reading `server.events` on the server `startMockServer` returns,
 under Bun with msw 3.
@@ -111,7 +111,7 @@ context; it is the one difference from `setupServer`, and it is typed as
 `listen`, `close`, `use`, `resetHandlers`, `restoreHandlers` and `listHandlers`
 work.
 
-## `@nxgt/msw-graphql: server.boundary() is not available under Bun with msw 3`
+## `@softistx/msw-graphql: server.boundary() is not available under Bun with msw 3`
 
 **When:** calling `server.boundary()` on the server `startMockServer` returns,
 under Bun with msw 3.
@@ -211,7 +211,7 @@ statically false, see the Production section of the control guide):
 
 ```ts
 if (process.env.MOCKS === 'true') {
-  const { startMockServer } = await import('@nxgt/msw-graphql/node');
+  const { startMockServer } = await import('@softistx/msw-graphql/node');
   const { control } = startMockServer(handlers);
 }
 ```
@@ -221,7 +221,7 @@ Run the mocked server (and the e2e suite) with `NODE_ENV` not `production`.
 ## The control answers 415, 404, 405 or 400
 
 **When:** calling `POST /__mocks/<route>` directly, or through
-`mockServer` in `@nxgt/playwright/mock-server`, which throws
+`mockServer` in `@softistx/playwright/mock-server`, which throws
 `/__mocks/<route> answered <status>: <body>`.
 **Why:** the body is a JSON `{ "error": "..." }` naming the cause:
 
@@ -258,7 +258,7 @@ hit one app server. In this repository the mock-server spec failed 11 of 18
 when run in parallel with the other specs.
 **Why:** server mocks (`fail`, `scenario`, `use`, the reset around each test)
 are process-global; workers overwrite one another.
-**Fix:** scope the mocks per worker (`@nxgt/msw-graphql` 0.5 with `@nxgt/playwright`'s
+**Fix:** scope the mocks per worker (`@softistx/msw-graphql` 0.5 with `@softistx/playwright`'s
 `createMockServerTest(base, { scope: true })`, see
 [mock scopes](guide/control.md#mock-scopes)), or run those projects with one worker:
 
@@ -333,7 +333,7 @@ Vite branch is detected by `import.meta.env` (boolean `DEV`, string
 **Fix:** pass both, with the `?raw` import kept as a literal:
 
 ```ts
-import { loadSdl } from '@nxgt/msw-graphql/sdl';
+import { loadSdl } from '@softistx/msw-graphql/sdl';
 
 const sdl = await loadSdl({
   vite: () => import('../schema.graphql?raw'),

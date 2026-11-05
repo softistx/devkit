@@ -1,4 +1,4 @@
-import { storybookProject } from '@nxgt/playwright/storybook';
+import { storybookProject } from '@softistx/playwright/storybook';
 import { defineConfig } from 'vitest/config';
 import { captureBrowser, fixtureBrowsers } from './browsers';
 

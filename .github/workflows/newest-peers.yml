@@ -24,7 +24,7 @@ jobs:
     # no change here: read it, then fix the range or the code in a pull
     # request. Never widen or narrow a range to make it green.
     name: Newest peers
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}
     timeout-minutes: 20
     steps:
       - name: Checkout code

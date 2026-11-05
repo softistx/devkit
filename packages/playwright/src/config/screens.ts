@@ -24,7 +24,7 @@ export function clearScreensSetup(): string {
 	if (!existsSync(path)) {
 		throw new Error(
 			`defineAppConfig: the screens' global setup is missing at ${path}. ` +
-				'Reinstall @nxgt/playwright.',
+				'Reinstall @softistx/playwright.',
 		);
 	}
 	return path;

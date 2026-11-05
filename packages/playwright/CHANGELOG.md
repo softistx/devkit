@@ -1,4 +1,4 @@
-# @nxgt/playwright
+# @softistx/playwright
 
 ## 0.19.1
 

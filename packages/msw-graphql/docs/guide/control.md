@@ -8,7 +8,7 @@ It is for development and tests only: `createMockControl` and `startMockServer`
 throw under `NODE_ENV=production` and in a Vite production build (`import.meta.env.PROD`).
 
 ```ts
-import { createMockControl } from '@nxgt/msw-graphql/control';
+import { createMockControl } from '@softistx/msw-graphql/control';
 import { setupServer } from 'msw/node';
 import { handlers } from './mocks/handlers';
 
@@ -20,13 +20,13 @@ const control = createMockControl({
 });
 ```
 
-`startMockServer(handlers, options)` from `@nxgt/msw-graphql/node` does the
+`startMockServer(handlers, options)` from `@softistx/msw-graphql/node` does the
 `setupServer`, the `createMockControl` and `server.listen()` in one call and
 returns `{ server, control }`. It is idempotent per process: a second call
 returns the running pair and ignores its arguments (see
 [getting started](./getting-started.md)).
 
-`createMockFetch` from `@nxgt/msw-graphql/fetch` returns the same `control`
+`createMockFetch` from `@softistx/msw-graphql/fetch` returns the same `control`
 (`fail`, `reset`, `scenario`, `override`, `handle`) with the same options and
 behaviour; only the server differs. See [fetch](fetch.md).
 
@@ -125,7 +125,7 @@ itself. The app's server receives the header on the browser's request, so it
 forwards it once, around the code that makes its API calls:
 
 ```ts
-import { scopeOf, withScope } from '@nxgt/msw-graphql';
+import { scopeOf, withScope } from '@softistx/msw-graphql';
 
 export async function fetch(request: Request) {
 	const response = await control.handle(request); // scoped by the header
@@ -154,7 +154,7 @@ server once. If your app calls `server.resetHandlers()` itself, outside the
 control's `reset`, that handler is dropped and the scope's overrides stop
 answering; reset through `control.reset()` or `control.scope(id).reset()`.
 
-`@nxgt/playwright`'s `createMockServerTest(base, { scope: true })` sends the
+`@softistx/playwright`'s `createMockServerTest(base, { scope: true })` sends the
 header with the worker index; see its
 [mock-server guide](../../../playwright/docs/guide/mock-server.md#parallel-workers-the-scope-option).
 
@@ -166,7 +166,7 @@ data is yours, and it must be split too, or the workers still share it.
 `currentScope()` (the default scope, no `withScope` and no header, is `""`):
 
 ```ts
-import { scoped, scopedCounter, scopedValue } from '@nxgt/msw-graphql';
+import { scoped, scopedCounter, scopedValue } from '@softistx/msw-graphql';
 
 // A mutable object, one instance per scope, used exactly as the object itself.
 const students = scoped(() => new Map<string, { name: string }>());
@@ -188,8 +188,8 @@ a scoped reset passes `{ scope }`, an unscoped one passes nothing and must clear
 every scope, as the control does for its own state.
 
 ```ts
-import { clearScopedState } from '@nxgt/msw-graphql';
-import { createMockControl } from '@nxgt/msw-graphql/control';
+import { clearScopedState } from '@softistx/msw-graphql';
+import { createMockControl } from '@softistx/msw-graphql/control';
 
 const control = createMockControl({
 	server,
@@ -265,7 +265,7 @@ Errors carry `{ "error": "<message>" }`.
 
 ## From Playwright
 
-`@nxgt/playwright/mock-server` is the typed client of these routes; see
+`@softistx/playwright/mock-server` is the typed client of these routes; see
 [getting started](getting-started.md#setup-b-an-ssrbff-app). Its error names
 the route, the status and the body, and reminds you the control must be mounted
 and `NODE_ENV` not production.
@@ -276,8 +276,8 @@ Call the executor and the control directly; there is no server to start:
 
 ```ts
 import { beforeEach, expect, test } from 'bun:test';
-import { createExecutor, createMockState } from '@nxgt/msw-graphql';
-import { createMockControl } from '@nxgt/msw-graphql/control';
+import { createExecutor, createMockState } from '@softistx/msw-graphql';
+import { createMockControl } from '@softistx/msw-graphql/control';
 
 const state = createMockState();
 const execute = createExecutor({ schema, state });
@@ -315,7 +315,7 @@ Own the state, not the process-global one, so tests do not leak into each other.
 
 ## Production
 
-The real protection is importing `@nxgt/msw-graphql/control` and `/node` only
+The real protection is importing `@softistx/msw-graphql/control` and `/node` only
 behind the mocks flag. The guard is a backstop: creating the control throws
 when `NODE_ENV=production` (Node) or in a Vite production build
 (`import.meta.env.PROD`):
@@ -336,7 +336,7 @@ statically false. Use something Vite replaces at build time:
 // import.meta.env.DEV is `false` in a production build, so the branch and
 // its import are removed and no chunk is emitted.
 if (import.meta.env.DEV && import.meta.env.VITE_MOCKS === 'true') {
-  const { enableMocking } = await import('@nxgt/msw-graphql/browser');
+  const { enableMocking } = await import('@softistx/msw-graphql/browser');
   // ...
 }
 ```

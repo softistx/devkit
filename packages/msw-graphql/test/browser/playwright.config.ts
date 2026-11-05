@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// A plain config: this package cannot depend on @nxgt/playwright, which
+// A plain config: this package cannot depend on @softistx/playwright, which
 // depends on it.
 export default defineConfig({
 	testDir: '.',

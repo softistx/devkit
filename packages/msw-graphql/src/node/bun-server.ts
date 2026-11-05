@@ -63,7 +63,7 @@ export type FetchServer = {
 
 const unsupported = (name: string) =>
 	new Error(
-		`@nxgt/msw-graphql: server.${name} is not available under Bun with msw 3: this server patches globalThis.fetch with msw's public getResponse and has no event emitter nor async context. Use msw 2, or run the app under Node, if you need it.`,
+		`@softistx/msw-graphql: server.${name} is not available under Bun with msw 3: this server patches globalThis.fetch with msw's public getResponse and has no event emitter nor async context. Use msw 2, or run the app under Node, if you need it.`,
 	);
 
 const isStrategy = (value: unknown): value is UnhandledStrategy =>

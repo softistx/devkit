@@ -50,10 +50,10 @@ Nothing is planned yet.
   does not fail the first spec; `warmUp()` does the same from a `globalSetup`
   of your own.
 - **Sticky bars in flow, exported** — `withOverlaysInFlow(page, selectors, run)`
-  from `@nxgt/playwright/a11y` puts sticky or fixed bars back in the flow around
+  from `@softistx/playwright/a11y` puts sticky or fixed bars back in the flow around
   a step such as a full-page screenshot, then restores them.
 - **A tap-target verdict in the browser** — `tapTargetVerdict(el)` from
-  `@nxgt/playwright/tap-targets` gives the 44px verdict of `expectTapTargets`
+  `@softistx/playwright/tap-targets` gives the 44px verdict of `expectTapTargets`
   for one element in a Storybook play or a Vitest browser test; the screen check
   runs the same function, so they cannot drift.
 - **Per-worker mock scope** — `createMockServerTest(base, { scope: true })` sends

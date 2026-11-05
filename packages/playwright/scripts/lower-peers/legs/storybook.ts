@@ -1,6 +1,6 @@
 import type { Context, Leg, LegOptions } from './types';
 
-/** The floors of `@nxgt/playwright/storybook`'s vitest and storybook peers. */
+/** The floors of `@softistx/playwright/storybook`'s vitest and storybook peers. */
 export function storybookLeg(
 	{ pkg, manifest, run, installed }: Context,
 	{ vitest, storybook, vite }: LegOptions<'storybook'>,

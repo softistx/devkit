@@ -1,5 +1,5 @@
 {
-	"name": "@nxgt/msw-graphql",
+	"name": "@softistx/msw-graphql",
 	"version": "0.7.0",
 	"description": "Mock a GraphQL API with msw by executing the real operations against your schema: one executor for the browser worker and the Node server, a control channel to reset, fail or reseed it from an e2e test, and a dual Vite/Node SDL loader",
 	"license": "MIT",
@@ -72,8 +72,8 @@
 		"directory": "packages/msw-graphql"
 	},
 	"publishConfig": {
-		"registry": "https://registry.npmjs.org",
-		"access": "public"
+		"registry": "https://npm.pkg.github.com",
+		"access": "restricted"
 	},
 	"scripts": {
 		"build": "bun run ../../build.ts",

@@ -3,14 +3,14 @@
 Each heading is the text you will see in the terminal or the test report,
 without the stack or your local paths. Most entries are errors from one of
 the package's peers (Playwright, Vitest, Vite, Storybook, axe) that its
-defaults, or its setup, make you likely to hit; the few `@nxgt/playwright`
+defaults, or its setup, make you likely to hit; the few `@softistx/playwright`
 throws itself are quoted exactly.
 
 - [Install](#install)
   - [`Cannot find package '@msw/playwright'`](#cannot-find-package-mswplaywright)
   - [`Cannot find package 'msw'`](#cannot-find-package-msw)
   - [`Running mixed versions is not supported and may lead into bugs`](#running-mixed-versions-is-not-supported-and-may-lead-into-bugs)
-  - [`@nxgt/playwright/a11y needs @axe-core/playwright, an optional peer that is not installed`](#nxgtplaywrighta11y-needs-axe-coreplaywright-an-optional-peer-that-is-not-installed)
+  - [`@softistx/playwright/a11y needs @axe-core/playwright, an optional peer that is not installed`](#nxgtplaywrighta11y-needs-axe-coreplaywright-an-optional-peer-that-is-not-installed)
 - [Browsers](#browsers)
   - [`Executable doesn't exist at …/chromium_headless_shell-<revision>/…`](#executable-doesnt-exist-at-chromium_headless_shell-revision)
   - [`BEWARE: your OS is not officially supported by Playwright`](#beware-your-os-is-not-officially-supported-by-playwright)
@@ -126,9 +126,9 @@ bun add -d @playwright/test msw @msw/playwright
 
 The message continues `imported from …/node_modules/@msw/playwright/…`.
 
-**When:** importing `@nxgt/playwright/msw`, with `msw` 2 installed.
+**When:** importing `@softistx/playwright/msw`, with `msw` 2 installed.
 **Why:** `@msw/playwright` 0.7.x requires msw 3. Installed beside msw 2, it
-cannot load msw at all. `@nxgt/playwright` supports `@msw/playwright`
+cannot load msw at all. `@softistx/playwright` supports `@msw/playwright`
 `>=0.6.7 <0.8`: 0.6.x with msw 2, 0.7.x with msw 3.
 **Fix:** on msw 2, keep `@msw/playwright` on 0.6, or move to msw 3.
 
@@ -150,14 +150,14 @@ runner disagree about their protocol.
 bun add -d --exact vitest@4.1.10 @vitest/browser-playwright@4.1.10
 ```
 
-### `@nxgt/playwright/a11y needs @axe-core/playwright, an optional peer that is not installed`
+### `@softistx/playwright/a11y needs @axe-core/playwright, an optional peer that is not installed`
 
 The message ends `Install it: bun add -d @axe-core/playwright`.
 
 **When:** the first `expectAccessible`, `accessibilityScan`, `a11y.expect()` or
 `checkScreen` scan (the default, or an `a11y` options object) of a run.
-**Why:** `@nxgt/playwright/a11y` loads axe only when a scan runs, and
-`@axe-core/playwright` is an optional peer: installing `@nxgt/playwright`
+**Why:** `@softistx/playwright/a11y` loads axe only when a scan runs, and
+`@axe-core/playwright` is an optional peer: installing `@softistx/playwright`
 does not bring it.
 **Fix:**
 
@@ -211,7 +211,7 @@ PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium bunx vitest --project stor
 `defineAppConfig` does not, so pass it through `overrides`:
 
 ```ts
-import { defineAppConfig } from '@nxgt/playwright/config';
+import { defineAppConfig } from '@softistx/playwright/config';
 
 export default defineAppConfig({
 	port: 5174,
@@ -300,17 +300,17 @@ projects: [
 Followed by `Instead, it was imported outside of Vitest.`, or by
 `Your test is running in <pool> pool.`
 
-**When:** importing `@nxgt/playwright/storybook/capture` or
-`@nxgt/playwright/storybook/setup` from Node, Bun, `bun test`, or a Vitest
+**When:** importing `@softistx/playwright/storybook/capture` or
+`@softistx/playwright/storybook/setup` from Node, Bun, `bun test`, or a Vitest
 project that is not in browser mode.
 **Why:** both subpaths import `vitest/browser`, which only exists inside a
 Vitest browser run.
-**Fix:** configure Vitest from `@nxgt/playwright/storybook`, which runs in
+**Fix:** configure Vitest from `@softistx/playwright/storybook`, which runs in
 Node, and let `storybookProject` load the setup file in the browser for you.
 
 ```ts
 // vitest.config.ts
-import { storybookProject } from '@nxgt/playwright/storybook';
+import { storybookProject } from '@softistx/playwright/storybook';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
@@ -530,7 +530,7 @@ checks. See [guide/config.md](guide/config.md#mobile).
 
 ### `defineAppConfig: the screens' global setup is missing at <path>`
 
-The message continues ` Reinstall @nxgt/playwright.` and `<path>` ends in
+The message continues ` Reinstall @softistx/playwright.` and `<path>` ends in
 `screens/clear.js`.
 
 **When:** loading `playwright.config.ts` with `screens` set and `SCREENS=1`.
@@ -539,7 +539,7 @@ package's `dist/`. The installation is incomplete or was patched.
 **Fix:** reinstall the package.
 
 ```sh
-bun add -d @nxgt/playwright
+bun add -d @softistx/playwright
 ```
 
 ### `defineAppConfig: screens.dir resolves to <dir>, which holds <folder>`
@@ -589,7 +589,7 @@ editor extensions pick projects without `--project`, and it gives `[]` there
 (so keep an environment switch such as `PWA=1` beside it).
 
 ```ts
-import { defineAppConfig, selectedProjects } from '@nxgt/playwright/config';
+import { defineAppConfig, selectedProjects } from '@softistx/playwright/config';
 
 const pwa = selectedProjects().includes('pwa');
 export default defineAppConfig({ port: pwa ? 5274 : 5273 });
@@ -620,7 +620,7 @@ useEffect(() => {
 ```
 
 ```ts
-import { reactRouterHydrated } from '@nxgt/playwright/react-router';
+import { reactRouterHydrated } from '@softistx/playwright/react-router';
 
 export const test = withHydration(base, { marker: reactRouterHydrated });
 // or, for a block of specs: test.use({ hydration: false });
@@ -862,7 +862,7 @@ workers reset and change each other's mocks. Measured here: the contract spec
 failed 11 of 18 run in parallel with the other specs.
 **Fix:** scope the mocks per worker with `createMockServerTest(base, { scope: true })`
 and have the app forward the scope (`withScope(scopeOf(request), …)` from
-`@nxgt/msw-graphql`, see the [guide](guide/mock-server.md#parallel-workers-the-scope-option)),
+`@softistx/msw-graphql`, see the [guide](guide/mock-server.md#parallel-workers-the-scope-option)),
 or run those specs in a project with one worker.
 
 ```ts
@@ -955,7 +955,7 @@ check 2.4.11 in your own spec. There is no need to exclude the covered
 controls and scan them apart.
 
 ```ts
-import { DEFAULT_UNSTICK, expectAccessible } from '@nxgt/playwright/a11y';
+import { DEFAULT_UNSTICK, expectAccessible } from '@softistx/playwright/a11y';
 
 await expectAccessible(page, {
 	unstick: [...DEFAULT_UNSTICK, '.app-header', '.app-bottom-bar'],
@@ -1288,7 +1288,7 @@ that uses plain `test`, not `cspTest`.
 
 ```ts
 import { test as base } from '@playwright/test';
-import { withCspGuard } from '@nxgt/playwright/csp';
+import { withCspGuard } from '@softistx/playwright/csp';
 
 export const test = withCspGuard(base); // every test of this file is guarded
 ```
@@ -1335,7 +1335,7 @@ export default defineAppConfig({ port: 5174, setup: true });
 
 ```ts
 // playwright/config/auth.setup.ts
-import { authSetup } from '@nxgt/playwright/auth';
+import { authSetup } from '@softistx/playwright/auth';
 import { test } from '@playwright/test';
 
 authSetup(test, {
@@ -1390,7 +1390,7 @@ enabled after the first fill and disabled again by the reset.
 **Fix:** use a fill that checks the value survives.
 
 ```ts
-import { fillSettled, fillUntilEnabled } from '@nxgt/playwright/helpers';
+import { fillSettled, fillUntilEnabled } from '@softistx/playwright/helpers';
 
 await fillSettled(page.getByTestId('email'), 'ada@example.com');
 

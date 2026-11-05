@@ -1,4 +1,4 @@
-# @nxgt/playwright — documentation
+# @softistx/playwright — documentation
 
 | Page | Read it when |
 | --- | --- |

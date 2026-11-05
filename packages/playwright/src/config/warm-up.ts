@@ -18,7 +18,7 @@ export function warmUpSetup(): string {
 	if (!existsSync(path)) {
 		throw new Error(
 			`defineAppConfig: the warm-up's global setup is missing at ${path}. ` +
-				'Reinstall @nxgt/playwright.',
+				'Reinstall @softistx/playwright.',
 		);
 	}
 	return path;

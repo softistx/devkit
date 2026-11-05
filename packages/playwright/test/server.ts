@@ -5,8 +5,8 @@
 import { randomBytes } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { mockState, scopeOf } from '@nxgt/msw-graphql';
-import { createMockControl } from '@nxgt/msw-graphql/control';
+import { mockState, scopeOf } from '@softistx/msw-graphql';
+import { createMockControl } from '@softistx/msw-graphql/control';
 
 const PORT = Number(process.env.PW_PORT) || 4599;
 // Where `/versioned-sw.js?id=<id>` is read from, per request: a spec writes
@@ -94,7 +94,7 @@ self.addEventListener('fetch', (event) => {
 		),
 };
 
-// The control channel of @nxgt/msw-graphql, mounted the way an SSR app mounts
+// The control channel of @softistx/msw-graphql, mounted the way an SSR app mounts
 // it, over a recording stand-in for the msw server: e2e/mock-server.pw.ts
 // drives it with `createMockServerTest` and reads `/__state` back, which is
 // the contract spec between the two packages' wire types.

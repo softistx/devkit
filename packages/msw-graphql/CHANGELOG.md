@@ -1,4 +1,4 @@
-# @nxgt/msw-graphql
+# @softistx/msw-graphql
 
 ## 0.7.0
 

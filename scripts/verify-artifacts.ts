@@ -106,6 +106,17 @@ async function manifestProblems(
 		const manifest = JSON.parse(raw);
 		manifests.push(manifest);
 		own.add(manifest.name);
+		const config = manifest.publishConfig as
+			| Record<string, unknown>
+			| undefined;
+		if (
+			config?.registry !== 'https://npm.pkg.github.com' ||
+			config.access !== 'restricted'
+		) {
+			problems.push(
+				`${manifest.name}: publishConfig must be { registry: "https://npm.pkg.github.com", access: "restricted" }; these packages are private`,
+			);
+		}
 		if (manifest.license !== 'MIT') {
 			problems.push(
 				`${manifest.name}: license is ${manifest.license}, not MIT`,

@@ -1,4 +1,4 @@
-# @nxgt/msw-graphql: documentation
+# @softistx/msw-graphql: documentation
 
 | Page | Read it when |
 | --- | --- |

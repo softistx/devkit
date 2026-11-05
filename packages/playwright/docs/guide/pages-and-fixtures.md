@@ -7,7 +7,7 @@ that hands a spec the sign-in page already open (`withLoginFixture`).
 ```ts
 // playwright/pages/projects.page.ts
 import type { Page } from '@playwright/test';
-import { BasePage } from '@nxgt/playwright/pages';
+import { BasePage } from '@softistx/playwright/pages';
 
 export class ProjectsPage extends BasePage {
 	constructor(page: Page) {
@@ -29,8 +29,8 @@ test('opens the projects page', async ({ page }) => {
 });
 ```
 
-Everything here is exported from `@nxgt/playwright/pages` and
-`@nxgt/playwright/auth`, and again from the root `@nxgt/playwright`.
+Everything here is exported from `@softistx/playwright/pages` and
+`@softistx/playwright/auth`, and again from the root `@softistx/playwright`.
 
 ## `BasePage`
 
@@ -105,8 +105,8 @@ The test id is read through the config's `testIdAttribute` (`data-pw` with
 ```ts
 // playwright/pages/new-project.page.ts
 import type { Locator, Page } from '@playwright/test';
-import { fillUntilEnabled } from '@nxgt/playwright/helpers';
-import { FormPage } from '@nxgt/playwright/pages';
+import { fillUntilEnabled } from '@softistx/playwright/helpers';
+import { FormPage } from '@softistx/playwright/pages';
 
 export class NewProjectPage extends FormPage {
 	readonly name: Locator;
@@ -133,7 +133,7 @@ redirect, and saves `<dir>/<account>.json`. Run it from the setup project
 ```ts
 // playwright/config/auth.setup.ts
 import { test } from '@playwright/test';
-import { authSetup } from '@nxgt/playwright/auth';
+import { authSetup } from '@softistx/playwright/auth';
 import { SignInPage } from '../pages/sign-in.page';
 
 authSetup(test, {
@@ -204,7 +204,7 @@ const DEFAULT_AUTH_DIR = 'playwright/.auth';
 ```ts
 // playwright/e2e/admin.spec.ts
 import { expect, test } from '@playwright/test';
-import { authFile } from '@nxgt/playwright/auth';
+import { authFile } from '@softistx/playwright/auth';
 
 test.use({ storageState: authFile('admin') }); // playwright/.auth/admin.json
 
@@ -236,7 +236,7 @@ Any class with a one-argument `(page)` constructor and a `goto()` works; a
 ```ts
 // playwright/e2e/sign-in.spec.ts
 import { expect, test as base } from '@playwright/test';
-import { withLoginFixture } from '@nxgt/playwright/auth';
+import { withLoginFixture } from '@softistx/playwright/auth';
 import { SignInPage } from '../pages/sign-in.page';
 
 const test = withLoginFixture(base, SignInPage);
@@ -259,8 +259,8 @@ One `test` for the whole suite, with the msw network ([msw.md](msw.md)) and the
 
 ```ts
 // playwright/config/playwright.setup.ts
-import { withLoginFixture } from '@nxgt/playwright/auth';
-import { createMswTest } from '@nxgt/playwright/msw';
+import { withLoginFixture } from '@softistx/playwright/auth';
+import { createMswTest } from '@softistx/playwright/msw';
 import { HttpResponse, http } from 'msw';
 import { SignInPage } from '../pages/sign-in.page';
 
@@ -274,7 +274,7 @@ export { expect } from '@playwright/test';
 
 ```ts
 // playwright/e2e/projects.spec.ts
-import { authFile } from '@nxgt/playwright/auth';
+import { authFile } from '@softistx/playwright/auth';
 import { expect, test } from '../config/playwright.setup';
 import { NewProjectPage } from '../pages/new-project.page';
 

@@ -27,7 +27,7 @@ prints what was installed. On msw 2 the run also executes
 `scripts/bun-fetch-probe.ts --expect intercepted` and fails if msw does not see
 Bun's `fetch`.
 
-`@nxgt/playwright`'s `/msw` specs pass on msw 3.0.3 with `@msw/playwright`
+`@softistx/playwright`'s `/msw` specs pass on msw 3.0.3 with `@msw/playwright`
 0.7.0. Its lower peers, msw 2.12.10 with `@msw/playwright` 0.6.7, are tested in
 CI (`bun run test:lower-peers` in `packages/playwright`).
 
@@ -46,7 +46,7 @@ The peer is `msw ^2.12.10 || ^3.0.0`.
 
   Since 0.3.0, **`startMockServer` covers it**: under Bun with msw 3 it patches `globalThis.fetch` with a wrapper that asks the handlers through msw's public `getResponse` (as `createMockFetch` does) and falls back to the original `fetch`. Same `{ server, control }`: `listen`, `close`, `use`, `resetHandlers`, `restoreHandlers`, `listHandlers`, and the `onUnhandledRequest` policies `'bypass'`, `'warn'`, `'error'` (msw's messages). It builds on `getResponse` rather than on `msw/experimental` (`defineNetwork`) or msw's interceptors on purpose: an experimental msw API may change in a minor, `getResponse` is public and stable.
 
-  Two differences from `setupServer`, both under Bun with msw 3 only: **`server.events` and `server.boundary()` throw an error saying why** (there is no event emitter nor async context in this server; they are typed as `setupServer`'s so Node code compiles unchanged), and **only `fetch` is mocked**, so a `node:http` client (axios' Node adapter, `got`) is not. For such a client, or for your own `setupServer` calls, use `createMockFetch` from `@nxgt/msw-graphql/fetch` (patches nothing; the client must take an injected `fetch`), or msw 2. Node, and msw 2 on either runtime, keep `setupServer`, so they intercept `http`, `XMLHttpRequest` and WebSocket as before.
+  Two differences from `setupServer`, both under Bun with msw 3 only: **`server.events` and `server.boundary()` throw an error saying why** (there is no event emitter nor async context in this server; they are typed as `setupServer`'s so Node code compiles unchanged), and **only `fetch` is mocked**, so a `node:http` client (axios' Node adapter, `got`) is not. For such a client, or for your own `setupServer` calls, use `createMockFetch` from `@softistx/msw-graphql/fetch` (patches nothing; the client must take an injected `fetch`), or msw 2. Node, and msw 2 on either runtime, keep `setupServer`, so they intercept `http`, `XMLHttpRequest` and WebSocket as before.
 
   Check what a plain `setupServer` does on your install:
 
@@ -77,7 +77,7 @@ Since 0.3.0, both msw helpers work where this package fetches for you: in
 
 ```ts
 // mocks.ts, under Bun with msw 3
-import { startMockServer } from '@nxgt/msw-graphql/node';
+import { startMockServer } from '@softistx/msw-graphql/node';
 import { bypass, HttpResponse, http, passthrough } from 'msw';
 
 startMockServer([

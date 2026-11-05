@@ -1,6 +1,6 @@
 # PWA
 
-Specs for an app with a service worker, from `@nxgt/playwright/pwa` (also the
+Specs for an app with a service worker, from `@softistx/playwright/pwa` (also the
 root). They need only `@playwright/test`.
 
 | Export | What it does |
@@ -16,7 +16,7 @@ root). They need only `@playwright/test`.
 ```ts
 // playwright/pwa/offline.spec.ts
 import { expect, test } from '@playwright/test';
-import { expectNotCached, goOffline, goOnline, serviceWorkerControlled } from '@nxgt/playwright/pwa';
+import { expectNotCached, goOffline, goOnline, serviceWorkerControlled } from '@softistx/playwright/pwa';
 
 test('offline, a page load shows the offline page', async ({ page }) => {
 	await page.goto('/');
@@ -44,8 +44,8 @@ run; `isPwaRun` tells which run this is.
 
 ```ts
 // playwright.config.ts
-import { defineAppConfig } from '@nxgt/playwright/config';
-import { isPwaRun, pwaProject } from '@nxgt/playwright/pwa';
+import { defineAppConfig } from '@softistx/playwright/config';
+import { isPwaRun, pwaProject } from '@softistx/playwright/pwa';
 
 export default defineAppConfig(
 	isPwaRun()
@@ -186,7 +186,7 @@ when it calls `skipWaiting()`.
 ```ts
 // playwright/pwa/update.spec.ts
 import { expect, test } from '@playwright/test';
-import { nextWorkerVersion, serviceWorkerControlled } from '@nxgt/playwright/pwa';
+import { nextWorkerVersion, serviceWorkerControlled } from '@softistx/playwright/pwa';
 
 test('an update waits for Reload', async ({ page }) => {
 	let loads = 0;
@@ -282,7 +282,7 @@ function expectOnlyCaches(page: Page, keep: CacheMatcher | readonly CacheMatcher
 
 ```ts
 // playwright/e2e/sign-out.spec.ts — against the dev server
-import { expectOnlyCaches, fillCaches } from '@nxgt/playwright/pwa';
+import { expectOnlyCaches, fillCaches } from '@softistx/playwright/pwa';
 import { CACHE_NAMES } from '../../app/pwa/cache-names'; // the app's own list
 
 test('signing out keeps the precache alone', async ({ page }) => {

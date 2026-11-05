@@ -5,7 +5,7 @@ port, with the defaults most apps repeat by hand.
 
 ```ts
 // playwright.config.ts
-import { defineAppConfig } from '@nxgt/playwright/config';
+import { defineAppConfig } from '@softistx/playwright/config';
 
 export default defineAppConfig({ port: 5174 });
 ```
@@ -41,7 +41,7 @@ type AppConfigOptions = {
 function defineAppConfig(options: AppConfigOptions): PlaywrightTestConfig;
 ```
 
-`defineAppConfig` is also exported from the root, `@nxgt/playwright`.
+`defineAppConfig` is also exported from the root, `@softistx/playwright`.
 
 ## Options
 
@@ -318,7 +318,7 @@ Options, the `warmUp()` helper and the failure message are in
 
 ## `selectedProjects`
 
-The `--project` names on the command line, from `@nxgt/playwright/config` (also
+The `--project` names on the command line, from `@softistx/playwright/config` (also
 the root).
 
 ```ts
@@ -328,7 +328,7 @@ const PROJECTS_ENV = 'PW_PROJECTS';
 ```
 
 ```ts
-import { selectedProjects } from '@nxgt/playwright/config';
+import { selectedProjects } from '@softistx/playwright/config';
 
 selectedProjects(); // bunx playwright test --project=chromium --project mobile-chromium
 // ['chromium', 'mobile-chromium']; [] when no --project was given
@@ -354,8 +354,8 @@ reads the selection (`selectedProjects().includes('pwa')`, or `PWA=1`) and
 
 ```ts
 // playwright.config.ts
-import { defineAppConfig } from '@nxgt/playwright/config';
-import { isPwaRun, pwaProject } from '@nxgt/playwright/pwa';
+import { defineAppConfig } from '@softistx/playwright/config';
+import { isPwaRun, pwaProject } from '@softistx/playwright/pwa';
 
 export default defineAppConfig(
 	isPwaRun()
@@ -415,7 +415,7 @@ locally and two on CI, and a list reporter on CI:
 
 ```ts
 // playwright.config.ts
-import { defineAppConfig } from '@nxgt/playwright/config';
+import { defineAppConfig } from '@softistx/playwright/config';
 
 const ci = Boolean(process.env.CI);
 

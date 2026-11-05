@@ -16,7 +16,7 @@ type Saved = {
  * `static` as the original.
  */
 function putInFlow(selectors: string[]): boolean {
-	const key = Symbol.for('@nxgt/playwright/a11y/unstick');
+	const key = Symbol.for('@softistx/playwright/a11y/unstick');
 	const w = window as unknown as Record<symbol, Saved | undefined>;
 	const saved = w[key] ?? { depth: 0, elements: [] };
 	const known = new Set(saved.elements.map(([element]) => element));
@@ -39,7 +39,7 @@ function putInFlow(selectors: string[]): boolean {
 
 /** Gives back exactly the inline `position` each element had, once the last scan is done. */
 function restore(): void {
-	const key = Symbol.for('@nxgt/playwright/a11y/unstick');
+	const key = Symbol.for('@softistx/playwright/a11y/unstick');
 	const w = window as unknown as Record<symbol, Saved | undefined>;
 	const saved = w[key];
 	if (!saved || --saved.depth > 0) return;

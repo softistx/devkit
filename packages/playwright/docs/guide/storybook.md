@@ -7,7 +7,7 @@ of every component whose story is tagged `preview`.
 
 ```ts
 // vite.config.ts (or vitest.config.ts)
-import { storybookProject } from '@nxgt/playwright/storybook';
+import { storybookProject } from '@softistx/playwright/storybook';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
@@ -282,7 +282,7 @@ Unit tests in Node, every story as a smoke test, and previews on demand:
 
 ```ts
 // vite.config.ts
-import { storybookProject } from '@nxgt/playwright/storybook';
+import { storybookProject } from '@softistx/playwright/storybook';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
@@ -325,7 +325,7 @@ current stories.
 ids produce, from a story id or from a title:
 
 ```ts
-import { componentId, titleToComponentId } from '@nxgt/playwright/storybook';
+import { componentId, titleToComponentId } from '@softistx/playwright/storybook';
 
 componentId('form-fields-textfield--default'); // 'form-fields-textfield'
 titleToComponentId('Form fields/TextField'); // 'form-fields-textfield'
@@ -334,15 +334,15 @@ titleToComponentId('Buttons & actions/Button'); // 'buttons-actions-button'
 const src = `/previews/${titleToComponentId('Rich widgets/Charts/BarChart')}.webp`;
 ```
 
-Both are also exported from `@nxgt/playwright/storybook/capture`, for code
+Both are also exported from `@softistx/playwright/storybook/capture`, for code
 that runs in the browser.
 
 ## The browser-only subpaths
 
-`@nxgt/playwright/storybook/setup` is the setup file `storybookProject`
+`@softistx/playwright/storybook/setup` is the setup file `storybookProject`
 registers: it only calls `afterEach(capturePreview)`. You do not import it.
 
-`@nxgt/playwright/storybook/capture` exports `capturePreview`, the `afterEach`
+`@softistx/playwright/storybook/capture` exports `capturePreview`, the `afterEach`
 itself. It reads its options from what `storybookProject({ capture })`
 provides, so it does nothing in a project made any other way, and it is already
 registered in every project `storybookProject` makes.

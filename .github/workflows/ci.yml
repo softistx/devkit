@@ -26,7 +26,7 @@ jobs:
     # entry per cache, so each entry holds only its own browsers.
     if: github.event_name == 'push'
     name: Warm the Playwright cache (${{ matrix.name }})
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}
     timeout-minutes: 15
     strategy:
       fail-fast: false
@@ -56,8 +56,9 @@ jobs:
     # Pull requests only: a push to develop just warms the cache above.
     if: github.event_name == 'pull_request'
     name: CI
-    # GitHub-hosted: this repository is public, so the minutes are free.
-    runs-on: ubuntu-latest
+    # The runner comes from the org variable CI_RUNNER_LIBS (JSON); ubuntu-latest
+    # when unset.
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}
     timeout-minutes: 30
     steps:
       - name: Checkout code
@@ -76,7 +77,7 @@ jobs:
         run: bun run build
       - name: Type checking
         run: bun run typecheck
-      # @nxgt/playwright's e2e specs drive a real Chromium. The browser is
+      # @softistx/playwright's e2e specs drive a real Chromium. The browser is
       # keyed on the installed playwright version, which the lockfile pins.
       - name: Cache the Playwright browsers
         uses: actions/cache@v4
@@ -90,7 +91,7 @@ jobs:
         run: bunx playwright install --with-deps chromium-headless-shell
       - name: Run tests
         run: bun run test
-      # @nxgt/msw-graphql promises graphql ^16 || ^17 and msw ^2.12.10 || ^3;
+      # @softistx/msw-graphql promises graphql ^16 || ^17 and msw ^2.12.10 || ^3;
       # the workspace holds graphql 17 and msw 3, so the other majors run in a
       # scratch copy (install, build, typecheck, specs, Node smoke test).
       - name: msw-graphql on graphql 16 and on msw 2
@@ -98,13 +99,13 @@ jobs:
         run: |
           bun run scripts/test-matrix.ts 16 3.0.3
           bun run scripts/test-matrix.ts 17 2.15.0
-      # @nxgt/playwright/msw promises msw ^2.12.10 || ^3 and @msw/playwright
+      # @softistx/playwright/msw promises msw ^2.12.10 || ^3 and @msw/playwright
       # >=0.6.7 <0.8; the workspace holds msw 3 and 0.7, so the bottom of both
       # ranges runs in a scratch copy (install, build, typecheck, msw specs).
       - name: playwright/msw on the lowest msw and @msw/playwright
         working-directory: packages/playwright
         run: bun run scripts/test-lower-peers.ts 2.12.10 0.6.7
-      # @nxgt/playwright promises @playwright/test ^1.61.0; the workspace holds
+      # @softistx/playwright promises @playwright/test ^1.61.0; the workspace holds
       # 1.64, so the floor's newest patch runs the whole package in a scratch
       # copy (install, Chromium for that version, build, typecheck, every spec).
       - name: playwright on the lowest @playwright/test
@@ -142,7 +143,7 @@ jobs:
     # read it, do not make it a required check. newest-peers.yml runs the same
     # steps weekly; change both together.
     name: Newest peers
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}
     timeout-minutes: 20
     steps:
       - name: Checkout code
@@ -171,12 +172,12 @@ jobs:
 
   storybook-browsers:
     if: github.event_name == 'pull_request'
-    # NOT a required check. @nxgt/playwright/storybook promises Firefox and
+    # NOT a required check. @softistx/playwright/storybook promises Firefox and
     # WebKit, and the main job runs Chromium only. This runs the Storybook
     # fixture there. Red means a real engine difference (or an upstream
     # Playwright change): read it, do not retry it away.
     name: Storybook in Firefox and WebKit
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}
     timeout-minutes: 30
     steps:
       - name: Checkout code
