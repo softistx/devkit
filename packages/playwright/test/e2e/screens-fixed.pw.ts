@@ -100,7 +100,10 @@ test('a fixed element under a positioned ancestor lands at the end of the docume
 		scrollHeight,
 		0,
 	);
-	expect(await page.locator('#dock').getAttribute('style')).toBe('color:blue');
+	// Restored through the CSSOM, so the attribute is the browser's serialisation.
+	expect(await page.locator('#dock').getAttribute('style')).toBe(
+		'color: blue;',
+	);
 });
 
 test('a fixed header stays at the top of the image', async ({

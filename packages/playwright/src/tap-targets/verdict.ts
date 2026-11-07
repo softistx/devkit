@@ -308,7 +308,7 @@ export async function tapTargetVerdict(
 		} finally {
 			for (const [m, style] of saved) {
 				if (style === null) m.removeAttribute('style');
-				else m.setAttribute('style', style);
+				else (m as HTMLElement).style.cssText = style; // CSSOM, not setAttribute (CSP)
 			}
 		}
 	};
