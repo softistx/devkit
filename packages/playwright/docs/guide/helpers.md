@@ -406,7 +406,7 @@ test('tap targets fit a thumb', async ({ page }) => {
 What counts as a tap target (`DEFAULT_TAP_TARGETS`): `a[href]`, `button`,
 `input` (not `hidden`), `select`, `textarea`, `summary`, the roles `button`,
 `link`, `checkbox`, `radio`, `switch`, `tab`, `menuitem` and `option`, anything
-with a `tabindex` other than `-1`, and anything with an `onclick` attribute.
+with a `tabindex` other than `-1` (except a `role="tabpanel"`: a focusable tab panel, as Radix and Base UI render one, is not a tap target, and the controls inside it still are), and anything with an `onclick` attribute.
 `targets` replaces the list (spread `DEFAULT_TAP_TARGETS` to add to it); an
 empty list throws (``expectTapTargets: `targets` is empty``). An `include` that
 matches no element throws too, instead of measuring nothing and passing.

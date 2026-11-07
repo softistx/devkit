@@ -143,6 +143,22 @@ test('a role, a tabindex and an onclick make a target; tabindex -1 does not', as
 	expect(await message('')).toBe('passes');
 });
 
+test('a focusable tab panel is not a tap target; a small button beside it still is', async ({
+	page,
+}) => {
+	// Radix and Base UI panels carry tabindex=0 (WAI-ARIA Tabs), but a tap on them does nothing.
+	const panel =
+		'<div role="tabpanel" tabindex="0" style="width:344px;height:20px">One line</div>';
+	await page.setContent(html(panel));
+	await expectTapTargets(page);
+	await page.setContent(
+		html(panel + sized('button', 30, 30, 'aria-label="Close"', 'x')),
+	);
+	const lines = (await failure(expectTapTargets(page))).split('\n');
+	expect(lines).toHaveLength(3);
+	expect(lines[1]).toMatch(/^ {2}- button\.box "Close" {2}30x30px$/);
+});
+
 test('include limits the search, exclude silences a target', async ({
 	page,
 }) => {

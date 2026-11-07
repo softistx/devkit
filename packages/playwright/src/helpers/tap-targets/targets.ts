@@ -18,6 +18,6 @@ export const DEFAULT_TAP_TARGETS: readonly string[] = [
 	'[role=tab]',
 	'[role=menuitem]',
 	'[role=option]',
-	'[tabindex]:not([tabindex="-1"])',
+	'[tabindex]:not([tabindex="-1"]):not([role="tabpanel"])',
 	'[onclick]',
 ];
