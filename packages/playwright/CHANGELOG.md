@@ -1,5 +1,11 @@
 # @softistx/playwright
 
+## 0.20.2
+
+### Patch Changes
+
+- [#168](https://github.com/softistx/nxgt-devkit/pull/168) [`fbdff67`](https://github.com/softistx/nxgt-devkit/commit/fbdff67bf389d5e1381e9976e53d0721acf3496b) Thanks [@SteveGT96](https://github.com/SteveGT96)! - `saveScreen` (fixed and sticky elements) and `expectTapTargets` (layers probed with `pointer-events: none`) restore inline styles through the CSSOM (`el.style.cssText`) instead of `setAttribute('style', ...)`, which a `style-src-attr 'none'` policy refuses.
+
 ## 0.20.1
 
 ### Patch Changes
