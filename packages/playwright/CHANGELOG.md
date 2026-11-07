@@ -1,5 +1,11 @@
 # @softistx/playwright
 
+## 0.20.1
+
+### Patch Changes
+
+- [#165](https://github.com/softistx/nxgt-devkit/pull/165) [`ff13172`](https://github.com/softistx/nxgt-devkit/commit/ff131724b8d6d652c8837f5b390d6870b31221b3) Thanks [@SteveGT96](https://github.com/SteveGT96)! - expectTapTargets no longer counts a focusable tab panel (`role="tabpanel"`, `tabindex=0`) as a tap target; the controls inside it are still measured.
+
 ## 0.20.0
 
 ### Minor Changes
