@@ -110,7 +110,7 @@ function restoreFixedElements(key: string): void {
 	const w = window as unknown as Record<string, Saved[] | undefined>;
 	for (const { el, style } of w[key] ?? []) {
 		if (style === null) el.removeAttribute('style');
-		else el.setAttribute('style', style);
+		else el.style.cssText = style; // CSSOM: `style-src-attr 'none'` refuses setAttribute
 	}
 	delete w[key];
 }
