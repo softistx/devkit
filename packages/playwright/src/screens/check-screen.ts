@@ -1,6 +1,5 @@
 import type { Locator, Page, TestInfo } from '@playwright/test';
-import type { A11yOptions } from '../a11y/options';
-import { expectAccessible } from '../a11y/scan';
+import { type ExpectAccessibleOptions, expectAccessible } from '../a11y/scan';
 import { settled } from '../helpers/frames';
 import {
 	expectNoHorizontalScroll,
@@ -30,7 +29,10 @@ export type CheckScreenOptions = {
 	 * around `expectAccessible`) and is called with the page; `false` skips
 	 * it, and `@axe-core/playwright` is then never loaded.
 	 */
-	a11y?: A11yOptions | false | ((page: Page) => Promise<unknown>);
+	a11y?:
+		| Omit<ExpectAccessibleOptions, 'testInfo'>
+		| false
+		| ((page: Page) => Promise<unknown>);
 	/**
 	 * The inner scroll container `expectNoHorizontalScroll` checks as well as
 	 * the document: a selector or a locator, or a function of the test, so that a phone

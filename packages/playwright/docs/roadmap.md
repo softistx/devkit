@@ -39,6 +39,12 @@ Nothing is planned yet.
 
 ## Shipped
 
+- **Tab indicators settled before the axe scan** — `expectAccessible` waits
+  for each tablist's sliding indicator to sit under its selected tab
+  (`tabsSettled`, exported from `./helpers`), then for the animations
+  (`settled`), so a mid-slide frame never fails `color-contrast`;
+  `tabIndicator` and `settle` options.
+
 - **Fixed docks in full-page screens** — `fixed: 'end' | 'keep'` on
   `saveScreen` (and `checkScreen`'s `save`): bottom-fixed docks and bars are
   painted at the end of the image, where a user sees them, not over the middle.
