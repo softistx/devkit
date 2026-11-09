@@ -30,24 +30,36 @@ export GITHUB_TOKEN=$(gh auth token)   # locally; CI passes its own secret
 bun add -d @softistx/playwright @playwright/test
 ```
 
-Every peer is optional except `typescript` (`^6.0.3 || ^7.0.0`); install the ones for the
-subpaths you import:
+Two peers are required: `@playwright/test` (`^1.61.0`) and `typescript`
+(`^6.0.3 || ^7.0.0`, already in a TypeScript project).
 
-| Subpath | Peers to add |
-| --- | --- |
-| `.`, `/config`, `/pages`, `/auth`, `/helpers`, `/pwa`, `/react-router` | `@playwright/test` (`^1.61.0`); the root re-exports `/screens`, so `checkScreen` imported from it needs `@axe-core/playwright` when the scan runs (the default, or an options object) |
-| `/a11y` | `@playwright/test`, `@axe-core/playwright` (`>=4.10.0 <5`) |
-| `/screens` | `@playwright/test`, plus `@axe-core/playwright` when the scan runs (the default, or an options object) |
-| `/csp` | `@playwright/test` |
-| `/msw` | `@playwright/test`, `msw` (`^2.12.10 \|\| ^3.0.0`), `@msw/playwright` (`>=0.6.7 <0.8`; 0.7 needs msw 3) |
-| `/mock-server` | `@playwright/test` only (it talks HTTP) |
-| `/mailpit` | nothing (`fetch` only) |
-| `/storybook`, `/storybook/capture`, `/storybook/setup` | `vitest` (`^4.0.0`), `@vitest/browser-playwright` (`^4.0.0`), `@storybook/addon-vitest` (`>=10.3.0 <11`), and `playwright` itself (required by `@vitest/browser-playwright`) |
+### Optional peers: install when you use <subpath>
+
+The packages below are not declared as peers at all (GitHub Packages drops
+`peerDependenciesMeta`, so an optional peer would be installed by every
+consumer). Add the ones your subpaths need to your own `devDependencies`, in
+these ranges. A subpath whose package is missing fails with
+`@softistx/playwright/<subpath> needs <package> (<range>), an optional peer that is not installed`.
+
+| Subpath | Package | Range | Fails |
+| --- | --- | --- | --- |
+| `/a11y`, `/screens` and the root's `checkScreen` (when the scan runs: the default, or an `a11y` options object) | `@axe-core/playwright` | `>=4.10.0 <5` | at the first scan |
+| `/msw` | `@msw/playwright` | `>=0.6.7 <0.8` (0.7 needs msw 3) | when a test starts |
+| `/msw` | `msw` | `^2.12.10 \|\| ^3.0.0` | when a test starts |
+| `/storybook` | `vitest` | `^4.0.0` | when the Vitest config imports it |
+| `/storybook` | `@vitest/browser-playwright` | `^4.0.0` | when the Vitest config imports it |
+| `/storybook` | `@storybook/addon-vitest` | `>=10.3.0 <11` | when the Vitest config imports it |
+
+`/storybook/capture` and `/storybook/setup` run inside the `/storybook`
+project, so they need nothing more. `/storybook` also needs `storybook`
+(a peer of `@storybook/addon-vitest`, usually already there) and `playwright`
+(a peer of `@vitest/browser-playwright`). `/mailpit` needs nothing
+(`fetch` only), `/mock-server` and `/csp` only `@playwright/test`.
 
 ```bash
-bun add -d @axe-core/playwright                                       # for /a11y
+bun add -d @axe-core/playwright                                       # for /a11y, /screens
 bun add -d msw @msw/playwright                                        # for /msw
-bun add -d vitest @vitest/browser-playwright @storybook/addon-vitest playwright  # for /storybook
+bun add -d vitest @vitest/browser-playwright @storybook/addon-vitest storybook playwright  # for /storybook
 ```
 
 The package is ESM only and its declarations use extensionless relative

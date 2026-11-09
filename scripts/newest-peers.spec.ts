@@ -69,6 +69,17 @@ describe('rewrite', () => {
 		});
 	});
 
+	test('an optional peer under nxgt.optionalPeers is pinned too', () => {
+		const pw = pkg('@softistx/playwright', {
+			nxgt: { optionalPeers: { msw: '^2.12.10 || ^3.0.0' } },
+			devDependencies: { msw: '^3.0.3' },
+		});
+		const result = rewrite(root, new Map([['p', pw]]));
+		expect(result.packages.get('p')?.devDependencies).toEqual({
+			msw: '^3.0.0',
+		});
+	});
+
 	test('a range nobody installs fails, rather than pass untested', () => {
 		const lonely = pkg('@nxgt/x', {
 			peerDependencies: { zod: '>=4.6.5 <5' },

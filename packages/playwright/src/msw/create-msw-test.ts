@@ -1,6 +1,19 @@
-import { defineNetworkFixture, type NetworkFixture } from '@msw/playwright';
+import type { NetworkFixture } from '@msw/playwright';
 import { test as base } from '@playwright/test';
 import type { AnyHandler } from 'msw';
+import { importPeer } from '../peers';
+
+/**
+ * `@msw/playwright` (and the `msw` it imports) are optional peers, loaded when
+ * the first test starts, so that a missing one is named with its range rather
+ * than failing the import of every spec file.
+ */
+const loadNetwork = () =>
+	importPeer(
+		'msw',
+		['@msw/playwright', 'msw'],
+		() => import('@msw/playwright'),
+	);
 
 export type MswFixtures = {
 	/** The handlers for this test. Override per file: `test.use({ handlers })`. */
@@ -34,6 +47,7 @@ export function createMswTest(
 		handlers: [handlers, { option: true }],
 		network: [
 			async ({ context, handlers }, use) => {
+				const { defineNetworkFixture } = await loadNetwork();
 				await options.onReset?.();
 				const network = defineNetworkFixture({ context, handlers });
 				await network.enable();

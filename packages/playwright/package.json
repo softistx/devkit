@@ -163,7 +163,15 @@
 		"browserOnly": [
 			"./storybook/capture",
 			"./storybook/setup"
-		]
+		],
+		"optionalPeers": {
+			"@axe-core/playwright": ">=4.10.0 <5",
+			"@msw/playwright": ">=0.6.7 <0.8",
+			"@storybook/addon-vitest": ">=10.3.0 <11",
+			"@vitest/browser-playwright": "^4.0.0",
+			"msw": "^2.12.10 || ^3.0.0",
+			"vitest": "^4.0.0"
+		}
 	},
 	"devDependencies": {
 		"@axe-core/playwright": "4.13.0",
@@ -180,36 +188,7 @@
 		"vitest": "4.1.10"
 	},
 	"peerDependencies": {
-		"@axe-core/playwright": ">=4.10.0 <5",
-		"@msw/playwright": ">=0.6.7 <0.8",
 		"@playwright/test": "^1.61.0",
-		"@storybook/addon-vitest": ">=10.3.0 <11",
-		"@vitest/browser-playwright": "^4.0.0",
-		"msw": "^2.12.10 || ^3.0.0",
-		"typescript": "^6.0.3 || ^7.0.0",
-		"vitest": "^4.0.0"
-	},
-	"peerDependenciesMeta": {
-		"@axe-core/playwright": {
-			"optional": true
-		},
-		"@msw/playwright": {
-			"optional": true
-		},
-		"@playwright/test": {
-			"optional": true
-		},
-		"@storybook/addon-vitest": {
-			"optional": true
-		},
-		"@vitest/browser-playwright": {
-			"optional": true
-		},
-		"msw": {
-			"optional": true
-		},
-		"vitest": {
-			"optional": true
-		}
+		"typescript": "^6.0.3 || ^7.0.0"
 	}
 }

@@ -25,6 +25,7 @@ import { mkdtemp, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { $ } from 'bun';
+import { optionalPeers as optionalPeersOf } from './optional-peers';
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
 
@@ -305,12 +306,9 @@ try {
 		const manifest = JSON.parse(
 			await $`tar -xzOf ${tgz} package/package.json`.quiet().text(),
 		);
-		const meta: Record<string, { optional?: boolean }> =
-			manifest.peerDependenciesMeta ?? {};
-		for (const [peer, range] of Object.entries<string>(
-			manifest.peerDependencies ?? {},
-		)) {
-			if (!meta[peer]?.optional || peer in overrides || peer in optionalPeers) {
+		const optional = optionalPeersOf(manifest);
+		for (const [peer, range] of Object.entries(optional)) {
+			if (peer in overrides || peer in optionalPeers) {
 				continue;
 			}
 			const res = await fetch(

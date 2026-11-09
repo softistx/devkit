@@ -31,8 +31,9 @@ Needs `msw` and `@msw/playwright` next to `@playwright/test`:
 bun add -d msw @msw/playwright
 ```
 
-The peers are `msw` `^2.12.10 || ^3.0.0` and `@msw/playwright`
-`>=0.6.7 <0.8`. `@msw/playwright` 0.7 needs msw 3; with msw 2 stay on
+These optional peers are not declared by `@softistx/playwright`, so add them
+to your own `devDependencies`, in these ranges: `msw` `^2.12.10 || ^3.0.0` and
+`@msw/playwright` `>=0.6.7 <0.8`. `@msw/playwright` 0.7 needs msw 3; with msw 2 stay on
 `@msw/playwright@~0.6.7`. The `/msw` specs of this package pass on msw 3.0.3 with
 `@msw/playwright` 0.7.0 and, in CI, on msw 2.12.10 with 0.6.7 (the bottom of
 both ranges).

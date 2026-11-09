@@ -1,8 +1,29 @@
 import { fileURLToPath } from 'node:url';
-import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
-import { playwright } from '@vitest/browser-playwright';
 import type { TestProjectInlineConfiguration } from 'vitest/config';
+import { importPeer, type OptionalPeer } from '../peers';
 import { PREVIEW_CAPTURE_KEY, type PreviewCaptureOptions } from './options';
+
+// Optional peers, loaded here rather than by static imports so that a missing
+// one is named with its range. `storybookProject` is synchronous (Vitest's
+// `projects` takes its result as is) and the provider is a plain object, so
+// they are awaited once, when the Vitest config imports this subpath.
+const STORYBOOK_PEERS: readonly OptionalPeer[] = [
+	'@storybook/addon-vitest',
+	'@vitest/browser-playwright',
+	'vitest',
+];
+const [{ storybookTest }, { playwright }] = await Promise.all([
+	importPeer(
+		'storybook',
+		STORYBOOK_PEERS,
+		() => import('@storybook/addon-vitest/vitest-plugin'),
+	),
+	importPeer(
+		'storybook',
+		STORYBOOK_PEERS,
+		() => import('@vitest/browser-playwright'),
+	),
+]);
 
 export { componentId, titleToComponentId } from './component-id';
 export type { PreviewCaptureOptions, StoryPreviewParameters } from './options';

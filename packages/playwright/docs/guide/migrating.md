@@ -9,8 +9,10 @@ between them.
 bun add -d @softistx/playwright
 ```
 
-`@playwright/test`, `msw` and `@msw/playwright` are already installed in such
-an app; they are this package's peers, not new dependencies.
+`@playwright/test` (this package's required peer), `msw` and
+`@msw/playwright` are already installed in such an app. `msw` and
+`@msw/playwright` are optional peers that are not declared: keep them in your
+own `devDependencies` (`bun add -d msw @msw/playwright` if they are missing).
 
 ## `playwright.config.ts`
 

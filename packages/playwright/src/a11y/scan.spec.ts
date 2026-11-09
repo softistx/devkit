@@ -14,8 +14,10 @@ describe('loadAxe', () => {
 					"Cannot find package '@axe-core/playwright' imported from /app/x.js",
 				),
 			);
-		await expect(loadAxe(missing)).rejects.toThrow(MISSING_AXE);
-		expect(MISSING_AXE).toContain('bun add -d @axe-core/playwright');
+		await expect(loadAxe(missing, () => true)).rejects.toThrow(MISSING_AXE);
+		expect(MISSING_AXE).toContain(
+			"bun add -d @axe-core/playwright@'>=4.10.0 <5'",
+		);
 	});
 
 	test('a missing dependency of the peer is not blamed on the peer', async () => {

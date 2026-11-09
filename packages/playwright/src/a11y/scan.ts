@@ -3,6 +3,7 @@ import { type Page, type TestInfo, test } from '@playwright/test';
 import { settled } from '../helpers/frames';
 import { toList } from '../helpers/list';
 import { DEFAULT_TAB_INDICATOR, tabsSettled } from '../helpers/tabs';
+import { importPeer, missingPeerMessage, type OptionalPeer } from '../peers';
 import { formatViolations } from './format';
 import {
 	type A11yOptions,
@@ -35,33 +36,19 @@ export type ExpectAccessibleOptions = A11yOptions & {
 	tabIndicator?: string | false;
 };
 
-export const MISSING_AXE =
-	'@softistx/playwright/a11y needs @axe-core/playwright, an optional peer that is ' +
-	'not installed. Install it: bun add -d @axe-core/playwright';
+export const MISSING_AXE = missingPeerMessage('a11y', '@axe-core/playwright');
 
 type AxeModule = { AxeBuilder: typeof AxeBuilder };
 
 /**
  * Loads `@axe-core/playwright` on first use, so that a missing peer is
- * reported by name, with the command that installs it.
+ * reported by name and range, with the command that installs it.
  */
-export async function loadAxe(
+export function loadAxe(
 	importer: () => Promise<AxeModule> = () => import('@axe-core/playwright'),
+	isAbsent?: (peer: OptionalPeer) => boolean,
 ): Promise<AxeModule> {
-	try {
-		return await importer();
-	} catch (error) {
-		// The package itself, not something it imports: "Cannot find package
-		// 'axe-core' imported from …/@axe-core/playwright/…" is another fault.
-		if (
-			/Cannot find (package|module) '@axe-core\/playwright'/.test(
-				String((error as Error)?.message),
-			)
-		) {
-			throw new Error(MISSING_AXE, { cause: error });
-		}
-		throw error;
-	}
+	return importPeer('a11y', ['@axe-core/playwright'], importer, isAbsent);
 }
 
 /**
