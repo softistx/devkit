@@ -85,7 +85,8 @@ base(
 base(
 	'without the wait, the same page fails mid-slide (the probe is real)',
 	async ({ page }) => {
-		await page.setContent(tabsPage());
+		// A slow slide: the pill is still mid-way, whatever the machine load.
+		await page.setContent(tabsPage({ ms: 5000 }));
 		await page.getByRole('tab', { name: 'Second panel' }).click();
 		await expect(expectAccessible(page, { settle: false })).rejects.toThrow(
 			'color-contrast',
