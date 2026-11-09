@@ -62,7 +62,7 @@ imports, so the consumer's `tsconfig.json` needs
 | `@softistx/playwright/config` | `defineAppConfig`, `ServerIdentity`, `selectedProjects`, `projectsFromArgv`, `PROJECTS_ENV`; types `AppConfigOptions`, `WarmUpOption`, `Browser`, `DeviceName`, `MobileProject` | Node |
 | `@softistx/playwright/pages` | `BasePage`, `FormPage`, `DEFAULT_SCREENSHOT_DIR`, option types | Node |
 | `@softistx/playwright/auth` | `authSetup`, `authFile`, `withLoginFixture`, `DEFAULT_AUTH_DIR` | Node |
-| `@softistx/playwright/helpers` | `withHydration`, `hydrateContext`, `hydrated`, `hydrationWarnings`, `DEFAULT_HYDRATION_MARKER`, `settled`, `nextFrames`, `toastsGone`, `isMobileProject`, `fillSettled`, `fillUntilEnabled`, `expectNoHorizontalScroll`, `formatOverflow`, `expectNoTextOverflow`, `formatTextOverflow`, `expectTapTargets`, `formatTapTargets`, `DEFAULT_TAP_TARGETS`, `screenshotName` | Node |
+| `@softistx/playwright/helpers` | `withHydration`, `hydrateContext`, `hydrated`, `hydrationWarnings`, `DEFAULT_HYDRATION_MARKER`, `settled`, `nextFrames`, `tabsSettled`, `DEFAULT_TAB_INDICATOR`, `toastsGone`, `isMobileProject`, `fillSettled`, `fillUntilEnabled`, `expectNoHorizontalScroll`, `formatOverflow`, `expectNoTextOverflow`, `formatTextOverflow`, `expectTapTargets`, `formatTapTargets`, `DEFAULT_TAP_TARGETS`, `screenshotName` | Node |
 | `@softistx/playwright/tap-targets` | `tapTargetVerdict`; types `TapTargetVerdict`, `TapTargetVerdictKind`, `TapTargetVerdictOptions` | Browser (and Node to import) |
 | `@softistx/playwright/screens` | `checkScreen`, `saveScreen`, `savingScreens`, `withViewport`, `withPointer`, `DEFAULT_SCREENS_DIR`, `CheckScreenOptions`, `ScreenViewport`, `ScreenPointer` | Node |
 | `@softistx/playwright/pwa` | `pwaProject`, `isPwaRun`, `serviceWorkerControlled`, `goOffline`, `goOnline`, `nextWorkerVersion`, `appendVersionComment`, `cachedUrls`, `expectNotCached`, `fillCaches`, `expectOnlyCaches`, `cacheProblems`, `filledCacheUrl`; types `PwaProjectOptions`, `GoOfflineOptions`, `NextWorkerVersionOptions`, `CacheMatcher` | Node |
@@ -300,15 +300,28 @@ export default defineAppConfig({
 
 `settled(page)` resolves once the active view transition has finished and every
 animation and transition that ends has ended (a spinner is left running); `nextFrames(page, count = 2)` once a render is
-committed and the effects it scheduled have run. Call them before an axe scan, which reads
-colours mid-fade, or a screenshot:
+committed and the effects it scheduled have run. Call them before a screenshot
+(`expectAccessible` already waits, see [Accessibility](#accessibility)):
 
 ```ts
 import { nextFrames, settled } from '@softistx/playwright/helpers';
 
 await page.getByRole('button', { name: 'Open menu' }).click();
 await settled(page);
-await expectAccessible(page);
+await page.screenshot({ path: 'menu.png' });
+```
+
+`tabsSettled(page)` resolves once each tablist's sliding indicator sits under
+its selected tab (left and width, or top and height in a vertical tablist,
+within 1px) and has stayed there two more frames. An indicator starts its slide
+a frame or two after the click, before `settled` can see it. The indicator is
+`[data-slot="tabs-indicator"]` by default (`DEFAULT_TAB_INDICATOR`):
+
+```ts
+import { tabsSettled } from '@softistx/playwright/helpers';
+
+await page.getByRole('tab', { name: 'Billing' }).click();
+await tabsSettled(page); // or { indicator: '.tab-underline', tolerance: 2, timeout: 3000 }
 ```
 
 `toastsGone(page, text)` waits for the toast saying `text` to show, then for
@@ -578,8 +591,19 @@ test('projects page is accessible', async ({ page }) => {
 });
 ```
 
+Before the scan it waits for the page to be at rest: each tab indicator under
+its selected tab (`tabsSettled`), then the animations and the view transition
+(`settled`), so a slide or a fade never fails `color-contrast` one run in five.
+`tabIndicator: '.tab-underline'` follows another indicator, `tabIndicator: false`
+skips that wait, `settle: false` scans the page as it is:
+
+```ts
+await page.getByRole('tab', { name: 'Billing' }).click();
+await expectAccessible(page); // no wait of your own needed
+```
+
 A disabled rule without a `reason` is a type error. `accessibilityScan`
-returns the results without asserting; `withA11y(test)` adds an `a11y`
+returns the results without asserting (and does not wait); `withA11y(test)` adds an `a11y`
 fixture. See [docs/guide/a11y.md](docs/guide/a11y.md).
 
 Sticky form actions (`DEFAULT_UNSTICK`) are put back in the flow while axe
@@ -800,9 +824,10 @@ PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium bun run test:stories
 - **A page without `<meta name="viewport" content="width=device-width">` never
   scrolls sideways on a phone**: it is laid out 980px wide and zoomed out, so
   `expectNoHorizontalScroll` passes. Add the tag.
-- **`expectAccessible` scans the page as it is now**: wait for the content
-  (and for transitions to end) first, or `color-contrast` reports colours
-  mid-fade.
+- **`expectAccessible` waits for motion, not for content**: it lets tab
+  indicators and animations settle before the scan, but a loading state is
+  scanned as it is: assert what the page shows first. `accessibilityScan`
+  does not wait at all.
 - **`withHydration` waits for a marker the app sets**: without
   `<html data-hydrated>` (or another marker), every `goto`, `reload`, `goBack` and
   `goForward` fails with "was not hydrated after 15000ms".

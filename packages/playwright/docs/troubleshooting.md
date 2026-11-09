@@ -65,6 +65,8 @@ throws itself are quoted exactly.
   - [`nothing is focused: focus a control before checking`](#nothing-is-focused-focus-a-control-before-checking)
   - [`the submit was not reached in <n> tabs`](#the-submit-was-not-reached-in-n-tabs)
   - [`color-contrast` fails, then passes on a retry](#color-contrast-fails-then-passes-on-a-retry)
+  - [`color-contrast` on an unselected tab, one run in a few](#color-contrast-on-an-unselected-tab-one-run-in-a-few)
+  - [`tabsSettled: the tab indicator … is not under the selected tab "…" after <n>ms`](#tabssettled-the-tab-indicator--is-not-under-the-selected-tab--after-nms)
   - [`expectNoHorizontalScroll` passes on a phone for a page that is clearly too wide](#expectnohorizontalscroll-passes-on-a-phone-for-a-page-that-is-clearly-too-wide)
   - [`The scroll container <tag#id.class> scrolls horizontally`](#the-scroll-container-tagidclass-scrolls-horizontally)
 - [Responsive](#responsive)
@@ -1024,9 +1026,12 @@ or while a skeleton is replaced by content.
 **Why:** axe computes contrast from the colours at the moment it runs. Half way
 through a transition, text and background are a blend that is never seen at
 rest.
-**Fix:** wait for the final state before scanning; turn motion off if the app
-honours `prefers-reduced-motion`. Disable the rule only for a real, accepted
-exception — with a reason.
+**Fix:** `expectAccessible` waits for the animations that end and for tab
+indicators (since 0.21.0); `accessibilityScan` and `settle: false` do not. For
+what it cannot see (an element that changes colour without an animation, a
+dialog whose opacity is set by a script), wait for the final state before
+scanning; turn motion off if the app honours `prefers-reduced-motion`. Disable
+the rule only for a real, accepted exception — with a reason.
 
 ```ts
 test.use({ reducedMotion: 'reduce' });
@@ -1038,6 +1043,49 @@ test('dialog is accessible', async ({ page }) => {
 	await expect(page.getByRole('dialog')).toHaveCSS('opacity', '1');
 	await expectAccessible(page, { include: '[role=dialog]' });
 });
+```
+
+### `color-contrast` on an unselected tab, one run in a few
+
+The violation names a tab that is *not* selected (`aria-selected="false"`),
+often only in dark mode, at about 4.3:1 where the same tab measures 7:1 at
+rest.
+
+**When:** an `expectAccessible` right after a tab click, on a version before
+0.21.0, or with `settle: false`, `tabIndicator: false` or an `indicator`
+selector that matches nothing in that tablist.
+**Why:** the tab indicator (the pill behind the selected tab) starts its slide
+a frame or two after the click. Until it moves it is still under the previous
+tab, whose label is already muted: axe measures that muted label over the
+pill. No animation is running yet, so a wait for animations alone resolves
+too early.
+**Fix:** upgrade to 0.21.0 or later, where `expectAccessible` waits for the
+indicator through `tabsSettled`. With an indicator of your own, name it, and
+drop any local helper that waited for it:
+
+```ts
+await page.getByRole('tab', { name: 'Billing' }).click();
+await expectAccessible(page, { tabIndicator: '.tab-underline' });
+```
+
+### `tabsSettled: the tab indicator … is not under the selected tab "…" after <n>ms`
+
+The message goes on with both measures, such as `(indicator left 20, width 56;
+tab left 8, width 80)`, `top` and `height` for a vertical tablist.
+
+**When:** `tabsSettled`, or `expectAccessible` before its scan, on a page whose
+tablist has an element matching the indicator selector.
+**Why:** that element never lines up with the selected tab within the
+tolerance (1px by default): it is drawn narrower or offset on purpose (an
+underline inset from the tab's edges), it is not the indicator, or it is
+stuck under another tab (an app bug the screenshot will show).
+**Fix:** point at an element that spans the selected tab, widen the tolerance,
+or leave the wait out:
+
+```ts
+await tabsSettled(page, { indicator: '.tab-highlight', tolerance: 4 });
+await expectAccessible(page, { tabIndicator: '.tab-highlight' });
+await expectAccessible(page, { tabIndicator: false }); // settled still runs
 ```
 
 ### A full-page screen shows a fixed dock or bar over the middle of the page

@@ -20,6 +20,11 @@ export {
 } from './no-horizontal-scroll';
 export { screenshotName } from './screenshot-name';
 export {
+	DEFAULT_TAB_INDICATOR,
+	type TabsSettledOptions,
+	tabsSettled,
+} from './tabs';
+export {
 	DEFAULT_TAP_TARGETS,
 	expectTapTargets,
 	formatTapTargets,

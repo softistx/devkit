@@ -143,6 +143,52 @@ await page.evaluate(() => document.fonts.ready);
 await settled(page);
 ```
 
+## `tabsSettled`
+
+A tablist's sliding indicator (a pill or an underline behind the selected tab)
+usually starts moving a frame or two after the click, once it has measured the
+new tab in an effect. Until then no animation is running, so `settled` resolves
+at once, and an axe scan reads the previous tab's muted label over the
+indicator's background: `color-contrast` fails one run in a few.
+
+```ts
+type TabsSettledOptions = {
+	indicator?: string; // default DEFAULT_TAB_INDICATOR, '[data-slot="tabs-indicator"]'
+	tolerance?: number; // CSS pixels, default 1
+	timeout?: number; // milliseconds, default 5000
+};
+
+function tabsSettled(page: Page, options?: TabsSettledOptions): Promise<void>;
+```
+
+- For each `[role="tablist"]` on the page, it takes the list's own selected
+  tab (`[role="tab"][aria-selected="true"]`) and the first `indicator` inside
+  it (not those of a tablist nested inside it), and compares their left and
+  width, or their top and height when the list is `aria-orientation="vertical"`.
+- It resolves once every list lines up within `tolerance` on one frame and on
+  the two that follow. A list without an indicator or without a selected tab,
+  or one that is not rendered, is skipped: a page without tabs resolves at once.
+- After `timeout` with an indicator still elsewhere it throws, naming the
+  selected tab and both measures ([troubleshooting](../troubleshooting.md#tabssettled-the-tab-indicator--is-not-under-the-selected-tab--after-nms)).
+  An indicator drawn narrower than its tab never lines up: give the selector
+  of an element that does, or leave this wait out.
+
+`expectAccessible` calls it before every scan, then `settled`
+([a11y.md](a11y.md#scanning-at-the-right-moment)). Call it yourself before a
+screenshot:
+
+```ts
+import { settled, tabsSettled } from '@softistx/playwright/helpers';
+
+test('billing tab', async ({ page }) => {
+	await page.goto('/settings');
+	await page.getByRole('tab', { name: 'Billing' }).click();
+	await tabsSettled(page, { indicator: '.tab-underline' });
+	await settled(page);
+	await page.screenshot({ path: 'billing.png' });
+});
+```
+
 ## `toastsGone`
 
 Waits for the toast saying `text` to show, then for every toast to go.

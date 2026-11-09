@@ -185,7 +185,7 @@ test('students list', async ({ page }, testInfo) => {
 
 | Option | Default | What it does |
 | --- | --- | --- |
-| `a11y` | `expectAccessible(page, { testInfo })` | An options object is `expectAccessible`'s own (`exclude`, `disableRules`, …). A function `(page) => Promise<unknown>` replaces the scan, for an app's wrapper around `expectAccessible`. `false` skips it. |
+| `a11y` | `expectAccessible(page, { testInfo })` | An options object is `expectAccessible`'s own (`exclude`, `disableRules`, `tabIndicator`, …). A function `(page) => Promise<unknown>` replaces the scan, for an app's wrapper around `expectAccessible`. `false` skips it. |
 | `scroller` | none | The inner scroll container `expectNoHorizontalScroll` checks too: a selector or a locator, or a function of the `testInfo` returning one (or `undefined` for the document only). |
 | `horizontalScroll` | `true` | `false` skips the sideways-scroll check. |
 | `textOverflow` | `false` | `true` runs `expectNoTextOverflow` on the whole body, an options object (`include`, `exclude`, `max`) is its own, and a function of the `testInfo` returning either picks per project, as `tapTargets` does. Off by default: a design may clip a text on purpose, and a screen opts in. |

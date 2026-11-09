@@ -15,13 +15,16 @@ import type { A11yOptions } from './options';
 import {
 	type AccessibilityResults,
 	accessibilityScan,
+	type ExpectAccessibleOptions,
 	expectAccessible,
 } from './scan';
 
 export type A11yFixtures = {
 	/** `expectAccessible` and `accessibilityScan`, bound to this test's page. */
 	a11y: {
-		expect(options?: A11yOptions): Promise<AccessibilityResults>;
+		expect(
+			options?: Omit<ExpectAccessibleOptions, 'testInfo'>,
+		): Promise<AccessibilityResults>;
 		scan(options?: A11yOptions): Promise<AccessibilityResults>;
 		/** `expectFocusAboveActions`, bound to this test's page. */
 		focusAboveActions(options?: FocusOptions): Promise<void>;

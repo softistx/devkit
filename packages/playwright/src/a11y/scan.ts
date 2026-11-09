@@ -1,6 +1,8 @@
 import type { AxeBuilder } from '@axe-core/playwright';
 import { type Page, type TestInfo, test } from '@playwright/test';
+import { settled } from '../helpers/frames';
 import { toList } from '../helpers/list';
+import { DEFAULT_TAB_INDICATOR, tabsSettled } from '../helpers/tabs';
 import { formatViolations } from './format';
 import {
 	type A11yOptions,
@@ -19,6 +21,18 @@ export type ExpectAccessibleOptions = A11yOptions & {
 	 * test's, when there is one.
 	 */
 	testInfo?: TestInfo;
+	/**
+	 * Wait for the page to be at rest before the scan: each tablist's
+	 * indicator under its selected tab (`tabsSettled`), then the view
+	 * transition and the animations that end (`settled`). Default `true`;
+	 * `false` scans the page as it is, like `accessibilityScan`.
+	 */
+	settle?: boolean;
+	/**
+	 * The tab indicator `tabsSettled` follows while settling. Default:
+	 * `DEFAULT_TAB_INDICATOR`; `false` skips that wait (`settled` still runs).
+	 */
+	tabIndicator?: string | false;
 };
 
 export const MISSING_AXE =
@@ -85,7 +99,8 @@ function currentTestInfo(): TestInfo | undefined {
 }
 
 /**
- * Fails when axe finds a WCAG 2.2 A/AA violation on the page: the message
+ * Waits for the page to be at rest (`settle`), then fails when axe finds a
+ * WCAG 2.2 A/AA violation on the page: the message
  * lists each rule with its impact, help and first nodes, and the full report
  * is attached to the test as `accessibility-scan.json`.
  *
@@ -98,8 +113,20 @@ function currentTestInfo(): TestInfo | undefined {
  */
 export async function expectAccessible(
 	page: Page,
-	{ testInfo, ...options }: ExpectAccessibleOptions = {},
+	{
+		testInfo,
+		settle = true,
+		tabIndicator = DEFAULT_TAB_INDICATOR,
+		...options
+	}: ExpectAccessibleOptions = {},
 ): Promise<AccessibilityResults> {
+	// A scan half-way through a slide or a fade reads colours never shown at
+	// rest: a tab indicator still under the previous tab fails colour-contrast.
+	if (settle) {
+		if (tabIndicator !== false)
+			await tabsSettled(page, { indicator: tabIndicator });
+		await settled(page);
+	}
 	const results = await accessibilityScan(page, options);
 	if (results.violations.length === 0) return results;
 	await (testInfo ?? currentTestInfo())?.attach('accessibility-scan.json', {
