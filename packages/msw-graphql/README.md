@@ -28,13 +28,28 @@ bun add -d @softistx/msw-graphql msw graphql
 bun add -d @graphql-tools/schema @graphql-tools/mock   # only for /schema
 ```
 
-| Peer | Range | Required |
-| --- | --- | --- |
-| `typescript` | `^6.0.3 \|\| ^7.0.0` | yes |
-| `msw` | `^2.12.10 \|\| ^3.0.0` | yes |
-| `graphql` | `^16.0.0 \|\| ^17.0.0` | yes |
-| `@graphql-tools/schema` | `^10.0.0 \|\| ^11.0.0` | optional, only `/schema` |
-| `@graphql-tools/mock` | `^9.1.0 \|\| ^10.0.0` | optional, only `/schema` |
+Three peers are required:
+
+| Peer | Range |
+| --- | --- |
+| `typescript` | `^6.0.3 \|\| ^7.0.0` |
+| `msw` | `^2.12.10 \|\| ^3.0.0` |
+| `graphql` | `^16.0.0 \|\| ^17.0.0` |
+
+### Optional peers: install when you use <subpath>
+
+The packages below are not declared as peers at all (GitHub Packages drops
+`peerDependenciesMeta`, so an optional peer would be installed by every
+consumer). Add the ones your subpaths need to your own `devDependencies`, in
+these ranges. A subpath whose package is missing fails with
+`@softistx/msw-graphql/<subpath> needs <package> (<range>), an optional peer that is not installed`.
+
+| Subpath | Package | Range | Fails |
+| --- | --- | --- | --- |
+| `/schema` (`buildMockSchema`) | `@graphql-tools/schema` | `^10.0.0 \|\| ^11.0.0` | when `/schema` is imported |
+| `/schema` (`buildMockSchema`) | `@graphql-tools/mock` | `^9.1.0 \|\| ^10.0.0` | when `/schema` is imported |
+
+Every other subpath needs neither.
 
 msw 3 needs Node >= 22.12. `startMockServer` also runs under Bun, on msw 2 or
 3 (on msw 3 it patches `fetch` only, and `server.events` and
