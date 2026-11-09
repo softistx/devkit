@@ -1,5 +1,11 @@
 # @softistx/playwright
 
+## 0.21.0
+
+### Minor Changes
+
+- [#171](https://github.com/softistx/nxgt-devkit/pull/171) [`7015d73`](https://github.com/softistx/nxgt-devkit/commit/7015d73f685aa05169271ea908828c29afaf590e) Thanks [@SteveGT96](https://github.com/SteveGT96)! - `expectAccessible` now waits for the page to be at rest before the axe scan: each tablist's sliding indicator under its selected tab, held for two frames (`tabsSettled`, new in `./helpers` with `DEFAULT_TAB_INDICATOR`, `[data-slot="tabs-indicator"]`), then the view transition and the animations that end (`settled`). A tab indicator still under the previous tab no longer fails `color-contrast` one run in a few. New options: `tabIndicator` (another selector, or `false`) and `settle: false` (scan the page as it is). `accessibilityScan` does not wait. Fixes [#170](https://github.com/softistx/nxgt-devkit/issues/170).
+
 ## 0.20.2
 
 ### Patch Changes
