@@ -26,7 +26,11 @@ value.
 
 ## `buildMockSchema`
 
-Needs the optional peers `@graphql-tools/schema` and `@graphql-tools/mock`.
+Needs `@graphql-tools/schema` (`^10.0.0 || ^11.0.0`) and `@graphql-tools/mock`
+(`^9.1.0 || ^10.0.0`), which the package does not declare (see the README's
+"Optional peers"): add them to your own `devDependencies`. Without them,
+importing `/schema` fails with `@softistx/msw-graphql/schema needs <package>
+(<range>), an optional peer that is not installed`.
 
 ```ts
 type MockSchemaOptions<TContext = unknown> = {

@@ -112,8 +112,13 @@ The root barrel (`packages/playwright/src/index.ts`) re-exports `./auth`,
 msw or Vitest to it would make every consumer install them.
 
 `@softistx/msw-graphql` has the same shape for its own peers: `.` needs `msw` and
-`graphql`, `./schema` also the two optional `@graphql-tools/*` peers, `./sdl`
-nothing.
+`graphql`, `./schema` also `@graphql-tools/schema` and `@graphql-tools/mock`, `./sdl`
+nothing. The two `@graphql-tools/*` are **not declared** (#176, as #173): their
+ranges live in `packages/msw-graphql/package.json` under `nxgt.optionalPeers` and
+in `src/peers.ts` (`OPTIONAL_PEERS`, a spec keeps the two equal) and in the
+README's "Optional peers" table; `src/schema/index.ts` loads them through
+`importPeer` with a top-level `await` (`buildMockSchema` stays synchronous), so a
+missing one is named with its range. A static value import of one is a bug.
 
 **msw 3 and Bun.** msw 3's Node interceptors patch `node:net`, which Bun's
 native `fetch` does not go through, so under Bun a plain `setupServer` intercepts
