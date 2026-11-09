@@ -307,10 +307,19 @@ try {
 		);
 		const meta: Record<string, { optional?: boolean }> =
 			manifest.peerDependenciesMeta ?? {};
-		for (const [peer, range] of Object.entries<string>(
-			manifest.peerDependencies ?? {},
-		)) {
-			if (!meta[peer]?.optional || peer in overrides || peer in optionalPeers) {
+		// A package published to GitHub Packages lists its optional peers under
+		// `nxgt.optionalPeers` instead: that registry drops
+		// `peerDependenciesMeta`, which made every optional peer required.
+		const optional: Record<string, string> = {
+			...Object.fromEntries(
+				Object.entries<string>(manifest.peerDependencies ?? {}).filter(
+					([peer]) => meta[peer]?.optional,
+				),
+			),
+			...(manifest.nxgt?.optionalPeers ?? {}),
+		};
+		for (const [peer, range] of Object.entries(optional)) {
+			if (peer in overrides || peer in optionalPeers) {
 				continue;
 			}
 			const res = await fetch(

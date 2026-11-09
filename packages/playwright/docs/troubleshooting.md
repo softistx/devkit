@@ -7,10 +7,10 @@ defaults, or its setup, make you likely to hit; the few `@softistx/playwright`
 throws itself are quoted exactly.
 
 - [Install](#install)
-  - [`Cannot find package '@msw/playwright'`](#cannot-find-package-mswplaywright)
+  - [`Cannot find package '@playwright/test'`](#cannot-find-package-playwrighttest)
   - [`Cannot find package 'msw'`](#cannot-find-package-msw)
   - [`Running mixed versions is not supported and may lead into bugs`](#running-mixed-versions-is-not-supported-and-may-lead-into-bugs)
-  - [`@softistx/playwright/a11y needs @axe-core/playwright, an optional peer that is not installed`](#nxgtplaywrighta11y-needs-axe-coreplaywright-an-optional-peer-that-is-not-installed)
+  - [`@softistx/playwright/<subpath> needs <package> (<range>), an optional peer that is not installed`](#softistxplaywrightsubpath-needs-package-range-an-optional-peer-that-is-not-installed)
 - [Browsers](#browsers)
   - [`Executable doesn't exist at …/chromium_headless_shell-<revision>/…`](#executable-doesnt-exist-at-chromium_headless_shell-revision)
   - [`BEWARE: your OS is not officially supported by Playwright`](#beware-your-os-is-not-officially-supported-by-playwright)
@@ -99,29 +99,15 @@ throws itself are quoted exactly.
 
 ## Install
 
-### `Cannot find package '@msw/playwright'`
+### `Cannot find package '@playwright/test'`
 
-The same entry covers `Cannot find package 'msw'`,
-`'@storybook/addon-vitest'`, `'@vitest/browser-playwright'`, `'vitest'` and
-`'@playwright/test'`.
-
-**When:** importing a subpath, or loading a config that imports it.
-**Why:** every peer is optional, and each subpath needs only its own. The one
-you import needs a peer you have not installed.
-**Fix:** install the peers of the subpath you use.
-
-| Subpath | Install |
-| --- | --- |
-| `.`, `./config`, `./pages`, `./auth`, `./helpers`, `./pwa`, `./csp`, `./react-router` | `@playwright/test` (the root re-exports `./screens`: see below) |
-| `./a11y` | `@playwright/test`, `@axe-core/playwright` |
-| `./screens` | `@playwright/test`, plus `@axe-core/playwright` when `checkScreen`'s scan runs (the default, or an options object) |
-| `./msw` | `@playwright/test`, `msw`, `@msw/playwright` |
-| `./mock-server` | `@playwright/test` |
-| `./mailpit` | nothing (`fetch` only) |
-| `./storybook`, `./storybook/capture`, `./storybook/setup` | `vitest`, `@vitest/browser-playwright`, `@storybook/addon-vitest` |
+**When:** importing any subpath but `./mailpit` and `./storybook`.
+**Why:** `@playwright/test` is a required peer; a package manager that does
+not install peers (or `--omit=peer`) leaves it out.
+**Fix:**
 
 ```sh
-bun add -d @playwright/test msw @msw/playwright
+bun add -d @playwright/test
 ```
 
 ### `Cannot find package 'msw'`
@@ -152,19 +138,26 @@ runner disagree about their protocol.
 bun add -d --exact vitest@4.1.10 @vitest/browser-playwright@4.1.10
 ```
 
-### `@softistx/playwright/a11y needs @axe-core/playwright, an optional peer that is not installed`
+### `@softistx/playwright/<subpath> needs <package> (<range>), an optional peer that is not installed`
 
-The message ends `Install it: bun add -d @axe-core/playwright`.
+For example `@softistx/playwright/msw needs @msw/playwright (>=0.6.7 <0.8), …`.
+The message ends with the command that installs it, e.g.
+`Install it: bun add -d @msw/playwright@'>=0.6.7 <0.8'`.
 
-**When:** the first `expectAccessible`, `accessibilityScan`, `a11y.expect()` or
-`checkScreen` scan (the default, or an `a11y` options object) of a run.
-**Why:** `@softistx/playwright/a11y` loads axe only when a scan runs, and
-`@axe-core/playwright` is an optional peer: installing `@softistx/playwright`
-does not bring it.
-**Fix:**
+**When:** `./a11y` (and `checkScreen`'s scan) at the first scan of a run;
+`./msw` when a test of `createMswTest` starts; `./storybook` when the Vitest
+config imports it.
+**Why:** the optional peers are not declared in `peerDependencies` (GitHub
+Packages drops `peerDependenciesMeta`, which made every optional peer
+required), so installing `@softistx/playwright` never brings them. Each
+subpath loads its own and names the one that is missing.
+**Fix:** add it to your `devDependencies`, in the range the message names.
+The README's "Optional peers" table lists every subpath's packages.
 
 ```sh
-bun add -d @axe-core/playwright
+bun add -d @axe-core/playwright                                       # ./a11y, ./screens
+bun add -d msw @msw/playwright                                        # ./msw
+bun add -d vitest @vitest/browser-playwright @storybook/addon-vitest  # ./storybook
 ```
 
 ## Browsers

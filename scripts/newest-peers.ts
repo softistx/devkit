@@ -37,6 +37,8 @@ export type Manifest = Record<string, unknown> & {
 	dependencies?: Record<string, string>;
 	devDependencies?: Record<string, string>;
 	overrides?: Record<string, string>;
+	/** Optional peers kept out of `peerDependencies` (GitHub Packages drops `peerDependenciesMeta`). */
+	nxgt?: { optionalPeers?: Record<string, string> };
 };
 
 /**
@@ -75,9 +77,10 @@ export function rewrite(
 ): Rewrite {
 	const atRoot = new Map<string, string>();
 	for (const manifest of packages.values()) {
-		for (const [name, range] of Object.entries(
-			manifest.peerDependencies ?? {},
-		)) {
+		for (const [name, range] of Object.entries({
+			...manifest.peerDependencies,
+			...manifest.nxgt?.optionalPeers,
+		})) {
 			const version = newest(range);
 			if (version === undefined) continue;
 			if (
