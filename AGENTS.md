@@ -73,7 +73,9 @@ in `packages/playwright/package.json` under `nxgt.optionalPeers` (read by
 `scripts/optional-peers.ts`) and in `src/peers.ts` (`OPTIONAL_PEERS`, a spec keeps
 the two equal), and in the README's "Optional peers" table. A subpath loads each
 one through `importPeer` (dynamic `import()`), which names the missing package
-and its range; a static value import of one is a bug. Each subpath needs only its
+and its range; a static value import of one is a bug, except in the
+browser-only `./storybook/capture` and `./storybook/setup`, which run only inside
+Vitest. Each subpath needs only its
 own:
 
 | subpath | needs |
@@ -175,7 +177,7 @@ boundary.
 night, and on demand; not a required check) runs
 `scripts/newest-peers.ts`. That script and its spec come from the graphql repository's
 `scripts/newest-peers.ts` (itself nxgt-data's) and are kept in step with it, but for
-one comment: theirs says the lockfile pins "the oldest end of each peer range",
+one comment and its import of `./optional-peers` (the `nxgt.optionalPeers` reader): theirs says the lockfile pins "the oldest end of each peer range",
 which is true there; here the lockfile pins the newest end of `graphql` and `msw`
 (the oldest `msw` is `packages/playwright/scripts/test-lower-peers.ts`'s job), so
 the comment names which end each peer is pinned at. It rewrites every peer to the newest end of its
