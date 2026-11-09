@@ -1,5 +1,15 @@
 # @softistx/msw-graphql
 
+## 0.9.0
+
+### Minor Changes
+
+- [#177](https://github.com/softistx/nxgt-devkit/pull/177) [`ae06e87`](https://github.com/softistx/nxgt-devkit/commit/ae06e87f6de2a27325743f491d446cb9f0331a7c) Thanks [@SteveGT96](https://github.com/SteveGT96)! - The optional peers `@graphql-tools/schema` and `@graphql-tools/mock` are no longer declared in `peerDependencies`: GitHub Packages drops `peerDependenciesMeta`, so every consumer installed both. If you import `/schema` (`buildMockSchema`), add them to your own `devDependencies`:
+  
+  - `/schema`: `@graphql-tools/schema` (`^10.0.0 || ^11.0.0`) and `@graphql-tools/mock` (`^9.1.0 || ^10.0.0`)
+  
+  Importing `/schema` without one now fails with `@softistx/msw-graphql/schema needs <package> (<range>), an optional peer that is not installed`, and the install command. The required peers are unchanged: `msw`, `graphql` and `typescript`.
+
 ## 0.8.0
 
 ### Minor Changes
