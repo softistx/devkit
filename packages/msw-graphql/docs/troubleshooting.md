@@ -6,7 +6,7 @@ were reproduced while writing this page.
 - Install and codegen: [`Generate [FAILED...]`](#generate-failed-cannot-read-properties-of-undefined-reading-map),
   [`Module '"msw"' has no exported member 'graphql'`](#module-msw-has-no-exported-member-graphql),
   [Node >= 22.12](#msw-3-needs-node--2212),
-  [`@softistx/msw-graphql/schema needs …, an optional peer that is not installed`](#softistxmsw-graphqlsubpath-needs-package-range-an-optional-peer-that-is-not-installed)
+  [`@softistx/msw-graphql/<subpath> needs <package> (<range>), an optional peer that is not installed`](#softistxmsw-graphqlsubpath-needs-package-range-an-optional-peer-that-is-not-installed)
 - Runtime: [not intercepted under Bun (before 0.3.0)](#failed-to-replace-a-global-value-at-_wraphandle-not-a-global-value),
   [`server.events` under Bun](#nxgtmsw-graphql-serverevents-is-not-available-under-bun-with-msw-3),
   [`server.boundary()` under Bun](#nxgtmsw-graphql-serverboundary-is-not-available-under-bun-with-msw-3),

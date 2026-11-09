@@ -8,6 +8,10 @@ Both share one `mocks/` folder: the schema, the executor and the handlers.
 bun add -d @softistx/msw-graphql msw graphql @graphql-tools/schema @graphql-tools/mock
 ```
 
+`@graphql-tools/schema` and `@graphql-tools/mock` are for `buildMockSchema`
+(`/schema`), which both setups below use; the package does not declare them,
+so leave them out only if you build the schema yourself.
+
 ## The shared part
 
 ```ts
