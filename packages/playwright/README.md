@@ -31,7 +31,7 @@ bun add -d @softistx/playwright @playwright/test
 ```
 
 Two peers are required: `@playwright/test` (`^1.61.0`) and `typescript`
-(`^6.0.3 || ^7.0.0`).
+(`^6.0.3 || ^7.0.0`, already in a TypeScript project).
 
 ### Optional peers: install when you use <subpath>
 
@@ -51,14 +51,15 @@ these ranges. A subpath whose package is missing fails with
 | `/storybook` | `@storybook/addon-vitest` | `>=10.3.0 <11` | when the Vitest config imports it |
 
 `/storybook/capture` and `/storybook/setup` run inside the `/storybook`
-project, so they need nothing more. `/storybook` also needs `playwright`
-itself (a peer of `@vitest/browser-playwright`). `/mailpit` needs nothing
+project, so they need nothing more. `/storybook` also needs `storybook`
+(a peer of `@storybook/addon-vitest`, usually already there) and `playwright`
+(a peer of `@vitest/browser-playwright`). `/mailpit` needs nothing
 (`fetch` only), `/mock-server` and `/csp` only `@playwright/test`.
 
 ```bash
 bun add -d @axe-core/playwright                                       # for /a11y, /screens
 bun add -d msw @msw/playwright                                        # for /msw
-bun add -d vitest @vitest/browser-playwright @storybook/addon-vitest playwright  # for /storybook
+bun add -d vitest @vitest/browser-playwright @storybook/addon-vitest storybook playwright  # for /storybook
 ```
 
 The package is ESM only and its declarations use extensionless relative

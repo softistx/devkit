@@ -1,8 +1,8 @@
 # Troubleshooting
 
 Each heading is the text you will see in the terminal or the test report,
-without the stack or your local paths. Most entries are errors from one of
-the package's peers (Playwright, Vitest, Vite, Storybook, axe) that its
+without the stack or your local paths. Most entries are errors from the
+packages it drives (Playwright, Vitest, Vite, Storybook, axe) that its
 defaults, or its setup, make you likely to hit; the few `@softistx/playwright`
 throws itself are quoted exactly.
 
@@ -144,7 +144,8 @@ For example `@softistx/playwright/msw needs @msw/playwright (>=0.6.7 <0.8), …`
 The message ends with the command that installs it, e.g.
 `Install it: bun add -d @msw/playwright@'>=0.6.7 <0.8'`.
 
-**When:** `./a11y` (and `checkScreen`'s scan) at the first scan of a run;
+**When:** `./a11y` (and `checkScreen`'s scan, which also says `a11y` since it
+runs `/a11y`'s scan) at the first scan of a run;
 `./msw` when a test of `createMswTest` starts; `./storybook` when the Vitest
 config imports it.
 **Why:** the optional peers are not declared in `peerDependencies` (GitHub

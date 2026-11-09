@@ -63,18 +63,29 @@ Two things changed on the way in, and both are fixes, not style:
 
 ## Layering and peers
 
-Every peer is **optional** and each subpath needs only its own:
+Two peers are declared, both required: `@playwright/test` (every subpath but
+`./mailpit`, `./tap-targets` and `./storybook` needs it, the root included) and
+`typescript`. The packages a single subpath needs are **not declared at all**
+(#173, owner 2026-11-08): GitHub Packages drops `peerDependenciesMeta` from the
+packument, so an optional peer was installed by every consumer. Their ranges live
+in `packages/playwright/package.json` under `nxgt.optionalPeers` (read by
+`scripts/verify-artifacts.ts` and `scripts/newest-peers.ts` through
+`scripts/optional-peers.ts`) and in `src/peers.ts` (`OPTIONAL_PEERS`, a spec keeps
+the two equal), and in the README's "Optional peers" table. A subpath loads each
+one through `importPeer` (dynamic `import()`), which names the missing package
+and its range; a static value import of one is a bug. Each subpath needs only its
+own:
 
 | subpath | needs |
 | --- | --- |
 | `.`, `./config`, `./pages`, `./auth`, `./helpers`, `./pwa`, `./csp`, `./react-router` | `@playwright/test` |
 | `./a11y` | + `@axe-core/playwright`, loaded on the first scan so a missing peer is named |
 | `./screens` | `@playwright/test`; `checkScreen` needs `@axe-core/playwright` when the scan runs (the default, or an options object), reached through `a11y/scan`'s lazy `loadAxe` (never imported statically, never loaded with `a11y: false` or a function); the root re-exports it, so the same holds from `.` |
-| `./msw` | + `msw` (2.12.10+ or 3), `@msw/playwright` (0.6.7 to 0.7; 0.7 needs msw 3) |
+| `./msw` | + `msw` (2.12.10+ or 3), `@msw/playwright` (0.6.7 to 0.7; 0.7 needs msw 3), loaded when a test starts |
 | `./mock-server` | `@playwright/test`; no msw import, it talks HTTP |
 | `./tap-targets` | nothing: `tapTargetVerdict` runs in a browser (a story's play) and is a plain import in Node |
 | `./mailpit` | nothing; `fetch` only, not re-exported by the root barrel |
-| `./storybook` | `vitest`, `@vitest/browser-playwright`, `@storybook/addon-vitest` |
+| `./storybook` | `vitest`, `@vitest/browser-playwright`, `@storybook/addon-vitest`, loaded by a top-level `await` when the Vitest config imports it |
 | `./storybook/capture`, `./storybook/setup` | the same, **in the browser** |
 
 `./mock-server` copies the wire types of `@softistx/msw-graphql/control` (`ServerOverride`) on purpose, so it imports neither msw nor that package; `test/e2e/mock-server.pw.ts` imports both (`@softistx/msw-graphql` is a devDependency) and fails to typecheck if the two types drift, and `test/server.ts` mounts the real control it drives. That spec runs in its own config (`test/playwright.mock-server.config.ts`, one worker): server mocks are process-global unless the fixture is scoped. `createMockServerTest(…, { scope: true })` is driven by `test/e2e/mock-scope.pw.ts` in `test/playwright.mock-scope.config.ts` (two workers), against `test/server.ts`'s `/__scope`; the header name is copied in `src/mock-server/create-mock-server-test.ts` for the same reason as the wire types.

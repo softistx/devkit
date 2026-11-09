@@ -25,6 +25,7 @@ import { mkdtemp, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { $ } from 'bun';
+import { optionalPeers as optionalPeersOf } from './optional-peers';
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
 
@@ -305,19 +306,7 @@ try {
 		const manifest = JSON.parse(
 			await $`tar -xzOf ${tgz} package/package.json`.quiet().text(),
 		);
-		const meta: Record<string, { optional?: boolean }> =
-			manifest.peerDependenciesMeta ?? {};
-		// A package published to GitHub Packages lists its optional peers under
-		// `nxgt.optionalPeers` instead: that registry drops
-		// `peerDependenciesMeta`, which made every optional peer required.
-		const optional: Record<string, string> = {
-			...Object.fromEntries(
-				Object.entries<string>(manifest.peerDependencies ?? {}).filter(
-					([peer]) => meta[peer]?.optional,
-				),
-			),
-			...(manifest.nxgt?.optionalPeers ?? {}),
-		};
+		const optional = optionalPeersOf(manifest);
 		for (const [peer, range] of Object.entries(optional)) {
 			if (peer in overrides || peer in optionalPeers) {
 				continue;

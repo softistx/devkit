@@ -28,6 +28,7 @@
  *   bun scripts/newest-peers.ts
  */
 import { join } from 'node:path';
+import { optionalPeers } from './optional-peers';
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
 
@@ -79,7 +80,7 @@ export function rewrite(
 	for (const manifest of packages.values()) {
 		for (const [name, range] of Object.entries({
 			...manifest.peerDependencies,
-			...manifest.nxgt?.optionalPeers,
+			...optionalPeers(manifest),
 		})) {
 			const version = newest(range);
 			if (version === undefined) continue;

@@ -27,8 +27,9 @@ passes) is a passing test.
 ## Browsers
 
 The packages are in the README's Install section — for this subpath,
-`vitest`, `@vitest/browser-playwright`, `@storybook/addon-vitest` and
-`playwright` (a required peer of `@vitest/browser-playwright`, and where the
+`vitest`, `@vitest/browser-playwright`, `@storybook/addon-vitest` (none of
+them declared by this package: add them yourself), `storybook` (a peer of
+`@storybook/addon-vitest`) and `playwright` (a required peer of `@vitest/browser-playwright`, and where the
 CLI below comes from). `@playwright/test` is not needed: Vitest drives
 Playwright through `@vitest/browser-playwright`. Then download the browser
 that matches the installed `playwright`:
