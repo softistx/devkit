@@ -72,7 +72,7 @@
 		"directory": "packages/msw-graphql"
 	},
 	"publishConfig": {
-		"registry": "https://npm.pkg.github.com",
+		"registry": "https://npm.softistx.com",
 		"access": "restricted"
 	},
 	"scripts": {

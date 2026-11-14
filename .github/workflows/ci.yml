@@ -25,6 +25,10 @@ concurrency:
 # to nightly.yml (the peer-range floors and majors, the newest peers); the
 # Firefox and WebKit Storybook job was removed (browser tests never run in CI
 # beyond the packages' own Chromium specs).
+# bunfig.toml reads it for the @softistx scope (npm.softistx.com).
+env:
+  NPM_REGISTRY_TOKEN: ${{ secrets.NPM_REGISTRY_TOKEN }}
+
 jobs:
   ci:
     name: CI

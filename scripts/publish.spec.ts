@@ -8,6 +8,9 @@ import {
 	inDependencyOrder,
 	isPublished,
 	type Pkg,
+	publishBunfig,
+	TARGETS,
+	type Target,
 } from './publish';
 
 describe('changesets/action@v2 output', () => {
@@ -82,11 +85,12 @@ describe('inDependencyOrder', () => {
 	});
 });
 
-describe('isPublished (GitHub Packages)', () => {
-	const saved = process.env.GITHUB_TOKEN;
+describe.each(TARGETS)('isPublished ($label)', (target) => {
+	const env = target.tokenEnv;
+	const saved = process.env[env];
 	afterEach(() => {
-		if (saved === undefined) delete process.env.GITHUB_TOKEN;
-		else process.env.GITHUB_TOKEN = saved;
+		if (saved === undefined) delete process.env[env];
+		else process.env[env] = saved;
 	});
 	const answer = (status: number, body?: unknown): typeof fetch =>
 		(async () =>
@@ -95,31 +99,49 @@ describe('isPublished (GitHub Packages)', () => {
 			})) as unknown as typeof fetch;
 
 	test('404 means never published', async () => {
-		process.env.GITHUB_TOKEN = 't';
-		expect(await isPublished('@softistx/x', '1.0.0', answer(404))).toBe(false);
+		process.env[env] = 't';
+		expect(await isPublished('@softistx/x', '1.0.0', target, answer(404))).toBe(
+			false,
+		);
 	});
 
 	test('a listed version is published, an unlisted one is not', async () => {
-		process.env.GITHUB_TOKEN = 't';
+		process.env[env] = 't';
 		const doc = answer(200, { versions: { '1.0.0': {} } });
-		expect(await isPublished('@softistx/x', '1.0.0', doc)).toBe(true);
-		expect(await isPublished('@softistx/x', '1.0.1', doc)).toBe(false);
+		expect(await isPublished('@softistx/x', '1.0.0', target, doc)).toBe(true);
+		expect(await isPublished('@softistx/x', '1.0.1', target, doc)).toBe(false);
 	});
 
 	test('401 and 403 throw instead of reading as not published', async () => {
-		process.env.GITHUB_TOKEN = 't';
+		process.env[env] = 't';
 		await expect(
-			isPublished('@softistx/x', '1.0.0', answer(401)),
+			isPublished('@softistx/x', '1.0.0', target, answer(401)),
 		).rejects.toThrow('answered 401');
 		await expect(
-			isPublished('@softistx/x', '1.0.0', answer(403)),
+			isPublished('@softistx/x', '1.0.0', target, answer(403)),
 		).rejects.toThrow('answered 403');
 	});
 
 	test('an unset token throws', async () => {
-		delete process.env.GITHUB_TOKEN;
+		delete process.env[env];
 		await expect(
-			isPublished('@softistx/x', '1.0.0', answer(404)),
-		).rejects.toThrow('GITHUB_TOKEN is unset');
+			isPublished('@softistx/x', '1.0.0', target, answer(404)),
+		).rejects.toThrow(`${env} is unset`);
+	});
+});
+
+describe('publish targets', () => {
+	test('npm.softistx.com is the primary, GitHub Packages the second', () => {
+		expect(TARGETS.map((t) => t.registry)).toEqual([
+			'https://npm.softistx.com',
+			'https://npm.pkg.github.com',
+		]);
+		expect(TARGETS[0]?.tokenEnv).toBe('NPM_REGISTRY_PUBLISH_TOKEN');
+	});
+
+	test('the throwaway bunfig scopes @softistx to the target with its token', () => {
+		expect(publishBunfig(TARGETS[0] as Target, 'tok')).toBe(
+			'[install.scopes]\n"@softistx" = { url = "https://npm.softistx.com/", token = "tok" }\n',
+		);
 	});
 });

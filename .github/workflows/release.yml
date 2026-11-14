@@ -43,8 +43,9 @@ jobs:
         uses: ./.github/actions/setup
       - name: Build packages
         run: bun run build
-      # No npmrc: `bun publish` authenticates with `Bearer $GITHUB_TOKEN` from
-      # the `[install.scopes]` entry of `bunfig.toml`.
+      # No npmrc: scripts/publish.ts publishes to npm.softistx.com (primary,
+      # NPM_REGISTRY_PUBLISH_TOKEN) and to GitHub Packages (GITHUB_TOKEN, until
+      # 2026-12-14), each with a throwaway `--config` bunfig.
       - name: Version or publish
         id: changesets
         uses: changesets/action@v2
@@ -56,9 +57,10 @@ jobs:
           # v2 ignores GITHUB_TOKEN in env for its own GitHub API calls.
           github-token: ${{ secrets.GITHUB_TOKEN }}
         env:
-          # changelog-github reads GITHUB_TOKEN while versioning, and `bun publish`
-          # reads it through bunfig.toml to publish to GitHub Packages.
+          # changelog-github reads GITHUB_TOKEN while versioning, and
+          # scripts/publish.ts uses it to publish to GitHub Packages.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NPM_REGISTRY_PUBLISH_TOKEN: ${{ secrets.NPM_REGISTRY_PUBLISH_TOKEN }}
 
   # Comments on, labels `released` and closes the issues the published versions
   # fix. A job of its own so that `issues: write` reaches this step only, not

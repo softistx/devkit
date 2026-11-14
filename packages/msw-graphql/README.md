@@ -9,18 +9,18 @@ reset, fail or reseed the mocks.
 
 ## Install
 
-`@softistx/msw-graphql` is a private package on GitHub Packages. It moved from
+`@softistx/msw-graphql` is a private package on the self-hosted registry npm.softistx.com. It moved from
 `@nxgt/msw-graphql` (npm), which gets no new version: replace the name in your imports
 and `package.json`. Tell your package manager where the scope lives and give it
-a token with `read:packages`. With Bun, in `bunfig.toml`:
+the read token. With Bun, in `bunfig.toml`:
 
 ```toml
 [install.scopes]
-"@softistx" = { url = "https://npm.pkg.github.com/", token = "$GITHUB_TOKEN" }
+"@softistx" = { url = "https://npm.softistx.com/", token = "$NPM_REGISTRY_TOKEN" }
 ```
 
 ```sh
-export GITHUB_TOKEN=$(gh auth token)   # locally; CI passes its own secret
+export NPM_REGISTRY_TOKEN=...   # the read token of npm.softistx.com; CI passes its own secret
 ```
 
 ```bash
