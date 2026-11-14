@@ -1,6 +1,6 @@
 # nxgt-devkit
 
-Testing and CI tooling, published to GitHub Packages under `@softistx/*` (private). Each package
+Testing and CI tooling, published to npm.softistx.com (private, also on GitHub Packages until 2026-12-14) under `@softistx/*` (private). Each package
 replaces boilerplate that application repositories used to copy by hand.
 
 | Package | What it is |

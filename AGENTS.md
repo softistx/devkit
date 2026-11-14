@@ -277,15 +277,20 @@ CI runs on Ubuntu and uses `--with-deps`.
 As in nxgt-data: `bun changeset`, merge to `develop`, merge the "Version
 packages" pull request. `scripts/publish.ts` publishes with `bun publish` and
 re-reads the registry before tagging (`isPublished`: a 404 means not
-published, a 401 or 403 throws). Every package's `publishConfig` is
-`{ "registry": "https://npm.pkg.github.com", "access": "restricted" }`, which
-`verify:artifacts` checks. The release job has `permissions: packages: write`
-and publishes with the job's `GITHUB_TOKEN`, read through `bunfig.toml`
-(`[install.scopes] "@softistx"`), never a committed `.npmrc`: an unset variable
-there sends an empty token and a 401. No npm environment or `NPM_TOKEN`.
-Install steps that read @softistx packages set
-`GITHUB_TOKEN: ${{ secrets.PACKAGES_TOKEN }}` (an org secret reaching private
-repositories); none does today. Locally, `export GITHUB_TOKEN=$(gh auth token)`.
+published, a 401 or 403 throws), on each registry. Since 2026-11-14 (owner,
+SteveGT96/nxgt-docker#58) every version is published to **both**
+https://npm.softistx.com (the primary, token `NPM_REGISTRY_PUBLISH_TOKEN`) and
+GitHub Packages (`GITHUB_TOKEN`), for 30 days (until 2026-12-14); after that the
+GitHub half and its token come out of `scripts/publish.ts`. Every package's
+`publishConfig` is `{ "registry": "https://npm.softistx.com", "access":
+"restricted" }`, which `verify:artifacts` checks; the script rewrites `publishConfig.registry` to each target for the duration of its
+`bun publish` and restores it (`--registry` alone is ignored when `publishConfig`
+sets one), with a throwaway `--config` bunfig per
+registry, never a committed `.npmrc`. The release job has `permissions:
+packages: write`. Installs read `bunfig.toml` (`[install.scopes] "@softistx"`,
+`$NPM_REGISTRY_TOKEN`; an unset variable there sends an empty token and a 401).
+No npm environment or `NPM_TOKEN`. CI sets `NPM_REGISTRY_TOKEN` from the org
+secret at workflow level. Locally both tokens come from `~/.zshenv`.
 Workflows run on `${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}`.
 
 **CI stays light** (owner, 2026-11-05): a pull request runs ONE job, `CI`

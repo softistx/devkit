@@ -111,11 +111,11 @@ async function manifestProblems(
 			| Record<string, unknown>
 			| undefined;
 		if (
-			config?.registry !== 'https://npm.pkg.github.com' ||
+			config?.registry !== 'https://npm.softistx.com' ||
 			config.access !== 'restricted'
 		) {
 			problems.push(
-				`${manifest.name}: publishConfig must be { registry: "https://npm.pkg.github.com", access: "restricted" }; these packages are private`,
+				`${manifest.name}: publishConfig must be { registry: "https://npm.softistx.com", access: "restricted" }; these packages are private`,
 			);
 		}
 		if (manifest.license !== 'MIT') {
