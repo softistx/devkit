@@ -945,7 +945,8 @@ app header at the top) and covers part of a control at scan time.
 CSS pixels. The control's own size is fine (WCAG 2.5.8); that it can hide
 under a bar is Focus Not Obscured (2.4.11), which axe does not check.
 **Fix:** none needed for form actions: since 0.6.0 the scan puts
-`DEFAULT_UNSTICK` back in the flow while axe runs and restores it. List your
+`DEFAULT_UNSTICK` back in the flow while axe runs (an injected style rule,
+removed afterwards; no element attribute is touched). List your
 own bars, a sticky header included, beside it (`unstick` takes any selector);
 check 2.4.11 in your own spec. There is no need to exclude the covered
 controls and scan them apart.

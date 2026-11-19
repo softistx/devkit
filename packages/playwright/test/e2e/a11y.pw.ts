@@ -4,6 +4,7 @@ import {
 	DEFAULT_UNSTICK,
 	expectAccessible,
 	withA11y,
+	withOverlaysInFlow,
 } from '../../src/a11y';
 
 const page = (body: string) =>
@@ -168,6 +169,36 @@ base(
 		expect(await barStyle(page)).toBe(before);
 	},
 );
+
+base(
+	"unstick leaves the element's style attribute alone while it is static",
+	async ({ page }) => {
+		await page.setContent(STICKY_INLINE);
+		const bar = page.locator('#bar');
+		const attribute = await bar.getAttribute('style');
+		await withOverlaysInFlow(page, DEFAULT_UNSTICK, async () => {
+			expect(await bar.getAttribute('style')).toBe(attribute);
+			await expect(bar).toHaveCSS('position', 'static');
+		});
+		await expect(bar).toHaveCSS('position', 'sticky');
+		expect(await bar.getAttribute('style')).toBe(attribute);
+	},
+);
+
+base('unstick removes the style element it injected', async ({ page }) => {
+	await page.setContent(STICKY_INLINE);
+	const rules = () => page.locator('style[data-softistx-unstick]').count();
+	await withOverlaysInFlow(page, DEFAULT_UNSTICK, async () => {
+		expect(await rules()).toBe(1);
+	});
+	expect(await rules()).toBe(0);
+	await expect(
+		withOverlaysInFlow(page, DEFAULT_UNSTICK, async () => {
+			throw new Error('boom');
+		}),
+	).rejects.toThrow('boom');
+	expect(await rules()).toBe(0);
+});
 
 const unstickKey = (page: Page) =>
 	page.evaluate(
