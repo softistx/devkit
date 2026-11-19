@@ -185,9 +185,9 @@ base(
 	},
 );
 
-base('unstick removes the style element it injected', async ({ page }) => {
+base('unstick removes the stylesheet it adopted', async ({ page }) => {
 	await page.setContent(STICKY_INLINE);
-	const rules = () => page.locator('style[data-softistx-unstick]').count();
+	const rules = () => page.evaluate(() => document.adoptedStyleSheets.length);
 	await withOverlaysInFlow(page, DEFAULT_UNSTICK, async () => {
 		expect(await rules()).toBe(1);
 	});
@@ -208,7 +208,7 @@ base(
 				`<div id="bar" data-slot="form-actions" style="position:sticky;bottom:0;${BAR_STYLE}">${BAR_INNER}</div><div id="extra" style="position:sticky;top:0">x</div>`,
 			),
 		);
-		const rules = () => page.locator('style[data-softistx-unstick]').count();
+		const rules = () => page.evaluate(() => document.adoptedStyleSheets.length);
 		await withOverlaysInFlow(page, DEFAULT_UNSTICK, async () => {
 			await expect(page.locator('#extra')).toHaveCSS('position', 'sticky');
 			await withOverlaysInFlow(page, ['#extra'], async () => {

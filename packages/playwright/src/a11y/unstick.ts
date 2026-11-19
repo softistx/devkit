@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 type Saved = {
 	/** Scans in progress on this page: the last one out removes the rule. */
 	depth: number;
-	style: HTMLStyleElement;
+	sheet: CSSStyleSheet;
 	/** Selectors the rule already holds. */
 	selectors: string[];
 };
@@ -12,12 +12,13 @@ type Saved = {
 // module: each spells the key and the attribute out.
 
 /**
- * Puts every matching element back in the flow with an injected `<style>`
- * rule, never by writing an element's `style` attribute: a scan that runs
+ * Puts every matching element back in the flow with a constructed
+ * stylesheet added to `document.adoptedStyleSheets` (no `<style>` element, so
+ * a nonce-based `style-src-elem` has nothing to refuse), never by writing an element's `style` attribute: a scan that runs
  * before React hydrates would otherwise leave the server and client
  * attributes different and trigger a hydration warning. Returns whether the
  * page was touched, so a scan that matched nothing leaves no trace. An
- * overlapping scan on the same page shares the one `<style>` and adds the
+ * overlapping scan on the same page shares the one sheet and adds the
  * selectors it does not hold yet.
  */
 function putInFlow(selectors: string[]): boolean {
@@ -32,20 +33,20 @@ function putInFlow(selectors: string[]): boolean {
 	}
 	const known = saved?.selectors ?? [];
 	const added = selectors.filter((selector) => !known.includes(selector));
-	const css = added
-		.map((selector) => `${selector} { position: static !important; }`)
-		.join('\n');
+	const rules = (list: string[]) =>
+		list
+			.map((selector) => `${selector} { position: static !important; }`)
+			.join('\n');
 	if (saved) {
-		if (css) saved.style.textContent += `\n${css}`;
 		saved.selectors.push(...added);
+		saved.sheet.replaceSync(rules(saved.selectors));
 		saved.depth++;
 		return true;
 	}
-	const style = document.createElement('style');
-	style.setAttribute('data-softistx-unstick', '');
-	style.textContent = css;
-	(document.head ?? document.documentElement).appendChild(style);
-	w[key] = { depth: 1, style, selectors: [...added] };
+	const sheet = new CSSStyleSheet();
+	sheet.replaceSync(rules(added));
+	document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+	w[key] = { depth: 1, sheet, selectors: [...added] };
 	return true;
 }
 
@@ -55,13 +56,15 @@ function restore(): void {
 	const w = window as unknown as Record<symbol, Saved | undefined>;
 	const saved = w[key];
 	if (!saved || --saved.depth > 0) return;
-	saved.style.remove();
+	document.adoptedStyleSheets = document.adoptedStyleSheets.filter(
+		(sheet) => sheet !== saved.sheet,
+	);
 	delete w[key];
 }
 
 /**
  * Runs `run` with the sticky or fixed overlays matching `selectors` put back
- * in the flow (`position: static`), then removes the injected rule, even
+ * in the flow (`position: static`), then removes the injected sheet, even
  * when `run` throws. No element's `style` attribute is written. Top document only: a bar inside an iframe or a
  * shadow root is not reached. The page is not touched when nothing matches.
  */
