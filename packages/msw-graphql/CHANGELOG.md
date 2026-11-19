@@ -1,5 +1,11 @@
 # @softistx/msw-graphql
 
+## 0.9.1
+
+### Patch Changes
+
+- [#186](https://github.com/softistx/nxgt-devkit/pull/186) [`84ef76b`](https://github.com/softistx/nxgt-devkit/commit/84ef76b088eb70c99708f63d58d09ce2d3bf60d8) Thanks [@SteveGT96](https://github.com/SteveGT96)! - The package is now public on npmjs: install it with a plain `bun add`, with no registry mapping, `bunfig.toml` or token. A registry that proxies npmjs keeps working.
+
 ## 0.9.0
 
 ### Minor Changes
