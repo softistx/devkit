@@ -1,5 +1,13 @@
 # @softistx/playwright
 
+## 0.22.1
+
+### Patch Changes
+
+- [#186](https://github.com/softistx/nxgt-devkit/pull/186) [`84ef76b`](https://github.com/softistx/nxgt-devkit/commit/84ef76b088eb70c99708f63d58d09ce2d3bf60d8) Thanks [@SteveGT96](https://github.com/SteveGT96)! - The package is now public on npmjs: install it with a plain `bun add`, with no registry mapping, `bunfig.toml` or token. A registry that proxies npmjs keeps working.
+
+- [#184](https://github.com/softistx/nxgt-devkit/pull/184) [`5c9a443`](https://github.com/softistx/nxgt-devkit/commit/5c9a4430391ec2188833f211c4cd7309733daf86) Thanks [@SteveGT96](https://github.com/SteveGT96)! - fix(a11y): `unstick` puts overlays back in the flow through an injected `<style data-softistx-unstick>` rule, removed afterwards, instead of writing the element's `style` attribute, so a scan before hydration no longer causes a React hydration mismatch ([#183](https://github.com/softistx/nxgt-devkit/issues/183)).
+
 ## 0.22.0
 
 ### Minor Changes
