@@ -200,6 +200,30 @@ base('unstick removes the style element it injected', async ({ page }) => {
 	expect(await rules()).toBe(0);
 });
 
+base(
+	'a nested scan with another selector unsticks its element too',
+	async ({ page }) => {
+		await page.setContent(
+			stickyPage(
+				`<div id="bar" data-slot="form-actions" style="position:sticky;bottom:0;${BAR_STYLE}">${BAR_INNER}</div><div id="extra" style="position:sticky;top:0">x</div>`,
+			),
+		);
+		const rules = () => page.locator('style[data-softistx-unstick]').count();
+		await withOverlaysInFlow(page, DEFAULT_UNSTICK, async () => {
+			await expect(page.locator('#extra')).toHaveCSS('position', 'sticky');
+			await withOverlaysInFlow(page, ['#extra'], async () => {
+				await expect(page.locator('#extra')).toHaveCSS('position', 'static');
+				await expect(page.locator('#bar')).toHaveCSS('position', 'static');
+				expect(await rules()).toBe(1);
+			});
+			// The outer scan is still running: its rule stays.
+			expect(await rules()).toBe(1);
+		});
+		expect(await rules()).toBe(0);
+		await expect(page.locator('#extra')).toHaveCSS('position', 'sticky');
+	},
+);
+
 const unstickKey = (page: Page) =>
 	page.evaluate(
 		() => Symbol.for('@softistx/playwright/a11y/unstick') in window,

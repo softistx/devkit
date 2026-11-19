@@ -4,6 +4,8 @@ type Saved = {
 	/** Scans in progress on this page: the last one out removes the rule. */
 	depth: number;
 	style: HTMLStyleElement;
+	/** Selectors the rule already holds. */
+	selectors: string[];
 };
 
 // Both functions run in the page, so they cannot share a constant with the
@@ -12,28 +14,38 @@ type Saved = {
 /**
  * Puts every matching element back in the flow with an injected `<style>`
  * rule, never by writing an element's `style` attribute: a scan that runs
- * before React hydrates would otherwise leave the server and client attributes
- * different and trigger a hydration warning. Returns whether the page was
- * touched, so a scan that matched nothing leaves no trace. An overlapping scan
- * on the same page shares the one rule.
+ * before React hydrates would otherwise leave the server and client
+ * attributes different and trigger a hydration warning. Returns whether the
+ * page was touched, so a scan that matched nothing leaves no trace. An
+ * overlapping scan on the same page shares the one `<style>` and adds the
+ * selectors it does not hold yet.
  */
 function putInFlow(selectors: string[]): boolean {
 	const key = Symbol.for('@softistx/playwright/a11y/unstick');
 	const w = window as unknown as Record<symbol, Saved | undefined>;
 	const saved = w[key];
+	if (!saved) {
+		// Throws on an invalid selector, before anything is injected.
+		if (document.querySelectorAll(selectors.join(',')).length === 0) {
+			return false;
+		}
+	}
+	const known = saved?.selectors ?? [];
+	const added = selectors.filter((selector) => !known.includes(selector));
+	const css = added
+		.map((selector) => `${selector} { position: static !important; }`)
+		.join('\n');
 	if (saved) {
+		if (css) saved.style.textContent += `\n${css}`;
+		saved.selectors.push(...added);
 		saved.depth++;
 		return true;
 	}
-	if (document.querySelectorAll(selectors.join(',')).length === 0) return false;
 	const style = document.createElement('style');
 	style.setAttribute('data-softistx-unstick', '');
-	// One rule per selector, so that one the CSS parser rejects cannot drop the others.
-	style.textContent = selectors
-		.map((selector) => `${selector} { position: static !important; }`)
-		.join('\n');
+	style.textContent = css;
 	(document.head ?? document.documentElement).appendChild(style);
-	w[key] = { depth: 1, style };
+	w[key] = { depth: 1, style, selectors: [...added] };
 	return true;
 }
 
