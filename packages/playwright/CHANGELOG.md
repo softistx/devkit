@@ -1,5 +1,11 @@
 # @softistx/playwright
 
+## 0.22.2
+
+### Patch Changes
+
+- [#191](https://github.com/softistx/nxgt-devkit/pull/191) [`e6ed4dc`](https://github.com/softistx/nxgt-devkit/commit/e6ed4dc7e134eb1e92fbab2856a5cf8f0afba970) Thanks [@SteveGT96](https://github.com/SteveGT96)! - `withOverlaysInFlow` (so `expectAccessible` / `checkScreen` with `unstick`) puts overlays back in the flow through a constructed stylesheet in `document.adoptedStyleSheets` instead of an injected `<style>` element, so a nonce-based `style-src-elem` CSP no longer refuses it and `cspTest` no longer fails the scan.
+
 ## 0.22.1
 
 ### Patch Changes
