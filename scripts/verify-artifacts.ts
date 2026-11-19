@@ -25,6 +25,7 @@ import { mkdtemp, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { $ } from 'bun';
+import { accessProblems } from './artifacts/access';
 import { optionalPeers as optionalPeersOf } from './optional-peers';
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
@@ -107,17 +108,7 @@ async function manifestProblems(
 		const manifest = JSON.parse(raw);
 		manifests.push(manifest);
 		own.add(manifest.name);
-		const config = manifest.publishConfig as
-			| Record<string, unknown>
-			| undefined;
-		if (
-			config?.registry !== 'https://npm.softistx.com' ||
-			config.access !== 'restricted'
-		) {
-			problems.push(
-				`${manifest.name}: publishConfig must be { registry: "https://npm.softistx.com", access: "restricted" }; these packages are private`,
-			);
-		}
+		problems.push(...accessProblems(manifest));
 		if (manifest.license !== 'MIT') {
 			problems.push(
 				`${manifest.name}: license is ${manifest.license}, not MIT`,

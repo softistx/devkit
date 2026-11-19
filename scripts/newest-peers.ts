@@ -38,7 +38,7 @@ export type Manifest = Record<string, unknown> & {
 	dependencies?: Record<string, string>;
 	devDependencies?: Record<string, string>;
 	overrides?: Record<string, string>;
-	/** Optional peers kept out of `peerDependencies` (GitHub Packages drops `peerDependenciesMeta`). */
+	/** Optional peers kept out of `peerDependencies` (since #173, when the packages were on GitHub Packages, which drops `peerDependenciesMeta`). */
 	nxgt?: { optionalPeers?: Record<string, string> };
 };
 

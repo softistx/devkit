@@ -6,7 +6,7 @@ name: Nightly
 # does not hold. Every night on `develop`, and on demand. A red run here is
 # read, not required. It replaces newest-peers.yml (weekly).
 #
-# `verify:artifacts` also runs before every publish (release.yml, through
+# `verify:artifacts` also runs before every publish (publish.yml, through
 # `changeset:publish`).
 
 on:
@@ -21,10 +21,6 @@ permissions:
 concurrency:
   group: nightly
   cancel-in-progress: false
-
-# bunfig.toml reads it for the @softistx scope (npm.softistx.com).
-env:
-  NPM_REGISTRY_TOKEN: ${{ secrets.NPM_REGISTRY_TOKEN }}
 
 jobs:
   # The pull request's job (ci.yml) on the lockfile. It is also what

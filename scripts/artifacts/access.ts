@@ -1,0 +1,23 @@
+/**
+ * A package that is not public on npmjs: every `@softistx/*` package is
+ * published there, public, and nowhere else. No `restricted` access, no other
+ * registry, no `private: true`.
+ */
+export function accessProblems(manifest: Record<string, unknown>): string[] {
+	const name = manifest.name as string;
+	const config = manifest.publishConfig as Record<string, unknown> | undefined;
+	const problems: string[] = [];
+	if (
+		config?.registry !== 'https://registry.npmjs.org' ||
+		config.access !== 'public'
+	) {
+		problems.push(
+			`${name}: publishConfig must be { registry: "https://registry.npmjs.org", access: "public" }; ` +
+				'every package is public on npmjs',
+		);
+	}
+	if (manifest.private === true) {
+		problems.push(`${name}: is private: true but is published to npmjs`);
+	}
+	return problems;
+}

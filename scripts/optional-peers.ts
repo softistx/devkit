@@ -1,10 +1,9 @@
 /**
  * The optional peers of a package manifest, by name and range: those marked
  * `optional` in `peerDependenciesMeta`, and those under `nxgt.optionalPeers`.
- * A package published to GitHub Packages keeps its optional peers out of
- * `peerDependencies` and lists them under `nxgt.optionalPeers`, because that
- * registry drops `peerDependenciesMeta` and every optional peer then became
- * required for its consumers.
+ * A package keeps its optional peers out of `peerDependencies` and lists them
+ * under `nxgt.optionalPeers`, so installing it never pulls them (since #173,
+ * when the packages were on GitHub Packages, which drops `peerDependenciesMeta`).
  */
 export type PeerManifest = {
 	peerDependencies?: Record<string, string>;

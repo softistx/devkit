@@ -14,7 +14,7 @@ describe('OPTIONAL_PEERS', () => {
 		);
 	});
 
-	test('none is declared in peerDependencies (GitHub Packages drops peerDependenciesMeta)', () => {
+	test('none is declared in peerDependencies (so no optional peer is installed by every consumer)', () => {
 		const declared = Object.keys(pkg.peerDependencies);
 		for (const peer of Object.keys(OPTIONAL_PEERS)) {
 			expect(declared).not.toContain(peer);

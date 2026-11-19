@@ -1,19 +1,16 @@
 name: Release
 
 # Every consumer of these packages installs a published version, so a merge to
-# develop that changes a package is only half a change until it is on the
-# registry. This workflow is the other half: it turns the changesets sitting in
-# .changeset/ into version bumps, then publishes.
-#
-# It opens a "Version Packages" pull request rather than publishing straight
-# from develop; merging that PR is what releases. That keeps the version bump
-# and the changelog reviewable, and keeps an accidental merge from publishing.
+# develop that changes a package is only half a change until it is on npmjs.
+# This workflow is the first half: it turns the changesets sitting in
+# .changeset/ into version bumps and opens the Version PR. It publishes
+# nothing: publish.yml does, from a tag. Merging the Version PR publishes
+# nothing either.
 
 on:
   push:
     branches: [develop]
-  # A rerun of a failed release can die at startup (no job started); a fresh
-  # run from the Actions tab publishes what is versioned and not yet published.
+  # A manual run opens the Version PR when the push run was lost or skipped.
   workflow_dispatch:
 
 concurrency:
@@ -23,17 +20,16 @@ concurrency:
 permissions:
   contents: write
   pull-requests: write
-  packages: write
 
 jobs:
   release:
     name: Release
-    # The runner comes from the org variable CI_RUNNER_LIBS (JSON); ubuntu-latest
-    # when unset.
+    # The runner comes from the org variable CI_RUNNER_LIBS, JSON: a string or a
+    # label array; ubuntu-latest when unset.
     runs-on: ${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}
-    outputs:
-      published: ${{ steps.changesets.outputs.published }}
-      published-packages: ${{ steps.changesets.outputs.published-packages }}
+    # The job installs and opens the Version PR, nothing else: a few minutes,
+    # most of it `bun install`. The limit only stops a run that has hung.
+    timeout-minutes: 20
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -41,56 +37,14 @@ jobs:
           fetch-depth: 0
       - name: Setup
         uses: ./.github/actions/setup
-      - name: Build packages
-        run: bun run build
-      # No npmrc: scripts/publish.ts publishes to npm.softistx.com (primary,
-      # NPM_REGISTRY_PUBLISH_TOKEN) and to GitHub Packages (GITHUB_TOKEN, until
-      # 2026-12-14), each with a throwaway `--config` bunfig.
-      - name: Version or publish
-        id: changesets
+      - name: Open the Version PR
         uses: changesets/action@v2
         with:
           version-script: bun run changeset:version
-          publish-script: bun run changeset:publish
-          pr-title: 'chore: Version packages'
-          commit-message: 'chore: Version packages'
+          pr-title: 'chore: version packages'
+          commit-message: 'chore: version packages'
           # v2 ignores GITHUB_TOKEN in env for its own GitHub API calls.
           github-token: ${{ secrets.GITHUB_TOKEN }}
         env:
-          # changelog-github reads GITHUB_TOKEN while versioning, and
-          # scripts/publish.ts uses it to publish to GitHub Packages.
+          # changelog-github reads GITHUB_TOKEN while versioning.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_REGISTRY_PUBLISH_TOKEN: ${{ secrets.NPM_REGISTRY_PUBLISH_TOKEN }}
-
-  # Comments on, labels `released` and closes the issues the published versions
-  # fix. A job of its own so that `issues: write` reaches this step only, not
-  # the job that holds the publish token. `published-packages` (hyphenated in v2 of
-  # the action) is a JSON array built from the `git-tag` events
-  # scripts/publish.ts writes to $CHANGESETS_OUTPUT. `continue-on-error`: the
-  # packages are published by now, and a failure here must not turn the release
-  # red. scripts/close-released-issues*.ts is a byte-for-byte copy of the
-  # canonical script in nxgt-core; do not edit it here.
-  close-issues:
-    name: Close released issues
-    needs: release
-    if: ${{ !cancelled() && needs.release.outputs.published == 'true' }}
-    runs-on: ${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      # the script runs gh pr view / gh pr list
-      pull-requests: read
-      issues: write
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Setup
-        uses: ./.github/actions/setup
-      - name: Close released issues
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PUBLISHED: ${{ needs.release.outputs.published-packages }}
-        run: bun scripts/close-released-issues.ts --published "$PUBLISHED"

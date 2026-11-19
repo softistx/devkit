@@ -9,19 +9,11 @@ reset, fail or reseed the mocks.
 
 ## Install
 
-`@softistx/msw-graphql` is a private package on the self-hosted registry npm.softistx.com. It moved from
+`@softistx/msw-graphql` moved from
 `@nxgt/msw-graphql` (npm), which gets no new version: replace the name in your imports
-and `package.json`. Tell your package manager where the scope lives and give it
-the read token. With Bun, in `bunfig.toml`:
+and `package.json`.
 
-```toml
-[install.scopes]
-"@softistx" = { url = "https://npm.softistx.com/", token = "$NPM_REGISTRY_TOKEN" }
-```
-
-```sh
-export NPM_REGISTRY_TOKEN=...   # the read token of npm.softistx.com; CI passes its own secret
-```
+Public on npmjs; a registry that proxies npmjs keeps working.
 
 ```bash
 bun add -d @softistx/msw-graphql msw graphql
@@ -38,9 +30,7 @@ Three peers are required:
 
 ### Optional peers: install when you use <subpath>
 
-The packages below are not declared as peers at all (GitHub Packages drops
-`peerDependenciesMeta`, so an optional peer would be installed by every
-consumer). Add the ones your subpaths need to your own `devDependencies`, in
+Optional peers are not declared, so installing the package never pulls `@graphql-tools/schema` or `@graphql-tools/mock` when you do not use `/schema`. Add the ones your subpaths need to your own `devDependencies`, in
 these ranges. A subpath whose package is missing fails with
 `@softistx/msw-graphql/<subpath> needs <package> (<range>), an optional peer that is not installed`.
 
