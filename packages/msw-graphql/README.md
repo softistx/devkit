@@ -30,7 +30,7 @@ Three peers are required:
 
 ### Optional peers: install when you use <subpath>
 
-Optional peers are not declared, so installing the package never pulls vitest, Storybook or msw for a subpath you do not use. Add the ones your subpaths need to your own `devDependencies`, in
+Optional peers are not declared, so installing the package never pulls `@graphql-tools/schema` or `@graphql-tools/mock` when you do not use `/schema`. Add the ones your subpaths need to your own `devDependencies`, in
 these ranges. A subpath whose package is missing fails with
 `@softistx/msw-graphql/<subpath> needs <package> (<range>), an optional peer that is not installed`.
 

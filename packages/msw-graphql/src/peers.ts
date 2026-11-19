@@ -2,7 +2,7 @@
  * The packages a subpath needs that `@softistx/msw-graphql` does not declare.
  *
  * They are not in `peerDependencies`, so installing the package never pulls
- * vitest, Storybook or msw for a subpath a consumer does not use (since #173,
+ * @graphql-tools/schema or @graphql-tools/mock when a consumer does not use /schema (since #173,
  * when the packages were on GitHub Packages, which drops `peerDependenciesMeta`).
  * A consumer adds the ones
  * its subpaths need to its own dependencies, and the subpath loads each one

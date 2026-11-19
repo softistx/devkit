@@ -320,7 +320,7 @@ packages" pull request, then tag and publish.
     spec), nxgt-data's `accessProblems` moved out as is; it also skips the
     browser-only subpaths (see above).
   - `release.yml` keeps `workflow_dispatch` (a manual Version PR run), which
-    nxgt-domain's does not have.
+    nxgt-core's does not have.
   - Workflows run on `${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}`.
 
 **CI stays light** (owner, 2026-11-05): a pull request runs ONE job, `CI`
