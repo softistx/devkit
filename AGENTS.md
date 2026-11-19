@@ -6,7 +6,7 @@ Instructions for any coding agent working in `nxgt-devkit`.
 
 The `@softistx/*` packages for **testing and CI** — the boilerplate every
 application repository used to copy by hand, written once and published,
-private, to GitHub Packages. They were `@nxgt/playwright` and
+public, to npmjs. They were `@nxgt/playwright` and
 `@nxgt/msw-graphql` on public npm; on 2026-11-04 the owner approved the move
 to `@softistx`, and the old npm names are deprecated and get no new release.
 
@@ -275,23 +275,44 @@ CI runs on Ubuntu and uses `--with-deps`.
 ## Releasing
 
 As in nxgt-data: `bun changeset`, merge to `develop`, merge the "Version
-packages" pull request. `scripts/publish.ts` publishes with `bun publish` and
-re-reads the registry before tagging (`isPublished`: a 404 means not
-published, a 401 or 403 throws), on each registry. Since 2026-11-14 (owner,
-SteveGT96/nxgt-docker#58) every version is published to **both**
-https://npm.softistx.com (the primary, token `NPM_REGISTRY_PUBLISH_TOKEN`) and
-GitHub Packages (`GITHUB_TOKEN`), for 30 days (until 2026-12-14); after that the
-GitHub half and its token come out of `scripts/publish.ts`. Every package's
-`publishConfig` is `{ "registry": "https://npm.softistx.com", "access":
-"restricted" }`, which `verify:artifacts` checks; the script rewrites `publishConfig.registry` to each target for the duration of its
-`bun publish` and restores it (`--registry` alone is ignored when `publishConfig`
-sets one), with a throwaway `--config` bunfig per
-registry, never a committed `.npmrc`. The release job has `permissions:
-packages: write`. Installs read `bunfig.toml` (`[install.scopes] "@softistx"`,
-`$NPM_REGISTRY_TOKEN`; an unset variable there sends an empty token and a 401).
-No npm environment or `NPM_TOKEN`. CI sets `NPM_REGISTRY_TOKEN` from the org
-secret at workflow level. Locally both tokens come from `~/.zshenv`.
-Workflows run on `${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}`.
+packages" pull request, then tag and publish.
+
+- **Public on npmjs only** (owner, 2026-11-19): every package's `publishConfig`
+  is `{ "registry": "https://registry.npmjs.org", "access": "public" }`, which
+  `verify:artifacts` checks (`accessProblems`), and `.changeset/config.json`
+  says `public`. Never npm.softistx.com or GitHub Packages, never two
+  registries. There is no `bunfig.toml` and no `.npmrc`: everything installs
+  from npmjs with no token; a registry that proxies npmjs keeps working for
+  consumers. **Never `"private": true`** on a package: `accessProblems`
+  refuses it. There is no npm token on the laptop: publishing is for CI.
+- **`publish.yml` is the one workflow that publishes**, with the org secret
+  `NPM_TOKEN` (no `environment`, no repository secret), on `push: tags` (`v*`,
+  `**@*`), `release: published` and `workflow_dispatch`, concurrency group
+  `publish-<sha>`. It refuses a commit that is not an ancestor of `develop`,
+  builds, runs `verify:artifacts`, then `scripts/publish.ts`, which skips a
+  version already on npmjs. `save-cache: 'false'` on its `setup` uses stops the
+  cache post-save from hanging. Its `close-issues` job runs
+  `scripts/close-released-issues.ts`, which comments on, labels `released` and
+  closes the issues the published versions fix. `release.yml` only opens the
+  Version PR (`chore: version packages`); merging it publishes nothing.
+- **A release**: merge the Version PR, then from an up-to-date `develop` run
+  `bunx changeset tag && git push --follow-tags` (or
+  `gh release create <pkg>@<ver> --verify-tag`); a tag pushed by
+  `GITHUB_TOKEN` triggers nothing. Check each version with
+  `npm view <name> version --registry https://registry.npmjs.org`.
+- Before a package's first public publish, `npm pack --dry-run` must show no
+  secret, no private app name and no licensed asset.
+- `scripts/publish.ts`, `scripts/publish/*`, `scripts/close-released-issues*`
+  and `publish.yml` are copies of nxgt-core's (canonical, abb0ef3 and later):
+  change nxgt-core's first, then every copy, keeping this repository's Biome
+  quote style. `scripts/close-released-issues*.ts` stay byte for byte; `biome.json`
+  has an override that turns the linter off for them, keep it when copying
+  again. `scripts/tsconfig.json` turns on `noImplicitAny` because the copied
+  files rely on it.
+- **Divergence of `scripts/verify-artifacts.ts` from nxgt-data's**: it is one
+  file here, not `scripts/artifacts/*`, it skips the browser-only subpaths
+  (see above), and its `accessProblems` is nxgt-data's `accessProblems` copied
+  as is. Workflows run on `${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}`.
 
 **CI stays light** (owner, 2026-11-05): a pull request runs ONE job, `CI`
 (`ci.yml`): Biome, build, type checking, `bun run test` (both packages, their
@@ -314,20 +335,3 @@ never saves. A red nightly run is read, not required; a peer-range change that
 needs the matrix before its merge runs it on the branch (`gh workflow run
 nightly.yml --ref <branch>`). The Firefox and WebKit Storybook job was
 removed (browser tests never run in CI). The job's name stays `CI`.
-
-After the first publish, check
-`gh api /orgs/softistx/packages/npm/<name> -q .visibility` answers `private`.
-
-A new package starts `"private": true`; removing it is a commit of its own.
-
-After a publish, the `close-issues` job of `release.yml` runs
-`scripts/close-released-issues.ts`, which comments on, labels `released` and
-closes the issues the published versions fix. **`scripts/close-released-issues*.ts`
-are byte-for-byte copies of nxgt-core's** (`scripts/` there, canonical in
-`plugins/nxgt-issues/scripts/release/`): never edit them here, change them in
-nxgt-core and copy again. `biome.json` has an override that turns the linter off for them, so
-their lint infos stay out of `bun run check`; keep it when copying again. Its input is the `git-tag` NDJSON events
-`scripts/publish.ts` writes to `$CHANGESETS_OUTPUT`, which `changesets/action@v2`
-turns into the `published-packages` output. `scripts/tsconfig.json` turns on
-`noImplicitAny` (the base config leaves it off) because the copied files rely
-on it.

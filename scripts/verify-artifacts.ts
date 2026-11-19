@@ -67,6 +67,30 @@ async function readPackages(): Promise<Pkg[]> {
 }
 
 /**
+ * A package that is not public on npmjs: every `@softistx/*` package is
+ * published there, public, and nowhere else. No `restricted` access, no other
+ * registry, no `private: true`.
+ */
+export function accessProblems(manifest: Record<string, unknown>): string[] {
+	const name = manifest.name as string;
+	const config = manifest.publishConfig as Record<string, unknown> | undefined;
+	const problems: string[] = [];
+	if (
+		config?.registry !== 'https://registry.npmjs.org' ||
+		config.access !== 'public'
+	) {
+		problems.push(
+			`${name}: publishConfig must be { registry: "https://registry.npmjs.org", access: "public" }; ` +
+				'every package is public on npmjs',
+		);
+	}
+	if (manifest.private === true) {
+		problems.push(`${name}: is private: true but is published to npmjs`);
+	}
+	return problems;
+}
+
+/**
  * What a published manifest may not contain, measured on Bun 1.4.0 rather than
  * assumed:
  *
@@ -107,17 +131,7 @@ async function manifestProblems(
 		const manifest = JSON.parse(raw);
 		manifests.push(manifest);
 		own.add(manifest.name);
-		const config = manifest.publishConfig as
-			| Record<string, unknown>
-			| undefined;
-		if (
-			config?.registry !== 'https://npm.softistx.com' ||
-			config.access !== 'restricted'
-		) {
-			problems.push(
-				`${manifest.name}: publishConfig must be { registry: "https://npm.softistx.com", access: "restricted" }; these packages are private`,
-			);
-		}
+		problems.push(...accessProblems(manifest));
 		if (manifest.license !== 'MIT') {
 			problems.push(
 				`${manifest.name}: license is ${manifest.license}, not MIT`,

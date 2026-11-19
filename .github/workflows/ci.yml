@@ -25,10 +25,6 @@ concurrency:
 # to nightly.yml (the peer-range floors and majors, the newest peers); the
 # Firefox and WebKit Storybook job was removed (browser tests never run in CI
 # beyond the packages' own Chromium specs).
-# bunfig.toml reads it for the @softistx scope (npm.softistx.com).
-env:
-  NPM_REGISTRY_TOKEN: ${{ secrets.NPM_REGISTRY_TOKEN }}
-
 jobs:
   ci:
     name: CI
@@ -82,7 +78,7 @@ jobs:
       # The build exits 0 on packages that throw the instant they are imported.
       # This packs them, installs them as a consumer does and imports every
       # declared subpath but the browser-only ones. Also in nightly.yml and
-      # release.yml (`changeset:publish`).
+      # publish.yml (`changeset:publish`).
       - name: Verify the built artifacts load
         run: bun run verify:artifacts
       # A change to a package without a changeset never reaches a consumer.

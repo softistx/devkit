@@ -12,19 +12,11 @@ previews of your components.
 
 ## Install
 
-`@softistx/playwright` is a private package on the self-hosted registry npm.softistx.com. It moved from
+`@softistx/playwright` moved from
 `@nxgt/playwright` (npm), which gets no new version: replace the name in your imports
-and `package.json`. Tell your package manager where the scope lives and give it
-the read token. With Bun, in `bunfig.toml`:
+and `package.json`.
 
-```toml
-[install.scopes]
-"@softistx" = { url = "https://npm.softistx.com/", token = "$NPM_REGISTRY_TOKEN" }
-```
-
-```sh
-export NPM_REGISTRY_TOKEN=...   # the read token of npm.softistx.com; CI passes its own secret
-```
+Public on npmjs; a registry that proxies npmjs keeps working.
 
 ```bash
 bun add -d @softistx/playwright @playwright/test
