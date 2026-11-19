@@ -30,9 +30,7 @@ The message ends with the command that installs it, e.g.
 **When:** importing `@softistx/msw-graphql/schema` (it loads its peers once,
 with a top-level `await`) without `@graphql-tools/schema` or
 `@graphql-tools/mock` installed.
-**Why:** the optional peers are not declared in `peerDependencies` (GitHub
-Packages drops `peerDependenciesMeta`, which made every optional peer
-required), so installing `@softistx/msw-graphql` never brings them. `/schema`
+**Why:** the optional peers are not declared in `peerDependencies`, so installing `@softistx/msw-graphql` never brings them. `/schema`
 loads its own and names the one that is missing.
 **Fix:** add both to your `devDependencies`, in the ranges the README's
 "Optional peers" table names.

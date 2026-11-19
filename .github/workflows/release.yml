@@ -10,6 +10,7 @@ name: Release
 on:
   push:
     branches: [develop]
+  # A manual run opens the Version PR when the push run was lost or skipped.
   workflow_dispatch:
 
 concurrency:

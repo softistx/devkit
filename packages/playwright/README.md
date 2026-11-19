@@ -27,9 +27,7 @@ Two peers are required: `@playwright/test` (`^1.61.0`) and `typescript`
 
 ### Optional peers: install when you use <subpath>
 
-The packages below are not declared as peers at all (GitHub Packages drops
-`peerDependenciesMeta`, so an optional peer would be installed by every
-consumer). Add the ones your subpaths need to your own `devDependencies`, in
+Optional peers are not declared, so installing the package never pulls vitest, Storybook or msw for a subpath you do not use. Add the ones your subpaths need to your own `devDependencies`, in
 these ranges. A subpath whose package is missing fails with
 `@softistx/playwright/<subpath> needs <package> (<range>), an optional peer that is not installed`.
 

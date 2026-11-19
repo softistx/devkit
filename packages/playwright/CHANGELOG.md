@@ -34,7 +34,7 @@
 
 ### Minor Changes
 
-- [`7b8729c`](https://github.com/softistx/nxgt-devkit/commit/7b8729c8f7bf915a334ebdc342d4d9ff25ec775f) - The packages moved from `@nxgt/msw-graphql` and `@nxgt/playwright` (npm) to `@softistx/msw-graphql` and `@softistx/playwright` on GitHub Packages, private. Nothing in the API changed: replace the `@nxgt/` names with `@softistx/` in your imports and `package.json`, and add the `@softistx` scope to `bunfig.toml` with a token that has `read:packages`. The `@nxgt/` names get no new version.
+- [`7b8729c`](https://github.com/softistx/nxgt-devkit/commit/7b8729c8f7bf915a334ebdc342d4d9ff25ec775f) - The packages moved from `@nxgt/msw-graphql` and `@nxgt/playwright` (npm) to `@softistx/msw-graphql` and `@softistx/playwright`. Nothing in the API changed: replace the `@nxgt/` names with `@softistx/` in your imports and `package.json`. The `@nxgt/` names get no new version. (Then published on GitHub Packages; public on npmjs since 0.22.1.)
 
 ## 0.19.1
 

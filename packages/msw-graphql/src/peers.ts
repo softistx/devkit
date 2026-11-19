@@ -1,9 +1,10 @@
 /**
  * The packages a subpath needs that `@softistx/msw-graphql` does not declare.
  *
- * They are not in `peerDependencies`: GitHub Packages drops
- * `peerDependenciesMeta` from the metadata it serves, so an optional peer
- * declared there is installed by every consumer. A consumer adds the ones
+ * They are not in `peerDependencies`, so installing the package never pulls
+ * vitest, Storybook or msw for a subpath a consumer does not use (since #173,
+ * when the packages were on GitHub Packages, which drops `peerDependenciesMeta`).
+ * A consumer adds the ones
  * its subpaths need to its own dependencies, and the subpath loads each one
  * through `importPeer`, which names the package and its range when it is
  * missing. The same ranges are in `package.json` under `nxgt.optionalPeers`

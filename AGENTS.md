@@ -20,8 +20,11 @@ there is started until it has an entry in the work queue.
 
 It was started on 2026-09-27 on the skeleton of `softistx/nxgt-data`
 (`lay-out-a-library-monorepo` in the `nxgt-monorepo` plugin): the same build,
-artifact check, publish script, release workflow and conventions. When one of
-them changes there for a reason that applies here, change it here too.
+artifact check and conventions. When one of them changes there for a reason
+that applies here, change it here too. The publish script
+(`scripts/publish.ts`, `scripts/publish/*`) and the release workflows
+(`publish.yml`, and the shape of `release.yml`) come from nxgt-core, not from
+nxgt-data: see "Releasing".
 
 ## Where the code came from
 
@@ -66,8 +69,9 @@ Two things changed on the way in, and both are fixes, not style:
 Two peers are declared, both required: `@playwright/test` (every subpath but
 `./mailpit`, `./tap-targets` and `./storybook` needs it, the root included) and
 `typescript`. The packages a single subpath needs are **not declared at all**
-(#173, owner 2026-11-08): GitHub Packages drops `peerDependenciesMeta` from the
-packument, so an optional peer was installed by every consumer. Their ranges live
+(#173, owner 2026-11-08): so installing a package never pulls vitest, Storybook or msw for a subpath a
+consumer does not use (the packages were then on GitHub Packages, which drops
+`peerDependenciesMeta` from the packument). Their ranges live
 in `packages/playwright/package.json` under `nxgt.optionalPeers` (read by
 `scripts/verify-artifacts.ts` and `scripts/newest-peers.ts` through
 `scripts/optional-peers.ts`) and in `src/peers.ts` (`OPTIONAL_PEERS`, a spec keeps
@@ -303,16 +307,21 @@ packages" pull request, then tag and publish.
 - Before a package's first public publish, `npm pack --dry-run` must show no
   secret, no private app name and no licensed asset.
 - `scripts/publish.ts`, `scripts/publish/*`, `scripts/close-released-issues*`
-  and `publish.yml` are copies of nxgt-core's (canonical, abb0ef3 and later):
-  change nxgt-core's first, then every copy, keeping this repository's Biome
-  quote style. `scripts/close-released-issues*.ts` stay byte for byte; `biome.json`
-  has an override that turns the linter off for them, keep it when copying
-  again. `scripts/tsconfig.json` turns on `noImplicitAny` because the copied
-  files rely on it.
-- **Divergence of `scripts/verify-artifacts.ts` from nxgt-data's**: it is one
-  file here, not `scripts/artifacts/*`, it skips the browser-only subpaths
-  (see above), and its `accessProblems` is nxgt-data's `accessProblems` copied
-  as is. Workflows run on `${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}`.
+  and `publish.yml` are verbatim copies of nxgt-core's (canonical, abb0ef3 and
+  later): change nxgt-core's first, then every copy. `biome.json` has an
+  override that turns the linter off for `scripts/close-released-issues*.ts`;
+  keep it when copying again. `scripts/tsconfig.json` turns on `noImplicitAny`
+  because the copied files rely on it. nxgt-core's
+  `close-released-issues-copy.spec.ts` is left out on purpose: it reads
+  nxgt-core's `plugins/nxgt-issues`, which this repository does not have.
+- **Divergences from the canonical files**:
+  - `scripts/verify-artifacts.ts` (nxgt-data's): one file here, not
+    `scripts/artifacts/*` apart from `scripts/artifacts/access.ts` (and its
+    spec), nxgt-data's `accessProblems` moved out as is; it also skips the
+    browser-only subpaths (see above).
+  - `release.yml` keeps `workflow_dispatch` (a manual Version PR run), which
+    nxgt-domain's does not have.
+  - Workflows run on `${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}`.
 
 **CI stays light** (owner, 2026-11-05): a pull request runs ONE job, `CI`
 (`ci.yml`): Biome, build, type checking, `bun run test` (both packages, their

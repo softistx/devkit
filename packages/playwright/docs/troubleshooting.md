@@ -148,9 +148,7 @@ The message ends with the command that installs it, e.g.
 runs `/a11y`'s scan) at the first scan of a run;
 `./msw` when a test of `createMswTest` starts; `./storybook` when the Vitest
 config imports it.
-**Why:** the optional peers are not declared in `peerDependencies` (GitHub
-Packages drops `peerDependenciesMeta`, which made every optional peer
-required), so installing `@softistx/playwright` never brings them. Each
+**Why:** the optional peers are not declared in `peerDependencies`, so installing `@softistx/playwright` never brings them. Each
 subpath loads its own and names the one that is missing.
 **Fix:** add it to your `devDependencies`, in the range the message names.
 The README's "Optional peers" table lists every subpath's packages.
