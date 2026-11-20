@@ -48,6 +48,7 @@ function buildMockSchema<TContext = unknown>(options: MockSchemaOptions<TContext
 | `mocks` | `IMocks` | none | Generated values by type name; give one per custom scalar |
 
 It is `makeExecutableSchema` followed by `addMocksToSchema({ preserveResolvers: true })`.
+
 Pass `TContext` to type the third resolver argument, matching the executor's
 `context`:
 
@@ -60,6 +61,18 @@ const schema = buildMockSchema<{ token: string | null }>({
 
 Any other executable `GraphQLSchema` works with `createExecutor`; this helper
 is only the quick way to get one.
+
+### `@defer` and `@stream`
+
+A schema printed by a server with incremental delivery declares `directive
+@defer` and `directive @stream`. graphql-js `execute` refuses such a schema
+unless incremental execution is on, and the mocks answer in one piece, so
+`buildMockSchema` drops those two definitions (and only those) before it
+builds the mocks. An operation that uses `@defer` or `@stream` then fails
+validation with an unknown-directive error, since the mock server does not
+deliver incrementally. A schema you build yourself and pass to `createExecutor`
+is used as is: drop the two directives from it, or build it with
+`buildMockSchema`.
 
 ## `loadSdl`
 

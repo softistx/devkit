@@ -381,3 +381,18 @@ a promise that never settles, the stream stays open; `control.reset()`
 an `await` only returns once that settles. Script waits with `setTimeout` or an
 abortable promise. A request without `Accept: text/event-stream` is not
 streamed either: send the header.
+
+## Every operation fails because the schema declares `@defer` or `@stream`
+
+**When**: the SDL comes from a server with incremental delivery, and graphql-js
+`execute` refuses the schema it builds.
+
+**Why**: `execute` rejects a schema that declares `@defer` or `@stream` unless
+incremental execution is enabled, and the mocks answer in one piece.
+
+**Fix**: build the schema with `buildMockSchema`, which drops those two
+directive definitions:
+
+```ts
+const schema = buildMockSchema({ typeDefs: await loadSdl({ file }) });
+```
