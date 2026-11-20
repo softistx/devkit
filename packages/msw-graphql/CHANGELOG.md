@@ -1,5 +1,11 @@
 # @softistx/msw-graphql
 
+## 0.9.2
+
+### Patch Changes
+
+- [#194](https://github.com/softistx/nxgt-devkit/pull/194) [`655d42f`](https://github.com/softistx/nxgt-devkit/commit/655d42f416bee7c3be2fa2867f1cd7e8cb37d5c4) Thanks [@SteveGT96](https://github.com/SteveGT96)! - `buildMockSchema` drops the `@defer` and `@stream` directive definitions a server schema declares, so the mock executor no longer fails on such a schema: the mocks answer in one piece.
+
 ## 0.9.1
 
 ### Patch Changes
