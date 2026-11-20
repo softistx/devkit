@@ -1,6 +1,6 @@
 import type { IMocks } from '@graphql-tools/mock';
 import type { IExecutableSchemaDefinition } from '@graphql-tools/schema';
-import type { GraphQLSchema } from 'graphql';
+import { GraphQLSchema } from 'graphql';
 import { importPeer, type OptionalPeer } from '../peers';
 
 // Optional peers, loaded here rather than by static imports so that a missing
@@ -24,17 +24,35 @@ export type MockSchemaOptions<TContext = unknown> = {
 	mocks?: IMocks;
 };
 
+// Incremental delivery: graphql-js `execute` refuses a schema that declares
+// these unless incremental execution is on, and the mocks answer in one piece.
+const INCREMENTAL_DIRECTIVES = new Set(['defer', 'stream']);
+
 /**
  * An executable schema whose resolvers answer where they exist and whose
  * every other field is generated from its type: `makeExecutableSchema`, then
- * `addMocksToSchema` with `preserveResolvers`.
+ * `addMocksToSchema` with `preserveResolvers`. The `@defer` and `@stream`
+ * definitions a server schema may declare are dropped first, because the
+ * mocks answer in one piece and `execute` refuses a schema that declares them.
  */
 export function buildMockSchema<TContext = unknown>(
 	options: MockSchemaOptions<TContext>,
 ): GraphQLSchema {
 	const { typeDefs, resolvers, mocks } = options;
+	const executable = makeExecutableSchema<TContext>({ typeDefs, resolvers });
+	const config = executable.toConfig();
+	const schema = config.directives.some((d) =>
+		INCREMENTAL_DIRECTIVES.has(d.name),
+	)
+		? new GraphQLSchema({
+				...config,
+				directives: config.directives.filter(
+					(d) => !INCREMENTAL_DIRECTIVES.has(d.name),
+				),
+			})
+		: executable;
 	return addMocksToSchema({
-		schema: makeExecutableSchema<TContext>({ typeDefs, resolvers }),
+		schema,
 		mocks,
 		preserveResolvers: true,
 	});
