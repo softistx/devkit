@@ -1,5 +1,15 @@
 # @softistx/msw-graphql
 
+## 0.10.0
+
+### Minor Changes
+
+- [#202](https://github.com/softistx/nxgt-devkit/pull/202) [`39fbed5`](https://github.com/softistx/nxgt-devkit/commit/39fbed57092e53f5bc415096f9a5017e18e994b4) Thanks [@SteveGT96](https://github.com/SteveGT96)! - `createExecutor` now sets the response headers an error names under `extensions.http.headers`, as GraphQL Yoga does: a resolver error of a query or a mutation, and the error the `guard` returns. A mocked `429` can carry `retry-after` (`new GraphQLHttpError('rate-limited', 429, { http: { headers: { 'retry-after': '30' } } })`). A subscription refused before its stream already did.
+  
+  `GraphQLHttpError` now merges an `http` given in its `extensions` into the default `{ status }` instead of replacing it, so headers need no second status. An explicit `http.status` there still sets the status of a resolver error; a `guard` refusal answers the constructor's status.
+
+- [#203](https://github.com/softistx/nxgt-devkit/pull/203) [`3a94764`](https://github.com/softistx/nxgt-devkit/commit/3a94764d021b3b4aea19630023387999dae8e822) Thanks [@SteveGT96](https://github.com/SteveGT96)! - `createTestClient(execute, { url, headers })` is a typed client for unit tests: `call(document, variables, headers?)` runs a generated `TypedDocumentNode<Result, Variables>` against the executor, with no msw and no HTTP, and returns a `FormattedExecutionResult<Result>`; a string operation is typed by the schema's roots (`createTestClient<SchemaRoots<Query, Mutation>>`). An app no longer copies that helper.
+
 ## 0.9.2
 
 ### Patch Changes
