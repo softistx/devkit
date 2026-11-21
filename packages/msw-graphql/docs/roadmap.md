@@ -22,6 +22,10 @@ Nothing is parked.
 
 ## Shipped
 
+- **A typed client for unit tests** — `createTestClient(execute)` runs a
+  generated document against the executor and types the answer by the
+  document's selection, or by the schema's roots for a string, so an app no
+  longer writes that helper itself.
 - **Mock scopes** — `control.scope(id)` keeps the forced failure, overrides and
   event streams per scope, `handle` reads `x-mock-scope`, and `scopeOf` /
   `withScope` carry the scope from an app's request to its API calls, so

@@ -396,3 +396,24 @@ directive definitions:
 ```ts
 const schema = buildMockSchema({ typeDefs: await loadSdl({ file }) });
 ```
+
+## `The mock API answered <status> without a JSON body`
+
+For example `The mock API answered 503 without a JSON body`; the number is
+the status of the bodyless answer.
+
+**When:** calling `createTestClient(execute).call(…)` while the API is made
+to fail with 503 (`control.fail(503)`, or `state.failing = 503`).
+**Why:** a 503 from the executor has no body, as a gateway's has, so there is
+no `data` or `errors` for the client to return.
+**Fix:** reset the control before the call (`await control.reset()`), or
+give the executor a private state so another test's failure does not reach
+it. To test the down API itself, call the executor and read the status:
+
+```ts
+const response = await execute({
+	query: '{ whoami }',
+	request: new Request('http://api.test/graphql', { method: 'POST' }),
+});
+expect(response.status).toBe(503);
+```

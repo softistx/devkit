@@ -201,3 +201,99 @@ const state = createMockState();
 const execute = createExecutor({ schema, state });
 const control = createMockControl({ server, state });
 ```
+
+## A typed client for unit tests
+
+`createTestClient(execute, options?)` wraps that call for a resolver's unit
+tests: it builds the `Request`, prints the document and reads the JSON answer,
+typed. `StudentDocument`, `Query` and `Mutation` below are your app's own
+codegen outputs.
+
+```ts
+import { expect, test } from 'bun:test';
+import { createTestClient, type SchemaRoots } from '@softistx/msw-graphql';
+import { StudentDocument } from '~/generated/graphql';
+import type { Mutation, Query } from '~/generated/resolvers';
+
+const client = createTestClient<SchemaRoots<Query, Mutation>>(execute, {
+	url: 'http://localhost:3000/graphql',
+	headers: { 'x-client': 'my-app' },
+});
+
+test('a student is read by id', async () => {
+	const answer = await client.call(StudentDocument, { id: '7' });
+	expect(answer.data?.student?.name).toBe('Ada');
+});
+
+test('a missing student is refused', async () => {
+	const answer = await client.call(StudentDocument, { id: '404' });
+	expect(answer.errors?.[0]?.extensions?.code).toBe('not-found');
+});
+```
+
+```ts
+function createTestClient<Roots = Record<string, unknown>>(
+	executor: Executor,
+	options?: { url?: string; headers?: Record<string, string> },
+): TestClient<Roots>;
+
+type TestClient<Roots> = {
+	call: {
+		// A typed document: `data` is its result, the variables are checked.
+		<Result, Variables>(
+			document: TypedDocument<Result, Variables>,
+			variables: Variables, // optional when the document needs none
+			headers?: TestHeaders | Promise<TestHeaders>,
+		): Promise<FormattedExecutionResult<Result>>;
+		// A string: `data` is `Roots`.
+		(
+			query: string,
+			variables?: Record<string, unknown>,
+			headers?: TestHeaders | Promise<TestHeaders>,
+		): Promise<FormattedExecutionResult<Roots>>;
+	};
+};
+```
+
+- **A typed document** is what GraphQL codegen generates: a
+  `TypedDocumentNode<Result, Variables>` of
+  `@graphql-typed-document-node/core` (the `client` preset in its default
+  `documentMode`, or `typed-document-node`; not the `TypedDocumentString` of
+  `documentMode: 'string'`). `TypedDocument` is the same shape, declared in this
+  package, so nothing more is installed. `data` is typed by the document's
+  own selection, and variables of another shape do not compile. A document
+  whose variables are all optional is called without any:
+  `client.call(ViewerDocument)`.
+- **A string** is for an operation the app does not have, an ad hoc probe of
+  the schema. Its `data` is typed by `Roots`: give the generated root types,
+  `SchemaRoots<Query, Mutation>` (every root field, without `__typename`;
+  `SchemaRoots<Query>` for a schema without mutations). The type holds every
+  root field, whatever the string selects: read the ones it asked for.
+  Without `Roots`, `data` is a `Record<string, unknown>`.
+- **Headers.** `options.headers` go with every call (a client header the
+  guard demands, say); a call's third argument adds to them and wins, whatever the case of the
+  name (`authorization` replaces `Authorization`). It may
+  be a promise, for a helper that opens a session first:
+  `client.call(document, variables, sessionOf('ada@example.com'))`.
+  `content-type: application/json` is set unless a header replaces it.
+- **The request** is a `POST` to `options.url` (default
+  `http://localhost/graphql`) that carries the headers and no body: the
+  executor's guard and context read headers.
+- **The answer** is the response's JSON, a `FormattedExecutionResult`: `data`,
+  `errors` with their `extensions`. The HTTP status is not kept, but a
+  `GraphQLHttpError` leaves it in `errors[0].extensions.http.status`. Parse
+  and validation errors come back the same way, in `errors` without `data`.
+  This is the one place where the type is asserted rather than checked: the
+  executor answered a document the schema validated, so the body is that
+  document's result, as long as the generated types match the schema.
+- An answer without a body (the API made to fail with 503) throws
+  `The mock API answered 503 without a JSON body`: test a down API through
+  the executor itself and read `response.status`, as in
+  [Calling it without msw](#calling-it-without-msw).
+- **Queries and mutations only.** A subscription is not streamed through
+  `call`; script its stream as in
+  [Subscriptions over SSE](#subscriptions-over-sse).
+
+It tests the resolvers' rules. A test of the msw handlers themselves (the
+variables check, the URL) goes through `createMockFetch`'s
+[`fetch`](fetch.md).
