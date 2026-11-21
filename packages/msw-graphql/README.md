@@ -64,7 +64,7 @@ Node server patches the process.
 
 | Subpath | Exports | Needs |
 | --- | --- | --- |
-| `@softistx/msw-graphql` | `createExecutor`, `graphqlEndpoint`, `GraphQLHttpError`, `bearerToken`, `createMockState`, `mockState`, `failure`, `closeStreams`, `scopeOf`, `withScope`, `currentScope`, `SCOPE_HEADER`, `scoped`, `scopedValue`, `scopedCounter`, `clearScopedState`; types `Executor`, `ExecutorInput`, `ExecutorOptions`, `MockState` | `msw`, `graphql` |
+| `@softistx/msw-graphql` | `createExecutor`, `graphqlEndpoint`, `GraphQLHttpError`, `bearerToken`, `createMockState`, `mockState`, `failure`, `closeStreams`, `scopeOf`, `withScope`, `currentScope`, `SCOPE_HEADER`, `scoped`, `scopedValue`, `scopedCounter`, `clearScopedState`, `createTestClient`; types `Executor`, `ExecutorInput`, `ExecutorOptions`, `MockState`, `TestClient`, `TestClientOptions`, `TestHeaders`, `SchemaRoots`, `TypedDocument` | `msw`, `graphql` |
 | `@softistx/msw-graphql/schema` | `buildMockSchema` | + `@graphql-tools/schema`, `@graphql-tools/mock` |
 | `@softistx/msw-graphql/sdl` | `loadSdl` | nothing |
 | `@softistx/msw-graphql/browser` | `enableMocking` (msw worker, handlers imported on demand) | `msw`, a browser |
@@ -277,6 +277,33 @@ const schema = buildMockSchema({
 See [docs/guide/executor.md](docs/guide/executor.md#subscriptions-over-sse).
 
 ### Unit tests without HTTP
+
+`createTestClient` calls the executor directly, with no msw and no HTTP. A
+generated document types the answer by its own selection and checks the
+variables; a string is typed by the schema's roots. The document and the
+root types come from your app's own codegen.
+
+```ts
+import { createTestClient, type SchemaRoots } from '@softistx/msw-graphql';
+import { StudentDocument } from '~/generated/graphql';
+import type { Mutation, Query } from '~/generated/resolvers';
+import { execute } from './mocks/executor';
+
+const client = createTestClient<SchemaRoots<Query, Mutation>>(execute, {
+	headers: { 'x-client': 'my-app' }, // sent with every call
+});
+
+const answer = await client.call(StudentDocument, { id: '7' });
+answer.data?.student?.name; // typed by the document
+answer.errors?.[0]?.extensions; // a refusal's code and status
+
+// An ad hoc probe, typed by `Query` and `Mutation`; a call's headers win.
+const probe = await client.call('{ whoami }', {}, { authorization: 'Bearer t' });
+```
+
+See [docs/guide/executor.md](docs/guide/executor.md#a-typed-client-for-unit-tests).
+
+The control works without HTTP too:
 
 ```ts
 import { createMockControl } from '@softistx/msw-graphql/control';

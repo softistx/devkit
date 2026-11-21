@@ -22,3 +22,11 @@ export {
 } from './scoped-state';
 export { createMockState, type MockState, mockState } from './state';
 export { closeStreams } from './subscription';
+export {
+	createTestClient,
+	type SchemaRoots,
+	type TestClient,
+	type TestClientOptions,
+	type TestHeaders,
+	type TypedDocument,
+} from './test-client';
