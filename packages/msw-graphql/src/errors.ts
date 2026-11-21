@@ -8,6 +8,15 @@ import { GraphQLError } from 'graphql';
  * ```ts
  * throw new GraphQLHttpError('students.errors.not-found', 404);
  * ```
+ *
+ * An `http` given in `extensions` is merged into `{ status }`, so response
+ * headers need no second status:
+ *
+ * ```ts
+ * throw new GraphQLHttpError('rate-limited', 429, {
+ * 	http: { headers: { 'retry-after': '30' } },
+ * });
+ * ```
  */
 export class GraphQLHttpError extends GraphQLError {
 	readonly status: number;
@@ -17,7 +26,11 @@ export class GraphQLHttpError extends GraphQLError {
 		status: number,
 		extensions: Record<string, unknown> = {},
 	) {
-		super(code, { extensions: { code, http: { status }, ...extensions } });
+		const { http, ...rest } = extensions;
+		const named = typeof http === 'object' && http !== null ? http : {};
+		super(code, {
+			extensions: { code, http: { status, ...named }, ...rest },
+		});
 		this.name = 'GraphQLHttpError';
 		this.status = status;
 	}

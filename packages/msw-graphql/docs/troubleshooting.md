@@ -8,14 +8,15 @@ were reproduced while writing this page.
   [Node >= 22.12](#msw-3-needs-node--2212),
   [`@softistx/msw-graphql/<subpath> needs <package> (<range>), an optional peer that is not installed`](#softistxmsw-graphqlsubpath-needs-package-range-an-optional-peer-that-is-not-installed)
 - Runtime: [not intercepted under Bun (before 0.3.0)](#failed-to-replace-a-global-value-at-_wraphandle-not-a-global-value),
-  [`server.events` under Bun](#nxgtmsw-graphql-serverevents-is-not-available-under-bun-with-msw-3),
-  [`server.boundary()` under Bun](#nxgtmsw-graphql-serverboundary-is-not-available-under-bun-with-msw-3),
+  [`server.events` under Bun](#softistxmsw-graphql-serverevents-is-not-available-under-bun-with-msw-3),
+  [`server.boundary()` under Bun](#softistxmsw-graphql-serverboundary-is-not-available-under-bun-with-msw-3),
   [production](#createmockcontrol-is-dev-and-test-only-node_env-is-production),
   [`createMockFetch: no handler`](#createmockfetch-no-handler-for-method-url),
   [`Cannot bypass a request when using the "error" strategy`](#msw-cannot-bypass-a-request-when-using-the-error-strategy-for-the-onunhandledrequest-option),
   [`server is already listening`](#failed-to-call-serverlisten-the-server-is-already-listening),
   [`unknown strategy`](#failed-to-react-to-an-unhandled-request-unknown-strategy-value),
   [control answers](#the-control-answers-415-404-405-or-400),
+  [no `Retry-After` on a mocked 429](#a-mocked-429-has-no-retry-after-header),
   [parallel specs](#mock-server-specs-fail-when-run-in-parallel),
   [second `startMockServer` ignored](#my-second-startmockserver-calls-handlers-or-options-are-ignored),
   [`loadSdl`](#loadsdl-needs-a-vite-callback-a-file-or-both),
@@ -383,12 +384,12 @@ bun add graphql@^17      # one version everywhere
 `extensions.http.headers`. Before 0.10.0 it set none for a query, a mutation or
 a guard refusal.
 
-**Fix**: on 0.10.0 or later, name the headers, with the status beside them (the
-`extensions` argument replaces the default `http`):
+**Fix**: on 0.10.0 or later, name the headers (the `http` given is merged into
+the default `{ status }`):
 
 ```ts
 throw new GraphQLHttpError('rate-limited', 429, {
-	http: { status: 429, headers: { 'retry-after': '30' } },
+	http: { headers: { 'retry-after': '30' } },
 });
 ```
 

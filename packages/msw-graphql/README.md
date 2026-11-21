@@ -109,7 +109,7 @@ are set on the response:
 
 ```ts
 throw new GraphQLHttpError('rate-limited', 429, {
-	http: { status: 429, headers: { 'retry-after': '30' } },
+	http: { headers: { 'retry-after': '30' } },
 }); // 429 with `retry-after: 30`, from a resolver or returned by the `guard`
 ```
 

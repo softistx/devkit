@@ -15,7 +15,7 @@ function setup(state = createMockState()) {
 			if (client === 'bad') return new GraphQLHttpError('client-refused', 403);
 			if (client === 'slow')
 				return new GraphQLHttpError('rate-limited', 429, {
-					http: { status: 429, headers: { 'retry-after': '60' } },
+					http: { headers: { 'retry-after': '60' } },
 				});
 			return null;
 		},
@@ -132,6 +132,14 @@ describe('createExecutor', () => {
 		expect(body.errors[0].extensions.code).toBe('rate-limited');
 	});
 
+	test('the last error to name a header wins, and may name the content type', async () => {
+		const { run } = setup();
+		const { status, headers } = await run('{ limited problem }');
+		expect(status).toBe(429);
+		expect(headers.get('retry-after')).toBe('5');
+		expect(headers.get('content-type')).toBe('application/problem+json');
+	});
+
 	test('an error that names no header adds none', async () => {
 		const { run } = setup();
 		const { headers } = await run('{ student(id: "404") { id } }');
@@ -179,5 +187,13 @@ describe('GraphQLHttpError', () => {
 			http: { status: 409 },
 			fields: [],
 		});
+	});
+
+	test('merges a given http into the status', () => {
+		const headers = { 'retry-after': '30' };
+		const error = new GraphQLHttpError('x', 429, { http: { headers } });
+		expect(error.extensions.http).toEqual({ status: 429, headers });
+		const explicit = new GraphQLHttpError('x', 429, { http: { status: 503 } });
+		expect(explicit.extensions.http).toEqual({ status: 503 });
 	});
 });

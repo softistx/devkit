@@ -22,11 +22,10 @@ Nothing is parked.
 
 ## Shipped
 
-- **Response headers from an error** — an error's `extensions.http.headers`
+- **Response headers from an error** (0.10.0) — an error's `extensions.http.headers`
   (a `retry-after` on a 429) are set on the response of a query or a mutation
   and of a `guard` refusal, as they already were for a subscription refused
   before its stream.
-
 - **Mock scopes** — `control.scope(id)` keeps the forced failure, overrides and
   event streams per scope, `handle` reads `x-mock-scope`, and `scopeOf` /
   `withScope` carry the scope from an app's request to its API calls, so

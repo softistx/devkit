@@ -95,7 +95,7 @@ class GraphQLHttpError extends GraphQLError {
 }
 ```
 
-The message is the `code`; `extensions` is `{ code, http: { status }, ...extensions }`.
+The message is the `code`; `extensions` is `{ code, http: { status }, ...extensions }`, an `http` given there being merged into `{ status }`.
 Throw it from a resolver to answer a status:
 
 ```ts
@@ -124,32 +124,40 @@ error the `guard` returns:
 
 ```ts
 import { createExecutor, GraphQLHttpError } from '@softistx/msw-graphql';
+import { buildMockSchema } from '@softistx/msw-graphql/schema';
 
 const rateLimited = () =>
 	new GraphQLHttpError('rate-limited', 429, {
-		http: { status: 429, headers: { 'retry-after': '30' } },
+		http: { headers: { 'retry-after': '30' } },
 	});
 
-const resolvers = {
-	Query: {
-		search: () => {
-			throw rateLimited();
+const schema = buildMockSchema({
+	typeDefs: 'type Query { search: String }',
+	resolvers: {
+		Query: {
+			search: () => {
+				throw rateLimited();
+			},
 		},
 	},
-};
+});
 
 const execute = createExecutor({
 	schema,
 	guard: (request) => (request.headers.get('x-client') === 'slow' ? rateLimited() : null),
 });
 
+const request = new Request('https://api.example.com/graphql', { method: 'POST' });
 const response = await execute({ query: '{ search }', request });
 response.status;                     // 429
 response.headers.get('retry-after'); // '30'
 ```
 
-- The `extensions` argument replaces the default `http: { status }`, so repeat
-  the `status` beside the `headers`.
+- An `http` given in the `extensions` argument is merged into the default
+  `http: { status }`, so the status is written once (0.10.0; before that it
+  replaced it and the status had to be repeated).
+- A header name the platform refuses (a space in it) throws a `TypeError`;
+  give the headers as a plain object, not a `Headers` instance.
 - Values are sent as strings (`30` becomes `'30'`). When several errors name
   the same header, the last one wins.
 - The body still carries `extensions.http`, and `content-type` stays
@@ -203,7 +211,7 @@ const schema = buildMockSchema({
 | Script | Answer |
 | --- | --- |
 | Yield values, then return | One `next` event each, then `complete` |
-| `subscribe` throws before the stream (`throw new GraphQLHttpError('rate-limited', 429, { http: { status: 429, headers: { 'retry-after': '30' } } })`) | No stream: a JSON `{ errors }` with that real HTTP status, and the headers named in `extensions.http.headers` |
+| `subscribe` throws before the stream (`throw new GraphQLHttpError('rate-limited', 429, { http: { headers: { 'retry-after': '30' } } })`) | No stream: a JSON `{ errors }` with that real HTTP status, and the headers named in `extensions.http.headers` |
 | The iterator throws mid-stream | A last `next` event `{ errors: [...] }`, then `complete` |
 | A resolver error on one event | That event's `next` carries `{ data, errors }`; the stream goes on |
 | The client aborts, or `control.reset()` / `closeStreams(state)` runs | The iterator is returned (`finally` blocks run) and the stream ends cleanly |

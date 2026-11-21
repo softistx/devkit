@@ -42,6 +42,15 @@ const frame = (event: string, data?: unknown) =>
 		`event: ${event}\ndata:${data === undefined ? '' : ` ${JSON.stringify(data)}`}\n\n`,
 	);
 
+/** A subscription refused before its stream: a JSON answer, not events. */
+function refusal(result: ExecutionResult): Response {
+	const body = JSON.parse(JSON.stringify(result));
+	return Response.json(body, {
+		status: statusOf(result.errors),
+		headers: headersOf(result.errors),
+	});
+}
+
 type Options = {
 	schema: GraphQLSchema;
 	document: DocumentNode;
@@ -77,13 +86,7 @@ export async function serveSubscription(options: Options): Promise<Response> {
 		contextValue: options.context,
 	});
 
-	if (!isAsyncIterable(source)) {
-		const body = JSON.parse(JSON.stringify(source));
-		return Response.json(body, {
-			status: statusOf(source.errors),
-			headers: headersOf(source.errors),
-		});
-	}
+	if (!isAsyncIterable(source)) return refusal(source);
 
 	const iterator = source[Symbol.asyncIterator]();
 	let stream: MockStream | undefined;
