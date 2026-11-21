@@ -397,7 +397,10 @@ directive definitions:
 const schema = buildMockSchema({ typeDefs: await loadSdl({ file }) });
 ```
 
-## `The mock API answered 503 without a JSON body`
+## `The mock API answered <status> without a JSON body`
+
+For example `The mock API answered 503 without a JSON body`; the number is
+the status of the bodyless answer.
 
 **When:** calling `createTestClient(execute).call(…)` while the API is made
 to fail with 503 (`control.fail(503)`, or `state.failing = 503`).

@@ -270,7 +270,8 @@ See [docs/guide/executor.md](docs/guide/executor.md#subscriptions-over-sse).
 
 `createTestClient` calls the executor directly, with no msw and no HTTP. A
 generated document types the answer by its own selection and checks the
-variables; a string is typed by the schema's roots.
+variables; a string is typed by the schema's roots. The document and the
+root types come from your app's own codegen.
 
 ```ts
 import { createTestClient, type SchemaRoots } from '@softistx/msw-graphql';

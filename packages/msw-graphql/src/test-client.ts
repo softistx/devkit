@@ -67,7 +67,8 @@ export type TestClient<Roots = Record<string, unknown>> = {
  * A client for unit tests: it calls `executor` directly, with no msw and no
  * HTTP, as a generated handler does once the variables pass. Each call is a
  * POST `Request` to `url` that carries the headers (the executor's guard and
- * context read them) and no body.
+ * context read them) and no body. Queries and mutations only: a subscription
+ * is not streamed.
  *
  * `Roots` types the answer of a string operation: give it the generated root
  * types, `createTestClient<SchemaRoots<Query, Mutation>>(execute)`.
@@ -83,17 +84,19 @@ export function createTestClient<Roots = Record<string, unknown>>(
 		variables: Record<string, unknown> = {},
 		headers: TestHeaders | Promise<TestHeaders> = {},
 	) => {
+		// Set one by one: `Headers` ignores the case of a name, so a call's
+		// `authorization` replaces a default `Authorization` instead of
+		// joining it.
+		const merged = new Headers({ 'content-type': 'application/json' });
+		for (const source of [defaults, await headers]) {
+			for (const [name, value] of Object.entries(source)) {
+				merged.set(name, value);
+			}
+		}
 		const response = await executor({
 			query: typeof document === 'string' ? document : print(document),
 			variables: { ...variables },
-			request: new Request(url, {
-				method: 'POST',
-				headers: {
-					'content-type': 'application/json',
-					...defaults,
-					...(await headers),
-				},
-			}),
+			request: new Request(url, { method: 'POST', headers: merged }),
 		});
 		if (response.body === null) {
 			throw new Error(

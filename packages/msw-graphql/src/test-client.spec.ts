@@ -144,10 +144,37 @@ describe('createTestClient', () => {
 		expect(byDefault.data?.whoami).toBe('default');
 	});
 
+	test('a header replaces the same name in another case', async () => {
+		const { client, seen } = setup({
+			headers: {
+				Authorization: 'Bearer default',
+				'Content-Type': 'text/plain',
+			},
+		});
+		const answer = await client.call(
+			'{ whoami }',
+			{},
+			{
+				authorization: 'Bearer call',
+			},
+		);
+		expect(answer.data?.whoami).toBe('call');
+		expect(seen[0]?.headers.get('content-type')).toBe('text/plain');
+	});
+
 	test('the guard refuses through the same headers', async () => {
 		const { client } = setup({ headers: { 'x-client': 'bad' } });
 		const answer = await client.call(WHOAMI_QUERY);
 		expect(answer.errors?.[0]?.message).toBe('client-refused');
+	});
+
+	test('a failing API with a body answers through errors', async () => {
+		const { client, state } = setup();
+		state.failing = 500;
+		const answer = await client.call(WHOAMI_QUERY);
+		expect(answer.errors?.[0]?.extensions).toMatchObject({
+			http: { status: 500 },
+		});
 	});
 
 	test('an answer without a body (a 503) throws, naming the status', async () => {

@@ -189,11 +189,25 @@ test('a missing student is a 404', async () => {
 });
 ```
 
+`failure(status)` is the executor's down-API answer, exported to build the
+same `Response` by hand. `createMockState()` makes a private `MockState` for a
+test that must not share the process-global one:
+
+```ts
+import { createExecutor, createMockState } from '@softistx/msw-graphql';
+import { createMockControl } from '@softistx/msw-graphql/control';
+
+const state = createMockState();
+const execute = createExecutor({ schema, state });
+const control = createMockControl({ server, state });
+```
+
 ## A typed client for unit tests
 
 `createTestClient(execute, options?)` wraps that call for a resolver's unit
 tests: it builds the `Request`, prints the document and reads the JSON answer,
-typed.
+typed. `StudentDocument`, `Query` and `Mutation` below are your app's own
+codegen outputs.
 
 ```ts
 import { expect, test } from 'bun:test';
@@ -243,8 +257,9 @@ type TestClient<Roots> = {
 
 - **A typed document** is what GraphQL codegen generates: a
   `TypedDocumentNode<Result, Variables>` of
-  `@graphql-typed-document-node/core` (the `client` preset, or
-  `typed-document-node`). `TypedDocument` is the same shape, declared in this
+  `@graphql-typed-document-node/core` (the `client` preset in its default
+  `documentMode`, or `typed-document-node`; not the `TypedDocumentString` of
+  `documentMode: 'string'`). `TypedDocument` is the same shape, declared in this
   package, so nothing more is installed. `data` is typed by the document's
   own selection, and variables of another shape do not compile. A document
   whose variables are all optional is called without any:
@@ -256,7 +271,8 @@ type TestClient<Roots> = {
   root field, whatever the string selects: read the ones it asked for.
   Without `Roots`, `data` is a `Record<string, unknown>`.
 - **Headers.** `options.headers` go with every call (a client header the
-  guard demands, say); a call's third argument adds to them and wins. It may
+  guard demands, say); a call's third argument adds to them and wins, whatever the case of the
+  name (`authorization` replaces `Authorization`). It may
   be a promise, for a helper that opens a session first:
   `client.call(document, variables, sessionOf('ada@example.com'))`.
   `content-type: application/json` is set unless a header replaces it.
@@ -272,21 +288,12 @@ type TestClient<Roots> = {
   document's result, as long as the generated types match the schema.
 - An answer without a body (the API made to fail with 503) throws
   `The mock API answered 503 without a JSON body`: test a down API through
-  the executor itself, as above.
+  the executor itself and read `response.status`, as in
+  [Calling it without msw](#calling-it-without-msw).
+- **Queries and mutations only.** A subscription is not streamed through
+  `call`; script its stream as in
+  [Subscriptions over SSE](#subscriptions-over-sse).
 
 It tests the resolvers' rules. A test of the msw handlers themselves (the
 variables check, the URL) goes through `createMockFetch`'s
 [`fetch`](fetch.md).
-
-`failure(status)` is the executor's down-API answer, exported to build the
-same `Response` by hand. `createMockState()` makes a private `MockState` for a
-test that must not share the process-global one:
-
-```ts
-import { createExecutor, createMockState } from '@softistx/msw-graphql';
-import { createMockControl } from '@softistx/msw-graphql/control';
-
-const state = createMockState();
-const execute = createExecutor({ schema, state });
-const control = createMockControl({ server, state });
-```
