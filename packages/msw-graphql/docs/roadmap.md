@@ -22,6 +22,10 @@ Nothing is parked.
 
 ## Shipped
 
+- **Response headers from an error** (0.10.0) — an error's `extensions.http.headers`
+  (a `retry-after` on a 429) are set on the response of a query or a mutation
+  and of a `guard` refusal, as they already were for a subscription refused
+  before its stream.
 - **A typed client for unit tests** — `createTestClient(execute)` runs a
   generated document against the executor and types the answer by the
   document's selection, or by the schema's roots for a string, so an app no

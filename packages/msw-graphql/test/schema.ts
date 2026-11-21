@@ -11,6 +11,8 @@ export const typeDefs = /* GraphQL */ `
 		whoami: String
 		boom: String
 		plain: String
+		limited: String
+		problem: String
 	}
 	type Mutation { removeStudent(id: ID!): Boolean! }
 	type Event { type: String!, text: String }
@@ -53,6 +55,21 @@ export const schema = buildMockSchema<{ token: string | null }>({
 			},
 			boom: () => {
 				throw new GraphQLHttpError('teapot', 418, { hint: 'tea' });
+			},
+			limited: () => {
+				throw new GraphQLHttpError('rate-limited', 429, {
+					http: { headers: { 'retry-after': '30' } },
+				});
+			},
+			problem: () => {
+				throw new GraphQLHttpError('problem', 429, {
+					http: {
+						headers: {
+							'retry-after': 5,
+							'content-type': 'application/problem+json',
+						},
+					},
+				});
 			},
 		},
 	},

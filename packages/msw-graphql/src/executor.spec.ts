@@ -10,10 +10,15 @@ function setup(state = createMockState()) {
 		schema,
 		state,
 		context: (request) => ({ token: bearerToken(request) }),
-		guard: (request) =>
-			request.headers.get('x-client') === 'bad'
-				? new GraphQLHttpError('client-refused', 403)
-				: null,
+		guard: (request) => {
+			const client = request.headers.get('x-client');
+			if (client === 'bad') return new GraphQLHttpError('client-refused', 403);
+			if (client === 'slow')
+				return new GraphQLHttpError('rate-limited', 429, {
+					http: { headers: { 'retry-after': '60' } },
+				});
+			return null;
+		},
 	});
 	const run = async (
 		query: string,
@@ -32,6 +37,7 @@ function setup(state = createMockState()) {
 		});
 		return {
 			status: response.status,
+			headers: response.headers,
 			body: response.status === 503 ? null : await response.json(),
 		};
 	};
@@ -106,6 +112,40 @@ describe('createExecutor', () => {
 		expect(body.errors[0].extensions.code).toBe('client-refused');
 	});
 
+	test('an execution error sets the headers it names', async () => {
+		const { run } = setup();
+		const { status, headers, body } = await run('{ limited }');
+		expect(status).toBe(429);
+		expect(headers.get('retry-after')).toBe('30');
+		expect(headers.get('content-type')).toContain('application/json');
+		expect(body.errors[0].extensions.code).toBe('rate-limited');
+	});
+
+	test('a guard refusal sets the headers it names', async () => {
+		const { run } = setup();
+		const { status, headers, body } = await run('{ whoami }', {
+			headers: { 'x-client': 'slow' },
+		});
+		expect(status).toBe(429);
+		expect(headers.get('retry-after')).toBe('60');
+		expect(headers.get('content-type')).toContain('application/json');
+		expect(body.errors[0].extensions.code).toBe('rate-limited');
+	});
+
+	test('the last error to name a header wins, and may name the content type', async () => {
+		const { run } = setup();
+		const { status, headers } = await run('{ limited problem }');
+		expect(status).toBe(429);
+		expect(headers.get('retry-after')).toBe('5');
+		expect(headers.get('content-type')).toBe('application/problem+json');
+	});
+
+	test('an error that names no header adds none', async () => {
+		const { run } = setup();
+		const { headers } = await run('{ student(id: "404") { id } }');
+		expect([...headers.keys()]).toEqual(['content-type']);
+	});
+
 	test('failing comes before the guard: 503 has no body, others an error', async () => {
 		const { run, state } = setup();
 		state.failing = 503;
@@ -147,5 +187,13 @@ describe('GraphQLHttpError', () => {
 			http: { status: 409 },
 			fields: [],
 		});
+	});
+
+	test('merges a given http into the status', () => {
+		const headers = { 'retry-after': '30' };
+		const error = new GraphQLHttpError('x', 429, { http: { headers } });
+		expect(error.extensions.http).toEqual({ status: 429, headers });
+		const explicit = new GraphQLHttpError('x', 429, { http: { status: 503 } });
+		expect(explicit.extensions.http).toEqual({ status: 503 });
 	});
 });
