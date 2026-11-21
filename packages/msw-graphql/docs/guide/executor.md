@@ -42,12 +42,12 @@ function createExecutor<TContext = unknown>(options: ExecutorOptions<TContext>):
 Each call goes through these steps, and the first that answers ends it:
 
 1. **Failing**: while `state.failing` is set (by `control.fail(status)`), every call answers that status. `503` has an empty body; any other status answers `{ errors: [{ message: 'INTERNAL_SERVER_ERROR', extensions: { code: 'INTERNAL_SERVER_ERROR', http: { status } } }] }`.
-2. **Guard**: if it returns an error, the answer is `{ errors: [error] }` with `error.status` as HTTP status.
+2. **Guard**: if it returns an error, the answer is `{ errors: [error] }` with `error.status` as HTTP status and the error's `extensions.http.headers` as response headers.
 3. **Parse**: a syntax error answers `400` with `{ errors }`.
 4. **Validate**: validation errors against the schema answer `400`.
 5. **Execute**, with the `context`.
 6. **Subscription**: a subscription asked with `Accept: text/event-stream` is served as a stream instead (see [Subscriptions over SSE](#subscriptions-over-sse)).
-7. **Status**: the first error with an `extensions.http.status` number sets the HTTP status; otherwise `200`, even with `errors` (as GraphQL servers do).
+7. **Status and headers**: the first error with an `extensions.http.status` number sets the HTTP status; otherwise `200`, even with `errors` (as GraphQL servers do). Every error's `extensions.http.headers` are set on the response (see [Response headers](#response-headers)).
 8. The result is round-tripped through JSON, so the client reads exactly what was serialised.
 
 `graphqlEndpoint` sits in front: a body that is not JSON, or has no `query`
@@ -113,6 +113,49 @@ const resolvers = {
 
 A plain `Error` thrown in a resolver is an ordinary GraphQL error: `200` with
 `errors`, since it names no status.
+
+### Response headers
+
+An error can also name response headers under `extensions.http.headers`, as
+GraphQL Yoga reads them: a `retry-after` on a `429`, a `www-authenticate` on a
+`401`. The executor sets them on the response, for an error a resolver throws
+(query, mutation, or a subscription refused before its stream) and for the
+error the `guard` returns:
+
+```ts
+import { createExecutor, GraphQLHttpError } from '@softistx/msw-graphql';
+
+const rateLimited = () =>
+	new GraphQLHttpError('rate-limited', 429, {
+		http: { status: 429, headers: { 'retry-after': '30' } },
+	});
+
+const resolvers = {
+	Query: {
+		search: () => {
+			throw rateLimited();
+		},
+	},
+};
+
+const execute = createExecutor({
+	schema,
+	guard: (request) => (request.headers.get('x-client') === 'slow' ? rateLimited() : null),
+});
+
+const response = await execute({ query: '{ search }', request });
+response.status;                     // 429
+response.headers.get('retry-after'); // '30'
+```
+
+- The `extensions` argument replaces the default `http: { status }`, so repeat
+  the `status` beside the `headers`.
+- Values are sent as strings (`30` becomes `'30'`). When several errors name
+  the same header, the last one wins.
+- The body still carries `extensions.http`, and `content-type` stays
+  `application/json` unless an error names another.
+- A plain `GraphQLError` with the same `extensions` works too:
+  `GraphQLHttpError` is only a shorthand.
 
 ## Subscriptions over SSE
 

@@ -103,7 +103,17 @@ const execute = createExecutor({
 export const handlers = [graphqlEndpoint('https://api.example.com/graphql', execute)];
 ```
 
-Every field without a resolver is generated from its type. Details:
+Every field without a resolver is generated from its type. An error's
+`extensions.http.status` sets the HTTP status, and its `extensions.http.headers`
+are set on the response:
+
+```ts
+throw new GraphQLHttpError('rate-limited', 429, {
+	http: { status: 429, headers: { 'retry-after': '30' } },
+}); // 429 with `retry-after: 30`, from a resolver or returned by the `guard`
+```
+
+Details:
 [executor](docs/guide/executor.md), [schema](docs/guide/schema.md).
 
 ### Setup A: an SPA (browser worker)

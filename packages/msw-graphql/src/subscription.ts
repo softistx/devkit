@@ -6,6 +6,7 @@ import {
 	getOperationAST,
 	subscribe,
 } from 'graphql';
+import { headersOf, statusOf } from './http-extensions';
 import type { MockState } from './state';
 
 /** A running event stream the mocks can end: see {@link closeStreams}. */
@@ -41,19 +42,6 @@ const frame = (event: string, data?: unknown) =>
 		`event: ${event}\ndata:${data === undefined ? '' : ` ${JSON.stringify(data)}`}\n\n`,
 	);
 
-/** The headers a refusal names with `extensions.http.headers`, if any. */
-function refusalHeaders(errors: ReadonlyArray<GraphQLError>): Headers {
-	const headers = new Headers();
-	for (const error of errors) {
-		const named = (error.extensions?.http as { headers?: unknown } | undefined)
-			?.headers;
-		if (typeof named !== 'object' || named === null) continue;
-		for (const [key, value] of Object.entries(named))
-			headers.set(key, String(value));
-	}
-	return headers;
-}
-
 type Options = {
 	schema: GraphQLSchema;
 	document: DocumentNode;
@@ -64,8 +52,6 @@ type Options = {
 	state: MockState;
 	/** The mock scope of the call; its streams are ended by that scope's reset. */
 	scope?: string;
-	/** The HTTP status of a refusal, from the errors. */
-	statusOf: (errors: ReadonlyArray<GraphQLError> | undefined) => number;
 };
 
 /**
@@ -94,8 +80,8 @@ export async function serveSubscription(options: Options): Promise<Response> {
 	if (!isAsyncIterable(source)) {
 		const body = JSON.parse(JSON.stringify(source));
 		return Response.json(body, {
-			status: options.statusOf(source.errors),
-			headers: refusalHeaders(source.errors ?? []),
+			status: statusOf(source.errors),
+			headers: headersOf(source.errors),
 		});
 	}
 

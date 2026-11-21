@@ -373,6 +373,27 @@ bun why graphql          # list the copies
 bun add graphql@^17      # one version everywhere
 ```
 
+## A mocked `429` has no `Retry-After` header
+
+**When**: a resolver or the `guard` answers a status with
+`new GraphQLHttpError('rate-limited', 429)`, and the client finds no
+`retry-after` on the response.
+
+**Why**: the executor sets only the headers the error names under
+`extensions.http.headers`. Before 0.10.0 it set none for a query, a mutation or
+a guard refusal.
+
+**Fix**: on 0.10.0 or later, name the headers, with the status beside them (the
+`extensions` argument replaces the default `http`):
+
+```ts
+throw new GraphQLHttpError('rate-limited', 429, {
+	http: { status: 429, headers: { 'retry-after': '30' } },
+});
+```
+
+See [Response headers](guide/executor.md#response-headers).
+
 ## A subscription test hangs, or a stream never ends
 
 A scripted stream ends when its iterator ends. If the test's generator waits on

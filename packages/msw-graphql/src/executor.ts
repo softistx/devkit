@@ -7,6 +7,7 @@ import {
 	validate,
 } from 'graphql';
 import type { GraphQLHttpError } from './errors';
+import { headersOf, statusOf } from './http-extensions';
 import { scopeOfCall } from './scope';
 import { failingFor, type MockState, mockState } from './state';
 import {
@@ -34,7 +35,8 @@ export type ExecutorOptions<TContext> = {
 	/**
 	 * Refuses a request before it is parsed — a client header the real API
 	 * demands, say. Return the error to answer with (its `status` is the HTTP
-	 * status), or nothing to let the request through.
+	 * status, its `extensions.http.headers` are set on the response), or
+	 * nothing to let the request through.
 	 */
 	guard?: (
 		request: Request,
@@ -47,8 +49,8 @@ export type ExecutorOptions<TContext> = {
 	state?: MockState;
 };
 
-function json(body: unknown, status: number): Response {
-	return Response.json(body, { status });
+function json(body: unknown, status: number, headers?: Headers): Response {
+	return Response.json(body, { status, headers });
 }
 
 function invalid(errors: ReadonlyArray<GraphQLError>): Response {
@@ -65,21 +67,12 @@ export function failure(status: number): Response {
 	return json({ errors: [error] }, status);
 }
 
-/** The first error that carries an `extensions.http.status`, else 200. */
-function statusOf(errors: ReadonlyArray<GraphQLError> | undefined): number {
-	for (const error of errors ?? []) {
-		const status = (error.extensions?.http as { status?: unknown } | undefined)
-			?.status;
-		if (typeof status === 'number') return status;
-	}
-	return 200;
-}
-
 /**
  * Parses, validates and executes each operation against `schema`, the way a
  * GraphQL server does, in this order: the API made to fail (`state.failing`),
  * the `guard`, parse (400), validate (400), execute, then the HTTP status of
- * the first error that names one. A subscription asked with
+ * the first error that names one and the headers the errors name
+ * (`extensions.http.headers`). A subscription asked with
  * `Accept: text/event-stream` is served as a graphql-sse stream instead.
  *
  * A plain function of an operation, not an msw handler, so a generated
@@ -99,7 +92,11 @@ export function createExecutor<TContext = unknown>(
 
 		const refused = await guard?.(request);
 		if (refused) {
-			return json({ errors: [refused.toJSON()] }, refused.status);
+			return json(
+				{ errors: [refused.toJSON()] },
+				refused.status,
+				headersOf([refused]),
+			);
 		}
 
 		let document: DocumentNode;
@@ -123,7 +120,6 @@ export function createExecutor<TContext = unknown>(
 				request,
 				state,
 				scope,
-				statusOf,
 			});
 		}
 
@@ -137,6 +133,6 @@ export function createExecutor<TContext = unknown>(
 		// Through JSON: what the client reads is what was serialised, errors
 		// and `undefined` fields included.
 		const body = JSON.parse(JSON.stringify(result));
-		return json(body, statusOf(result.errors));
+		return json(body, statusOf(result.errors), headersOf(result.errors));
 	};
 }
