@@ -2,7 +2,10 @@ import { describe, expect, test } from 'bun:test';
 import { accessProblems } from './access';
 
 describe('accessProblems', () => {
-	const npmjs = { registry: 'https://registry.npmjs.org', access: 'restricted' };
+	const npmjs = {
+		registry: 'https://registry.npmjs.org',
+		access: 'restricted',
+	};
 
 	test('accepts a package public on npmjs', () => {
 		expect(
