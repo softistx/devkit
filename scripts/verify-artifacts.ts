@@ -173,7 +173,7 @@ async function manifestProblems(
 			if (meta[peer]?.optional || own.has(peer)) continue;
 			const res = await fetch(
 				`https://registry.npmjs.org/${peer.replace('/', '%2F')}`,
-				{ method: 'HEAD' },
+				{ method: 'HEAD', headers: npmAuth() },
 			).catch(() => null);
 			if (!res?.ok) {
 				problems.push(
@@ -304,7 +304,7 @@ try {
 			}
 			const res = await fetch(
 				`https://registry.npmjs.org/${peer.replace('/', '%2F')}`,
-				{ method: 'HEAD' },
+				{ method: 'HEAD', headers: npmAuth() },
 			).catch(() => null);
 			if (res?.ok) optionalPeers[peer] = range;
 		}
@@ -461,4 +461,10 @@ try {
 	}
 } finally {
 	await rm(workdir, { recursive: true, force: true });
+}
+
+/** A private package answers 404 without the token: send it when set. */
+function npmAuth(): Record<string, string> {
+	const token = process.env['NPM_TOKEN'] ?? process.env['NPM_SOFTISTX_READ_TOKEN'];
+	return token ? { authorization: `Bearer ${token}` } : {};
 }
