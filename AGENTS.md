@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Instructions for any coding agent working in `nxgt-devkit`.
+Instructions for any coding agent working in `devkit`.
 
 ## What this repository is
 

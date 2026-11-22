@@ -79,8 +79,8 @@ each README, section "Optional peers: install when you use <subpath>", and in
 Read the Traps section of each package the app uses before shipping. One
 pointer per package; the README is the only copy.
 
-- [playwright](https://github.com/softistx/nxgt-devkit/blob/develop/packages/playwright/README.md#traps)
-- [msw-graphql](https://github.com/softistx/nxgt-devkit/blob/develop/packages/msw-graphql/README.md#traps)
+- [playwright](https://github.com/softistx/devkit/blob/develop/packages/playwright/README.md#traps)
+- [msw-graphql](https://github.com/softistx/devkit/blob/develop/packages/msw-graphql/README.md#traps)
 
 The links name the source repository (private: GitHub access needed); in the
 app, the same text is `node_modules/@softistx/<pkg>/README.md`, section Traps.
@@ -90,7 +90,7 @@ app, the same text is `node_modules/@softistx/<pkg>/README.md`, section Traps.
 The installed README and `docs/troubleshooting.md` win over this skill. Search
 the package's `troubleshooting.md` for the exact message first. A bug, a
 missing helper or a wrong doc in one of the two packages is an issue on the
-`softistx/nxgt-devkit` repository, never a copy of the helper in the app nor a
+`softistx/devkit` repository, never a copy of the helper in the app nor a
 workaround built on parsing an error message. What the packages leave to the
 app on purpose (its page objects, test ids, credentials, msw handlers and mock
 data) is listed in each package's `docs/roadmap.md`, under "Not planned".
