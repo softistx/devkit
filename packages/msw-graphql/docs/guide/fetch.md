@@ -66,7 +66,11 @@ const { fetch } = createMockFetch(handlers, {
   restores the initial ones, `listHandlers()` returns the current ones.
 
 ```ts
+import { createMockFetch } from '@softistx/msw-graphql/fetch';
 import { HttpResponse, http } from 'msw';
+import { handlers } from './mocks/handlers';
+
+const { server } = createMockFetch(handlers);
 
 server.use(http.post('https://api.example.com/graphql', () => HttpResponse.json({ data: { whoami: 'used' } })));
 server.resetHandlers();

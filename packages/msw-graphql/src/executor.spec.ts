@@ -17,6 +17,8 @@ function setup(state = createMockState()) {
 				return new GraphQLHttpError('rate-limited', 429, {
 					http: { headers: { 'retry-after': '60' } },
 				});
+			if (client === 'inner')
+				return new GraphQLHttpError('teapot', 500, { http: { status: 418 } });
 			return null;
 		},
 	});
@@ -130,6 +132,15 @@ describe('createExecutor', () => {
 		expect(headers.get('retry-after')).toBe('60');
 		expect(headers.get('content-type')).toContain('application/json');
 		expect(body.errors[0].extensions.code).toBe('rate-limited');
+	});
+
+	test('a guard refusal honours an explicit inner http.status, as a resolver error does', async () => {
+		const { run } = setup();
+		const { status, body } = await run('{ whoami }', {
+			headers: { 'x-client': 'inner' },
+		});
+		expect(status).toBe(418);
+		expect(body.errors[0].extensions.http.status).toBe(418);
 	});
 
 	test('the last error to name a header wins, and may name the content type', async () => {

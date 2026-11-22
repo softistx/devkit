@@ -70,7 +70,7 @@ type Override = {
 	operationName: string;
 	status?: number;     // default: the first error's extensions.http.status, else 200
 	data?: unknown;
-	errors?: unknown[];
+	errors?: unknown[];  // an entry's extensions.http.headers are set on the response
 	once?: boolean;      // answer once, then fall back to the executor
 };
 ```
@@ -87,6 +87,27 @@ control.override(
 ```
 
 An override answers before the executor, so it also bypasses `guard`.
+
+The response headers an error names under `extensions.http.headers` are set on
+the response, as the executor does for a resolver error (since 0.10.1; before
+that an override set only the status). When several errors name the same
+header, the last one wins:
+
+```ts
+control.override({
+	operationName: 'Search',
+	errors: [
+		{
+			message: 'rate-limited',
+			extensions: { http: { status: 429, headers: { 'retry-after': '30' } } },
+		},
+	],
+}); // 429 with `retry-after: 30`
+```
+
+A header name or value the platform refuses (a space in a name) makes the
+override invalid: `control.override` throws a `TypeError`, and the HTTP route
+answers `400`.
 
 An override matches a POST by the `operationName` in the body, or, without one,
 by the name of the query's only operation (a document with several operations
@@ -190,10 +211,12 @@ every scope, as the control does for its own state.
 ```ts
 import { clearScopedState } from '@softistx/msw-graphql';
 import { createMockControl } from '@softistx/msw-graphql/control';
+import { setupServer } from 'msw/node';
+import { handlers } from './mocks/handlers';
 
+const server = setupServer(...handlers);
 const control = createMockControl({
 	server,
-	state,
 	reset: (ctx) => clearScopedState(ctx?.scope), // one scope, or all
 });
 ```
@@ -278,6 +301,7 @@ Call the executor and the control directly; there is no server to start:
 import { beforeEach, expect, test } from 'bun:test';
 import { createExecutor, createMockState } from '@softistx/msw-graphql';
 import { createMockControl } from '@softistx/msw-graphql/control';
+import { schema } from './mocks/schema';
 
 const state = createMockState();
 const execute = createExecutor({ schema, state });

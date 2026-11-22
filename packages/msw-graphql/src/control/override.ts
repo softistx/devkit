@@ -1,5 +1,6 @@
 import { parse } from 'graphql';
 import { HttpResponse, http } from 'msw';
+import { headersOf, namedStatusOf } from '../http-extensions';
 import { scopeOfCall } from '../scope';
 import { failingFor, type MockState } from '../state';
 
@@ -9,6 +10,10 @@ export type Override = {
 	/** The HTTP status; defaults to the first error's `extensions.http.status`, else 200. */
 	status?: number;
 	data?: unknown;
+	/**
+	 * The errors of the answer. The response headers an entry names under
+	 * `extensions.http.headers` are set on the response, as the executor does.
+	 */
 	errors?: unknown[];
 	/** Answer once, then fall back to the executor. */
 	once?: boolean;
@@ -30,22 +35,24 @@ export function overrideProblem(value: unknown): string | null {
 		return '`errors` must be an array.';
 	if (o.once !== undefined && typeof o.once !== 'boolean')
 		return '`once` must be a boolean.';
+	if (!headersAreValid(o.errors as unknown[] | undefined))
+		return "An error's `extensions.http.headers` holds a header name or value that is not valid.";
 	return null;
 }
 
-/** An error entry that carries `extensions.http.status`, as an HTTP status. */
-type StatusError = { extensions: { http: { status: number } } };
-
-const isStatusError = (error: unknown): error is StatusError => {
-	const http = (
-		error as { extensions?: { http?: { status?: unknown } } } | null
-	)?.extensions?.http;
-	return typeof http?.status === 'number';
-};
+/** Refused here, so a bad header never throws while a request is answered. */
+function headersAreValid(errors: unknown[] | undefined): boolean {
+	try {
+		headersOf(errors);
+		return true;
+	} catch {
+		return false;
+	}
+}
 
 /** The first error's `extensions.http.status`; entries are unknown JSON. */
 export const statusOfErrors = (errors: unknown[] | undefined) =>
-	errors?.find(isStatusError)?.extensions.http.status;
+	namedStatusOf(errors);
 
 /**
  * The operation a request carries: its `operationName`, else the name of the
@@ -102,7 +109,7 @@ function answer(override: Override) {
 			...(override.data !== undefined && { data: override.data }),
 			...(override.errors && { errors: override.errors }),
 		},
-		{ status },
+		{ status, headers: headersOf(override.errors) },
 	);
 }
 

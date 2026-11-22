@@ -135,7 +135,7 @@ runner disagree about their protocol.
 **Fix:** pin both to the same exact version, and upgrade them together.
 
 ```sh
-bun add -d --exact vitest@4.1.10 @vitest/browser-playwright@4.1.10
+bun add -d --exact vitest@4.1.12 @vitest/browser-playwright@4.1.12
 ```
 
 ### `@softistx/playwright/<subpath> needs <package> (<range>), an optional peer that is not installed`

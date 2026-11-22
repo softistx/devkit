@@ -99,6 +99,25 @@ describe('programmatic', () => {
 		).toBe(200);
 	});
 
+	test('an override sets the headers its errors name', async () => {
+		const { server, control } = setup();
+		control.override({
+			operationName: 'GetWho',
+			errors: [
+				{
+					message: 'rate-limited',
+					extensions: {
+						http: { status: 429, headers: { 'retry-after': '30' } },
+					},
+				},
+			],
+		});
+		const forced = await ask(server, 'query GetWho { whoami }', 'GetWho');
+		expect(forced.status).toBe(429);
+		expect(forced.headers.get('retry-after')).toBe('30');
+		expect(forced.headers.get('content-type')).toContain('application/json');
+	});
+
 	test('override with data and once', async () => {
 		const { server, control } = setup();
 		control.override({
@@ -283,6 +302,10 @@ describe('review fixes', () => {
 			{ operationName: 'A', status: 99 },
 			{ operationName: 'A', errors: 'x' },
 			{ operationName: 'A', once: 'yes' },
+			{
+				operationName: 'A',
+				errors: [{ extensions: { http: { headers: { 'bad name': 'x' } } } }],
+			},
 		]) {
 			expect((await control.handle(http('override', bad)))?.status).toBe(400);
 		}

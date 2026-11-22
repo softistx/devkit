@@ -1,0 +1,8 @@
+{
+	"name": "devkit",
+	"displayName": "devkit",
+	"description": "For applications that test with @softistx/playwright and @softistx/msw-graphql: a skill that picks the package and the subpath by need, lists the peers each subpath needs and points at the README and docs each package ships. An agent upgrades an app between two versions from the CHANGELOG.",
+	"author": {
+		"name": "softistx"
+	}
+}

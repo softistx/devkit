@@ -7,7 +7,7 @@ import {
 	validate,
 } from 'graphql';
 import type { GraphQLHttpError } from './errors';
-import { headersOf, statusOf } from './http-extensions';
+import { headersOf, namedStatusOf, statusOf } from './http-extensions';
 import { scopeOfCall } from './scope';
 import { failingFor, type MockState, mockState } from './state';
 import {
@@ -34,9 +34,11 @@ export type ExecutorOptions<TContext> = {
 	context?: (request: Request) => TContext | Promise<TContext>;
 	/**
 	 * Refuses a request before it is parsed — a client header the real API
-	 * demands, say. Return the error to answer with (its `status` is the HTTP
-	 * status, its `extensions.http.headers` are set on the response), or
-	 * nothing to let the request through.
+	 * demands, say. Return the error to answer with, or nothing to let the
+	 * request through. The answer follows the rules of a resolver error: the
+	 * HTTP status is the error's `extensions.http.status` (the constructor's
+	 * status, unless an explicit `http.status` was given in its extensions),
+	 * and its `extensions.http.headers` are set on the response.
 	 */
 	guard?: (
 		request: Request,
@@ -92,9 +94,11 @@ export function createExecutor<TContext = unknown>(
 
 		const refused = await guard?.(request);
 		if (refused) {
+			// As a resolver error: an explicit inner `http.status` wins over the
+			// constructor's, which stays the fallback when it is not a number.
 			return json(
 				{ errors: [refused.toJSON()] },
-				refused.status,
+				namedStatusOf([refused]) ?? refused.status,
 				headersOf([refused]),
 			);
 		}
