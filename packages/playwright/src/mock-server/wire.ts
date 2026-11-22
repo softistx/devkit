@@ -11,6 +11,11 @@ export type ServerOverride = {
 	operationName: string;
 	status?: number;
 	data?: unknown;
+	/**
+	 * The errors of the answer. The response headers an entry names under
+	 * `extensions.http.headers` are set when the app's control is
+	 * `@softistx/msw-graphql` 0.10.1 or later.
+	 */
 	errors?: unknown[];
 	once?: boolean;
 };

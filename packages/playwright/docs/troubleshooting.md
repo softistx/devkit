@@ -7,6 +7,7 @@ defaults, or its setup, make you likely to hit; the few `@softistx/playwright`
 throws itself are quoted exactly.
 
 - [Install](#install)
+  - [a `404` on install](#install-fails-with-a-404-on-softistxplaywright)
   - [`Cannot find package '@playwright/test'`](#cannot-find-package-playwrighttest)
   - [`Cannot find package 'msw'`](#cannot-find-package-msw)
   - [`Running mixed versions is not supported and may lead into bugs`](#running-mixed-versions-is-not-supported-and-may-lead-into-bugs)
@@ -98,6 +99,23 @@ throws itself are quoted exactly.
   - [`The preview canvas is <width>x<height>: canvas.toDataURL returned "data:," because it is empty or beyond the browser's canvas size limit. Capture a smaller crop, or check that the story renders something.`](#the-preview-canvas-is-widthxheight-canvastodataurl-returned-data-because-it-is-empty-or-beyond-the-browsers-canvas-size-limit-capture-a-smaller-crop-or-check-that-the-story-renders-something)
 
 ## Install
+
+### Install fails with a `404` on `@softistx/playwright`
+
+The message is `error: GET https://registry.npmjs.org/@softistx%2fplaywright - 404`, often after `warn: registry token references unset variable $NPM_SOFTISTX_READ_TOKEN, ignoring credential`.
+
+**When:** `bun install` or `bun add @softistx/playwright` in a shell or a CI
+job that has no read token for the scope.
+**Why:** the package is private on npmjs. Without a credential the registry
+answers 404, as for a package that does not exist (401 for a token that is
+wrong or expired).
+**Fix:** map the scope in the consumer's `bunfig.toml` and export the token
+before installing (a secret in CI):
+
+```toml
+[install.scopes]
+"@softistx" = { url = "https://registry.npmjs.org", token = "$NPM_SOFTISTX_READ_TOKEN" }
+```
 
 ### `Cannot find package '@playwright/test'`
 

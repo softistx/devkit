@@ -18,8 +18,7 @@ and `package.json`.
 
 Private on npmjs: the `@softistx` scope is read with a token. Map the scope
 in the consumer's `bunfig.toml`, with a read token for the scope in the
-environment (the variable is left out when unset, so nothing breaks before a
-package turns private):
+environment (without it the install fails with a 404 on `@softistx/…`):
 
 ```toml
 [install.scopes]

@@ -15,8 +15,7 @@ and `package.json`.
 
 Private on npmjs: the `@softistx` scope is read with a token. Map the scope
 in the consumer's `bunfig.toml`, with a read token for the scope in the
-environment (the variable is left out when unset, so nothing breaks before a
-package turns private):
+environment (without it the install fails with a 404 on `@softistx/…`):
 
 ```toml
 [install.scopes]
@@ -120,6 +119,8 @@ throw new GraphQLHttpError('rate-limited', 429, {
 	http: { headers: { 'retry-after': '30' } },
 }); // 429 with `retry-after: 30`, from a resolver or returned by the `guard`
 ```
+
+An override's error sets them the same way (see [the control channel](docs/guide/control.md)).
 
 Details:
 [executor](docs/guide/executor.md), [schema](docs/guide/schema.md).
@@ -225,18 +226,27 @@ scope from its incoming request to its server-side API calls:
 
 ```ts
 import { scopeOf, withScope } from '@softistx/msw-graphql';
+import { createMockControl } from '@softistx/msw-graphql/control';
+import { setupServer } from 'msw/node';
+import { app } from './app'; // yours: the app's request handler
+import { handlers } from './mocks/handlers';
+import { remove, reseed } from './mocks/data'; // yours: they take a scope
 
-// the app's server entry
-const controlled = await control.handle(request); // reads x-mock-scope
-if (controlled) return controlled;
-return withScope(scopeOf(request), () => app.fetch(request));
+const server = setupServer(...handlers);
 
 // the app's callbacks learn the scope, to reseed that scope only
-createMockControl({
+const control = createMockControl({
 	server,
 	reset: (context) => reseed(context?.scope),
 	scenarios: { remove: (args, context) => remove(args, context?.scope) },
 });
+
+// the app's server entry
+export const serve = async (request: Request): Promise<Response> => {
+	const controlled = await control.handle(request); // reads x-mock-scope
+	if (controlled) return controlled;
+	return withScope(scopeOf(request), () => app.fetch(request));
+};
 ```
 
 Your own mock data needs the same split. `scoped`, `scopedValue` and

@@ -19,6 +19,10 @@ function setup(state = createMockState()) {
 				});
 			if (client === 'inner')
 				return new GraphQLHttpError('teapot', 500, { http: { status: 418 } });
+			if (client === 'odd')
+				return new GraphQLHttpError('odd', 503, {
+					http: { status: 'soon' as unknown as number },
+				});
 			return null;
 		},
 	});
@@ -141,6 +145,14 @@ describe('createExecutor', () => {
 		});
 		expect(status).toBe(418);
 		expect(body.errors[0].extensions.http.status).toBe(418);
+	});
+
+	test("a guard's refusal whose inner status is not a number keeps its own", async () => {
+		const { run } = setup();
+		const { status } = await run('{ me { id } }', {
+			headers: { 'x-client': 'odd' },
+		});
+		expect(status).toBe(503);
 	});
 
 	test('the last error to name a header wins, and may name the content type', async () => {

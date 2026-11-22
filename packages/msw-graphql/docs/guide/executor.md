@@ -42,7 +42,7 @@ function createExecutor<TContext = unknown>(options: ExecutorOptions<TContext>):
 Each call goes through these steps, and the first that answers ends it:
 
 1. **Failing**: while `state.failing` is set (by `control.fail(status)`), every call answers that status. `503` has an empty body; any other status answers `{ errors: [{ message: 'INTERNAL_SERVER_ERROR', extensions: { code: 'INTERNAL_SERVER_ERROR', http: { status } } }] }`.
-2. **Guard**: if it returns an error, the answer is `{ errors: [error] }` with `error.status` as HTTP status and the error's `extensions.http.headers` as response headers.
+2. **Guard**: if it returns an error, the answer is `{ errors: [error] }` with the error's `extensions.http.status` as HTTP status (the constructor's status unless an explicit `http.status` was given) and the error's `extensions.http.headers` as response headers.
 3. **Parse**: a syntax error answers `400` with `{ errors }`.
 4. **Validate**: validation errors against the schema answer `400`.
 5. **Execute**, with the `context`.

@@ -50,6 +50,9 @@ type CreateMockFetchOptions = Omit<MockControlOptions, 'server'> & {
 | `fallback` | `typeof fetch` | the global `fetch` | Where an unhandled request goes |
 
 ```ts
+import { createMockFetch } from '@softistx/msw-graphql/fetch';
+import { handlers } from './mocks/handlers';
+
 const { fetch } = createMockFetch(handlers, {
 	strict: true, // a request outside the handlers fails the test
 });

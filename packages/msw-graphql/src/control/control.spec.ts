@@ -310,6 +310,12 @@ describe('review fixes', () => {
 			expect((await control.handle(http('override', bad)))?.status).toBe(400);
 		}
 		expect(() => control.override({ operationName: '' })).toThrow(TypeError);
+		expect(() =>
+			control.override({
+				operationName: 'A',
+				errors: [{ extensions: { http: { headers: { 'bad name': 'x' } } } }],
+			}),
+		).toThrow(TypeError);
 	});
 
 	test('a body that is not application/json is a 415', async () => {

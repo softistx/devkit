@@ -3,7 +3,8 @@
 Find the message you see. Entries about third-party errors say whether they
 were reproduced while writing this page.
 
-- Install and codegen: [`Generate [FAILED...]`](#generate-failed-cannot-read-properties-of-undefined-reading-map),
+- Install and codegen: [a `404` on install](#install-fails-with-a-404-on-softistxmsw-graphql),
+  [`Generate [FAILED...]`](#generate-failed-cannot-read-properties-of-undefined-reading-map),
   [`Module '"msw"' has no exported member 'graphql'`](#module-msw-has-no-exported-member-graphql),
   [Node >= 22.12](#msw-3-needs-node--2212),
   [`@softistx/msw-graphql/<subpath> needs <package> (<range>), an optional peer that is not installed`](#softistxmsw-graphqlsubpath-needs-package-range-an-optional-peer-that-is-not-installed)
@@ -21,6 +22,23 @@ were reproduced while writing this page.
   [second `startMockServer` ignored](#my-second-startmockserver-calls-handlers-or-options-are-ignored),
   [`loadSdl`](#loadsdl-needs-a-vite-callback-a-file-or-both),
   [two graphql copies](#cannot-use-graphqlschema-object-graphqlschema-from-another-module-or-realm)
+
+## Install fails with a `404` on `@softistx/msw-graphql`
+
+The message is `error: GET https://registry.npmjs.org/@softistx%2fmsw-graphql - 404`, often after `warn: registry token references unset variable $NPM_SOFTISTX_READ_TOKEN, ignoring credential`.
+
+**When:** `bun install` or `bun add @softistx/msw-graphql` in a shell or a CI
+job that has no read token for the scope.
+**Why:** the package is private on npmjs. Without a credential the registry
+answers 404, as for a package that does not exist (401 for a token that is
+wrong or expired).
+**Fix:** map the scope in the consumer's `bunfig.toml` and export the token
+before installing (a secret in CI):
+
+```toml
+[install.scopes]
+"@softistx" = { url = "https://registry.npmjs.org", token = "$NPM_SOFTISTX_READ_TOKEN" }
+```
 
 ## `@softistx/msw-graphql/<subpath> needs <package> (<range>), an optional peer that is not installed`
 
@@ -254,7 +272,7 @@ Run the mocked server (and the e2e suite) with `NODE_ENV` not `production`.
 | `400` | `The body is not JSON.` | the body does not parse |
 | `400` | `` `status` must be an HTTP status (100-599) or null. `` | `fail` with another value |
 | `400` | `` `name` must be a string. `` | `scenario` without a name |
-| `400` | `Each override needs an \`operationName\` string.`, `` `status` must be an HTTP status (100-599). ``, `` `errors` must be an array. ``, `` `once` must be a boolean. `` | an invalid override |
+| `400` | `Each override needs an \`operationName\` string.`, `` `status` must be an HTTP status (100-599). ``, `` `errors` must be an array. ``, `` `once` must be a boolean. ``, ``An error's `extensions.http.headers` holds a header name or value that is not valid.`` (since 0.10.1) | an invalid override; the last one is a header name or value the platform refuses (a space in a name). In process, `control.override` throws a `TypeError` with the same message |
 | `500` | the thrown message | your reset or scenario function threw |
 
 **Fix:** send JSON with its header, and register the scenario:
@@ -382,7 +400,8 @@ bun add graphql@^17      # one version everywhere
 
 **Why**: the executor sets only the headers the error names under
 `extensions.http.headers`. Before 0.10.0 it set none for a query, a mutation or
-a guard refusal.
+a guard refusal. An override sets them since 0.10.1; before that it set only
+the status (see [the control channel](guide/control.md)).
 
 **Fix**: on 0.10.0 or later, name the headers (the `http` given is merged into
 the default `{ status }`):
