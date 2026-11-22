@@ -1,7 +1,8 @@
 /**
- * A package that is not public on npmjs: every `@softistx/*` package is
- * published there, public, and nowhere else. No `restricted` access, no other
- * registry, no `private: true`.
+ * A package that is not private on npmjs: every `@softistx/*` package is
+ * published there with `restricted` access (softistx/plugins#233), and
+ * nowhere else. No `public` access, no other registry, no `private: true`
+ * (which would stop the publish altogether).
  */
 export function accessProblems(manifest: Record<string, unknown>): string[] {
 	const name = manifest.name as string;

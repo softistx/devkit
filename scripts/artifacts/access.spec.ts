@@ -7,13 +7,13 @@ describe('accessProblems', () => {
 		access: 'restricted',
 	};
 
-	test('accepts a package public on npmjs', () => {
+	test('accepts a package private on npmjs', () => {
 		expect(
 			accessProblems({ name: '@softistx/drizzle', publishConfig: npmjs }),
 		).toEqual([]);
 	});
 
-	test('refuses restricted access, another registry, and no publishConfig', () => {
+	test('refuses public access, another registry, and no publishConfig', () => {
 		for (const publishConfig of [
 			{ registry: 'https://npm.softistx.com', access: 'restricted' },
 			{ registry: 'https://registry.npmjs.org', access: 'public' },

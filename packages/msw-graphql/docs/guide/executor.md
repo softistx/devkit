@@ -42,7 +42,7 @@ function createExecutor<TContext = unknown>(options: ExecutorOptions<TContext>):
 Each call goes through these steps, and the first that answers ends it:
 
 1. **Failing**: while `state.failing` is set (by `control.fail(status)`), every call answers that status. `503` has an empty body; any other status answers `{ errors: [{ message: 'INTERNAL_SERVER_ERROR', extensions: { code: 'INTERNAL_SERVER_ERROR', http: { status } } }] }`.
-2. **Guard**: if it returns an error, the answer is `{ errors: [error] }` with `error.status` as HTTP status and the error's `extensions.http.headers` as response headers.
+2. **Guard**: if it returns an error, the answer is `{ errors: [error] }` with the error's `extensions.http.status` as HTTP status (the constructor's status unless an explicit `http.status` was given) and the error's `extensions.http.headers` as response headers.
 3. **Parse**: a syntax error answers `400` with `{ errors }`.
 4. **Validate**: validation errors against the schema answer `400`.
 5. **Execute**, with the `context`.
@@ -59,6 +59,7 @@ Refuse a request the real API would, for instance a client header it demands:
 
 ```ts
 import { createExecutor, GraphQLHttpError } from '@softistx/msw-graphql';
+import { schema } from './mocks/schema';
 
 const execute = createExecutor({
 	schema,
@@ -66,6 +67,11 @@ const execute = createExecutor({
 		request.headers.get('x-client') ? null : new GraphQLHttpError('client.missing', 400),
 });
 ```
+
+A refusal is answered by the rules of a resolver error (see
+[Errors and statuses](#errors-and-statuses-graphqlhttperror)): the HTTP status
+is the error's `extensions.http.status`, and its `extensions.http.headers` are
+set on the response.
 
 An override set through the control (`/__mocks/override`) answers before the
 executor, so it skips the guard too: it is a static answer, not a request the
@@ -75,6 +81,7 @@ API would judge (see [the control](./control.md)).
 
 ```ts
 import { bearerToken, createExecutor } from '@softistx/msw-graphql';
+import { schema } from './mocks/schema';
 
 const execute = createExecutor<{ token: string | null }>({
 	schema,
@@ -156,6 +163,10 @@ response.headers.get('retry-after'); // '30'
 - An `http` given in the `extensions` argument is merged into the default
   `http: { status }`, so the status is written once (0.10.0; before that it
   replaced it and the status had to be repeated).
+- An explicit `http.status` given there wins over the constructor's status,
+  for a resolver error and for a `guard` refusal alike (0.10.1; before that a
+  `guard` refusal answered the constructor's status). The error's `status`
+  property stays the constructor's.
 - A header name the platform refuses (a space in it) throws a `TypeError`;
   give the headers as a plain object, not a `Headers` instance.
 - Values are sent as strings (`30` becomes `'30'`). When several errors name
@@ -229,6 +240,7 @@ A subscription sent without the event-stream `Accept` is not streamed.
 
 ```ts
 import { expect, test } from 'bun:test';
+import { execute } from './mocks/executor';
 
 test('a missing student is a 404', async () => {
 	const response = await execute({
@@ -247,10 +259,12 @@ test that must not share the process-global one:
 ```ts
 import { createExecutor, createMockState } from '@softistx/msw-graphql';
 import { createMockControl } from '@softistx/msw-graphql/control';
+import { setupServer } from 'msw/node';
+import { schema } from './mocks/schema';
 
 const state = createMockState();
 const execute = createExecutor({ schema, state });
-const control = createMockControl({ server, state });
+const control = createMockControl({ server: setupServer(), state });
 ```
 
 ## A typed client for unit tests
@@ -265,6 +279,7 @@ import { expect, test } from 'bun:test';
 import { createTestClient, type SchemaRoots } from '@softistx/msw-graphql';
 import { StudentDocument } from '~/generated/graphql';
 import type { Mutation, Query } from '~/generated/resolvers';
+import { execute } from './mocks/executor';
 
 const client = createTestClient<SchemaRoots<Query, Mutation>>(execute, {
 	url: 'http://localhost:3000/graphql',

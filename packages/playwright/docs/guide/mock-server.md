@@ -118,7 +118,9 @@ test.describe('forbidden', () => {
 
 An override carries `operationName` (required), and optionally `status`,
 `data`, `errors` (the GraphQL response body) and `once: true` to answer the
-operation a single time. `test.use({ serverMocks })` **replaces** the list
+operation a single time. An error's `extensions.http.headers` are set on the
+response when the app's control is `@softistx/msw-graphql` 0.10.1 or later.
+`test.use({ serverMocks })` **replaces** the list
 of the enclosing scope; for one test, call `mockServer.use(...)` instead.
 
 ## Scenarios, with arguments

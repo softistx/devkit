@@ -7,6 +7,7 @@ defaults, or its setup, make you likely to hit; the few `@softistx/playwright`
 throws itself are quoted exactly.
 
 - [Install](#install)
+  - [a `404` on install](#install-fails-with-a-404-on-softistxplaywright)
   - [`Cannot find package '@playwright/test'`](#cannot-find-package-playwrighttest)
   - [`Cannot find package 'msw'`](#cannot-find-package-msw)
   - [`Running mixed versions is not supported and may lead into bugs`](#running-mixed-versions-is-not-supported-and-may-lead-into-bugs)
@@ -99,6 +100,23 @@ throws itself are quoted exactly.
 
 ## Install
 
+### Install fails with a `404` on `@softistx/playwright`
+
+The message is `error: GET https://registry.npmjs.org/@softistx%2fplaywright - 404`, often after `warn: registry token references unset variable $NPM_SOFTISTX_READ_TOKEN, ignoring credential`.
+
+**When:** `bun install` or `bun add @softistx/playwright` in a shell or a CI
+job that has no read token for the scope.
+**Why:** the package is private on npmjs. Without a credential the registry
+answers 404, as for a package that does not exist (401 for a token that is
+wrong or expired).
+**Fix:** map the scope in the consumer's `bunfig.toml` and export the token
+before installing (a secret in CI):
+
+```toml
+[install.scopes]
+"@softistx" = { url = "https://registry.npmjs.org", token = "$NPM_SOFTISTX_READ_TOKEN" }
+```
+
 ### `Cannot find package '@playwright/test'`
 
 **When:** importing any subpath but `./mailpit` and `./storybook`.
@@ -135,7 +153,7 @@ runner disagree about their protocol.
 **Fix:** pin both to the same exact version, and upgrade them together.
 
 ```sh
-bun add -d --exact vitest@4.1.10 @vitest/browser-playwright@4.1.10
+bun add -d --exact vitest@4.1.12 @vitest/browser-playwright@4.1.12
 ```
 
 ### `@softistx/playwright/<subpath> needs <package> (<range>), an optional peer that is not installed`

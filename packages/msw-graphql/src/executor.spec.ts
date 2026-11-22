@@ -17,6 +17,12 @@ function setup(state = createMockState()) {
 				return new GraphQLHttpError('rate-limited', 429, {
 					http: { headers: { 'retry-after': '60' } },
 				});
+			if (client === 'inner')
+				return new GraphQLHttpError('teapot', 500, { http: { status: 418 } });
+			if (client === 'odd')
+				return new GraphQLHttpError('odd', 503, {
+					http: { status: 'soon' as unknown as number },
+				});
 			return null;
 		},
 	});
@@ -130,6 +136,23 @@ describe('createExecutor', () => {
 		expect(headers.get('retry-after')).toBe('60');
 		expect(headers.get('content-type')).toContain('application/json');
 		expect(body.errors[0].extensions.code).toBe('rate-limited');
+	});
+
+	test('a guard refusal honours an explicit inner http.status, as a resolver error does', async () => {
+		const { run } = setup();
+		const { status, body } = await run('{ whoami }', {
+			headers: { 'x-client': 'inner' },
+		});
+		expect(status).toBe(418);
+		expect(body.errors[0].extensions.http.status).toBe(418);
+	});
+
+	test("a guard's refusal whose inner status is not a number keeps its own", async () => {
+		const { run } = setup();
+		const { status } = await run('{ me { id } }', {
+			headers: { 'x-client': 'odd' },
+		});
+		expect(status).toBe(503);
 	});
 
 	test('the last error to name a header wins, and may name the content type', async () => {

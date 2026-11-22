@@ -3,7 +3,8 @@
 Testing and CI tooling, published as `@softistx/*`. Each package
 replaces boilerplate that application repositories used to copy by hand.
 
-Public on npmjs; a registry that proxies npmjs keeps working.
+Private on npmjs (`access: restricted`): the `@softistx` scope is read with a
+token, mapped in `bunfig.toml`. Each package's README has the snippet.
 
 | Package | What it is |
 | --- | --- |
