@@ -1,4 +1,4 @@
-# nxgt-devkit
+# devkit
 
 Testing and CI tooling, published as `@softistx/*`. Each package
 replaces boilerplate that application repositories used to copy by hand.

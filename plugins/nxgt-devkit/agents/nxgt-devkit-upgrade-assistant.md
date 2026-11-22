@@ -36,7 +36,7 @@ Each tarball ships its `CHANGELOG.md`, so read the target's, per package, from
 the first source that answers:
 
 1. after the bump, `node_modules/@softistx/<pkg>/CHANGELOG.md`;
-2. before it, `gh api -H 'Accept: application/vnd.github.raw' repos/softistx/nxgt-devkit/contents/packages/<folder>/CHANGELOG.md`
+2. before it, `gh api -H 'Accept: application/vnd.github.raw' repos/softistx/devkit/contents/packages/<folder>/CHANGELOG.md`
    (`<folder>` is `playwright` or `msw-graphql`; private repository: needs
    GitHub access). Add `?ref=<name>@<version>` for the file at a release tag;
 3. the target's `docs/troubleshooting.md` and the Traps of its README, whose
