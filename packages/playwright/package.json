@@ -174,17 +174,17 @@
 		}
 	},
 	"devDependencies": {
-		"@axe-core/playwright": "4.13.0",
+		"@axe-core/playwright": "4.14.1",
 		"@msw/playwright": "^0.7.0",
 		"@softistx/msw-graphql": "workspace:^",
-		"@playwright/test": "1.64.0",
-		"@storybook/addon-vitest": "10.6.2",
-		"@storybook/html-vite": "^10.6.2",
-		"@types/bun": "^1.4.4",
+		"@playwright/test": "1.65.1",
+		"@storybook/addon-vitest": "10.6.9",
+		"@storybook/html-vite": "^10.6.9",
+		"@types/bun": "^1.4.5",
 		"@vitest/browser-playwright": "4.1.12",
-		"msw": "^3.0.3",
-		"storybook": "^10.6.2",
-		"vite": "8.3.4",
+		"msw": "^3.0.7",
+		"storybook": "^10.6.9",
+		"vite": "8.3.8",
 		"vitest": "4.1.12"
 	},
 	"peerDependencies": {
