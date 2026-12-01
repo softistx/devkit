@@ -1,5 +1,11 @@
 # @softistx/msw-graphql
 
+## 0.10.2
+
+### Patch Changes
+
+- [#214](https://github.com/softistx/devkit/pull/214) [`a724408`](https://github.com/softistx/devkit/commit/a7244080937dd53370f51eb2470d2b360ccbe586) Thanks [@SteveGT96](https://github.com/SteveGT96)! - Publish on npmjs with public access: no token or scope mapping is needed to install.
+
 ## 0.10.1
 
 ### Patch Changes
