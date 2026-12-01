@@ -14,7 +14,7 @@
     },
     "packages/msw-graphql": {
       "name": "@softistx/msw-graphql",
-      "version": "0.10.1",
+      "version": "0.10.2",
       "devDependencies": {
         "@graphql-tools/mock": "^10.1.4",
         "@graphql-tools/schema": "^11.0.9",
@@ -33,7 +33,7 @@
     },
     "packages/playwright": {
       "name": "@softistx/playwright",
-      "version": "0.22.3",
+      "version": "0.22.4",
       "devDependencies": {
         "@axe-core/playwright": "4.14.1",
         "@msw/playwright": "^0.7.0",
