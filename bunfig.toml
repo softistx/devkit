@@ -3,8 +3,8 @@
 #
 # @softistx/* are read from npmjs with the owner's read-only token (the env
 # var NPM_SOFTISTX_READ_TOKEN: the org secret NPM_TOKEN in CI, the file
-# ~/.config/secrets/npm-sofistx-read-token locally). The packages are private
-# (softistx/plugins#233): without the variable Bun sends no credential and the
-# install of a @softistx package answers 404.
+# ~/.config/secrets/npm-sofistx-read-token locally). The packages are public
+# (2026-12-01), so the token is optional: without the variable Bun sends no
+# credential and the install still works.
 [install.scopes]
 "@softistx" = { url = "https://registry.npmjs.org", token = "$NPM_SOFTISTX_READ_TOKEN" }

@@ -24,7 +24,7 @@ Done when you have, for each of the two packages the app depends on, the
 **installed** version (`version` in `node_modules/@softistx/<pkg>/package.json`,
 the lockfile as a fallback; the range in `package.json` is not the version)
 and the **target** (what the caller names, else `bun info @softistx/<pkg> version`
-run in the app, which reads the app's `bunfig.toml` and its read token).
+run in the app).
 `bun info @softistx/<pkg> versions` lists every version between. Also read
 what the target asks of its peers: `peerDependencies` and `nxgt.optionalPeers`
 in the target's `package.json` (`bun info @softistx/<pkg>@<target> --json`). A
@@ -37,8 +37,7 @@ the first source that answers:
 
 1. after the bump, `node_modules/@softistx/<pkg>/CHANGELOG.md`;
 2. before it, `gh api -H 'Accept: application/vnd.github.raw' repos/softistx/devkit/contents/packages/<folder>/CHANGELOG.md`
-   (`<folder>` is `playwright` or `msw-graphql`; private repository: needs
-   GitHub access). Add `?ref=<name>@<version>` for the file at a release tag;
+   (`<folder>` is `playwright` or `msw-graphql`; public repository). Add `?ref=<name>@<version>` for the file at a release tag;
 3. the target's `docs/troubleshooting.md` and the Traps of its README, whose
    entries name the version a behaviour changed in.
 

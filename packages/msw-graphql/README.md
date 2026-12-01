@@ -13,14 +13,7 @@ reset, fail or reseed the mocks.
 `@nxgt/msw-graphql` (npm), which gets no new version: replace the name in your imports
 and `package.json`.
 
-Private on npmjs: the `@softistx` scope is read with a token. Map the scope
-in the consumer's `bunfig.toml`, with a read token for the scope in the
-environment (without it the install fails with a 404 on `@softistx/…`):
-
-```toml
-[install.scopes]
-"@softistx" = { url = "https://registry.npmjs.org", token = "$NPM_SOFTISTX_READ_TOKEN" }
-```
+Public on npmjs, no token or registry mapping needed.
 
 ```bash
 bun add -d @softistx/msw-graphql msw graphql
