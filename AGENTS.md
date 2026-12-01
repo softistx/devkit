@@ -6,7 +6,7 @@ Instructions for any coding agent working in `devkit`.
 
 The `@softistx/*` packages for **testing and CI** — the boilerplate every
 application repository used to copy by hand, written once and published,
-private (`access: restricted`), to npmjs. They were `@nxgt/playwright` and
+public (`access: public`), to npmjs. They were `@nxgt/playwright` and
 `@nxgt/msw-graphql` on public npm; on 2026-11-04 the owner approved the move
 to `@softistx`, and the old npm names are deprecated and get no new release.
 
@@ -307,22 +307,15 @@ and lists the plugin through `git-subdir` (`path: plugins/nxgt-devkit`,
 As in nxgt-data: `bun changeset`, merge to `develop`, merge the "Version
 packages" pull request, then tag and publish.
 
-- **Private on npmjs only** (owner, 2026-11-20, softistx/plugins#233: every
-  in-house package moves to the private `@softistx` scope of the paid npm
-  organisation; it replaces the "public" of 2026-11-19, set here by #199):
-  every package's `publishConfig` is
-  `{ "registry": "https://registry.npmjs.org", "access": "restricted" }`,
+- **Public on npmjs only** (owner, 2026-12-01; replaces the private scope of
+  2026-11-20, softistx/plugins#233): every package's `publishConfig` is
+  `{ "registry": "https://registry.npmjs.org", "access": "public" }`,
   which `verify:artifacts` checks (`accessProblems`), `.changeset/config.json`
-  says `restricted`, and `scripts/publish.ts` publishes with
-  `--access restricted`. Do not set it back to `public`: #205 asked, and the
-  answer is the decision above. Never npm.softistx.com or GitHub Packages,
-  never two registries. `bunfig.toml` maps the `@softistx` scope to npmjs with
-  the read token `NPM_SOFTISTX_READ_TOKEN` (the org secret `NPM_TOKEN` in the
-  workflows, `~/.config/secrets/npm-sofistx-read-token` on the laptop); Bun
-  leaves the credential out when the variable is unset. There is no `.npmrc`.
-  A consumer needs the same mapping, stated in each README's Install section.
-  **Never `"private": true`** on a package: `accessProblems` refuses it. There
-  is no npm publish token on the laptop: publishing is for CI.
+  says `public`, and `scripts/publish.ts` publishes with `--access public`.
+  Never npm.softistx.com or GitHub Packages, never two registries. A consumer
+  installs with no token and no scope mapping. **Never `"private": true`** on
+  a package: `accessProblems` refuses it. There is no npm publish token on the
+  laptop: publishing is for CI.
 - **`publish.yml` is the one workflow that publishes**, with the org secret
   `NPM_TOKEN` (no `environment`, no repository secret), on `push: tags` (`v*`,
   `**@*`), `release: published` and `workflow_dispatch`, concurrency group
@@ -339,8 +332,8 @@ packages" pull request, then tag and publish.
   `GITHUB_TOKEN` triggers nothing. Check each version with
   `npm view <name> version --registry https://registry.npmjs.org`.
 - A tarball still ships no secret, no private app name and no licensed
-  asset (`npm pack --dry-run` shows what goes in): private access is not a
-  reason to relax it.
+  asset (`npm pack --dry-run` shows what goes in): the packages are public, so
+  whatever ships is world-readable.
 - `scripts/publish.ts`, `scripts/publish/*`, `scripts/close-released-issues*`
   and `publish.yml` are verbatim copies of nxgt-core's (canonical, abb0ef3 and
   later): change nxgt-core's first, then every copy. `biome.json` has an

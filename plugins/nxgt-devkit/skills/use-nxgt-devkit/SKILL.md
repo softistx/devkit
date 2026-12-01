@@ -47,9 +47,7 @@ takes both, a component library only `@softistx/playwright`.
 
 ## 2. Install, and the peers of each subpath
 
-Both packages are private on npmjs: the app's `bunfig.toml` maps the
-`@softistx` scope to npmjs with a read token. The Install section of each
-README has the snippet.
+Both packages are public on npmjs: no token or scope mapping is needed.
 
 Each package declares only the peers every subpath needs. **The peers of a
 single subpath are not declared**, so nothing installs them for you: add them
@@ -82,7 +80,7 @@ pointer per package; the README is the only copy.
 - [playwright](https://github.com/softistx/devkit/blob/develop/packages/playwright/README.md#traps)
 - [msw-graphql](https://github.com/softistx/devkit/blob/develop/packages/msw-graphql/README.md#traps)
 
-The links name the source repository (private: GitHub access needed); in the
+The links name the source repository (public); in the
 app, the same text is `node_modules/@softistx/<pkg>/README.md`, section Traps.
 
 ## 5. When the docs and the code disagree

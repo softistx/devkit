@@ -3,7 +3,6 @@
 Find the message you see. Entries about third-party errors say whether they
 were reproduced while writing this page.
 
-- Install and codegen: [a `404` on install](#install-fails-with-a-404-on-softistxmsw-graphql),
   [`Generate [FAILED...]`](#generate-failed-cannot-read-properties-of-undefined-reading-map),
   [`Module '"msw"' has no exported member 'graphql'`](#module-msw-has-no-exported-member-graphql),
   [Node >= 22.12](#msw-3-needs-node--2212),
@@ -22,23 +21,6 @@ were reproduced while writing this page.
   [second `startMockServer` ignored](#my-second-startmockserver-calls-handlers-or-options-are-ignored),
   [`loadSdl`](#loadsdl-needs-a-vite-callback-a-file-or-both),
   [two graphql copies](#cannot-use-graphqlschema-object-graphqlschema-from-another-module-or-realm)
-
-## Install fails with a `404` on `@softistx/msw-graphql`
-
-The message is `error: GET https://registry.npmjs.org/@softistx%2fmsw-graphql - 404`, often after `warn: registry token references unset variable $NPM_SOFTISTX_READ_TOKEN, ignoring credential`.
-
-**When:** `bun install` or `bun add @softistx/msw-graphql` in a shell or a CI
-job that has no read token for the scope.
-**Why:** the package is private on npmjs. Without a credential the registry
-answers 404, as for a package that does not exist (401 for a token that is
-wrong or expired).
-**Fix:** map the scope in the consumer's `bunfig.toml` and export the token
-before installing (a secret in CI):
-
-```toml
-[install.scopes]
-"@softistx" = { url = "https://registry.npmjs.org", token = "$NPM_SOFTISTX_READ_TOKEN" }
-```
 
 ## `@softistx/msw-graphql/<subpath> needs <package> (<range>), an optional peer that is not installed`
 
