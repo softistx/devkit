@@ -12,9 +12,11 @@ export type LoadSdlOptions = {
 /**
  * Vite defines BASE_URL, MODE, DEV, PROD and SSR on `import.meta.env`. Bun
  * aliases `import.meta.env` to `process.env`, whose values are strings, so
- * the boolean `DEV` tells the two apart.
+ * the boolean `DEV` told the two apart. Bun 1.5 types `DEV`, `PROD`, `SSR` and
+ * `MODE` the same way, so the Bun runtime is ruled out first.
  */
 function underVite(): boolean {
+	if (typeof process !== 'undefined' && process.versions?.bun) return false;
 	const env = (import.meta as { env?: Record<string, unknown> }).env;
 	return typeof env?.DEV === 'boolean' && typeof env?.BASE_URL === 'string';
 }
