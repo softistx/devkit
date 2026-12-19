@@ -177,14 +177,14 @@
 		"@axe-core/playwright": "4.14.1",
 		"@msw/playwright": "^0.7.0",
 		"@softistx/msw-graphql": "workspace:^",
-		"@playwright/test": "1.65.1",
+		"@playwright/test": "1.66.1",
 		"@storybook/addon-vitest": "10.6.9",
 		"@storybook/html-vite": "^10.6.9",
-		"@types/bun": "^1.4.5",
+		"@types/bun": "^1.5.0",
 		"@vitest/browser-playwright": "4.1.12",
-		"msw": "^3.0.7",
+		"msw": "^3.0.12",
 		"storybook": "^10.6.9",
-		"vite": "8.3.8",
+		"vite": "8.4.4",
 		"vitest": "4.1.12"
 	},
 	"peerDependencies": {

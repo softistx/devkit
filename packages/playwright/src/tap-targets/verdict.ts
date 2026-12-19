@@ -1,10 +1,6 @@
 /** How a tap target fares: the box, then the hit area behind it. */
 export type TapTargetVerdictKind =
-	| 'large'
-	| 'enlarged'
-	| 'small'
-	| 'covered'
-	| 'hidden';
+	'large' | 'enlarged' | 'small' | 'covered' | 'hidden';
 
 export type TapTargetVerdictOptions = {
 	/** The side of the square a target must fill, in CSS pixels. Default `44`. */

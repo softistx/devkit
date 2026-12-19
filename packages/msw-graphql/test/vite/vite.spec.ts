@@ -48,12 +48,25 @@ test('the built output imports no Node module statically', () => {
 });
 
 test('the built module resolves the SDL, through the Vite branch', async () => {
-	const { sdl } = (await import(entry)) as { sdl: string };
-	expect(sdl.trim()).toBe(SDL);
+	// Run under Node: the Bun runtime always takes the file branch.
+	const child = Bun.spawn(
+		[
+			'node',
+			'-e',
+			`import(${JSON.stringify(entry)}).then((m) => process.stdout.write(m.sdl))`,
+		],
+		{ stdout: 'pipe', stderr: 'pipe' },
+	);
+	const [stdout, code] = [
+		await new Response(child.stdout).text(),
+		await child.exited,
+	];
+	expect(code).toBe(0);
+	expect(stdout.trim()).toBe(SDL);
 });
 
 test('the Node branch reads the file when there is no Vite', async () => {
-	// Under Bun, `import.meta.env` is process.env: loadSdl takes the file.
+	// Under Bun, loadSdl takes the file.
 	const { loadSdl } = await import('../../src/sdl');
 	const sdl = await loadSdl({
 		vite: () => Promise.reject(new Error('the Vite branch must not run')),

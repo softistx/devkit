@@ -1,5 +1,5 @@
 {
-	"$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
+	"$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
 	"vcs": {
 		"enabled": true,
 		"clientKind": "git",
@@ -23,10 +23,16 @@
 				"useAdjacentOverloadSignatures": "off"
 			},
 			"complexity": {
-				"noArguments": "off"
+				"noArguments": "off",
+				"useLiteralKeys": "off"
+			},
+			"performance": {
+				"useDomNodeTextContent": "off"
 			}
 		}
 	},
+	"markdown": { "formatter": { "enabled": false } },
+	"yaml": { "formatter": { "enabled": false } },
 	"javascript": {
 		"formatter": {
 			"quoteStyle": "single"
