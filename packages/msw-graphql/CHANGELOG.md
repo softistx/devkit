@@ -1,5 +1,11 @@
 # @softistx/msw-graphql
 
+## 0.10.3
+
+### Patch Changes
+
+- [#218](https://github.com/softistx/devkit/pull/218) [`c7f782e`](https://github.com/softistx/devkit/commit/c7f782eed91daf434747f5ef75396132e002aae8) Thanks [@SteveGT96](https://github.com/SteveGT96)! - `loadSdl` no longer takes Bun 1.5 for Vite: Bun now types `import.meta.env.DEV` as a boolean, so the file was ignored under `bun test` in favour of the `vite` callback.
+
 ## 0.10.2
 
 ### Patch Changes
