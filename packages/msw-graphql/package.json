@@ -100,14 +100,14 @@
 		}
 	},
 	"devDependencies": {
-		"@graphql-tools/mock": "^10.1.5",
-		"@graphql-tools/schema": "^11.0.10",
+		"@graphql-tools/mock": "^10.1.6",
+		"@graphql-tools/schema": "^11.0.11",
 		"@graphql-typed-document-node/core": "^3.3.0",
 		"@playwright/test": "1.66.1",
 		"@types/bun": "^1.5.0",
 		"graphql": "^17.1.0",
-		"msw": "^3.0.12",
-		"vite": "^8.4.4"
+		"msw": "^3.0.13",
+		"vite": "^8.4.6"
 	},
 	"peerDependencies": {
 		"graphql": "^16.0.0 || ^17.0.0",
