@@ -52,6 +52,8 @@ jobs:
       - name: Lint code
         # The lockfile's Biome, as locally: `latest` broke lint on a release.
         run: bunx biome ci
+      - name: No floating promises
+        run: bun run lint:promises
       # Build FIRST: every package's `exports` points at `./dist/*`, so on a
       # clean checkout a sibling import resolves to nothing until it is built.
       - name: Build packages

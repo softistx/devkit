@@ -180,7 +180,7 @@ describe('createTestClient', () => {
 	test('an answer without a body (a 503) throws, naming the status', async () => {
 		const { client, state } = setup();
 		state.failing = 503;
-		expect(client.call(WHOAMI_QUERY)).rejects.toThrow(
+		await expect(client.call(WHOAMI_QUERY)).rejects.toThrow(
 			'503 without a JSON body',
 		);
 	});
