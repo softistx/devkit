@@ -1,4 +1,14 @@
 import type { Page } from '@playwright/test';
+import { type IllustrationWait, illustrationsDrawn } from './illustrations';
+
+export type SettledOptions = {
+	/**
+	 * The wait for each shown `[data-slot="illustration"]` box to hold its
+	 * drawing: `timeout` in ms (default `5000`), after which it throws, or
+	 * `false` to skip it.
+	 */
+	illustrations?: IllustrationWait;
+};
 
 /**
  * Resolves after `count` animation frames (default `2`). After a render, the
@@ -19,7 +29,9 @@ export async function nextFrames(page: Page, count = 2): Promise<void> {
 }
 
 /**
- * Resolves once the active view transition, if any, has finished, and every
+ * Resolves once every shown `[data-slot="illustration"]` box holds its drawing
+ * (it throws after `illustrations.timeout`), the active view transition, if
+ * any, has finished, and every
  * CSS animation, CSS transition and Web Animation running in the document
  * that has an end has ended. An infinite one (a spinner) is left running; a
  * cancelled one counts as ended.
@@ -32,7 +44,12 @@ export async function nextFrames(page: Page, count = 2): Promise<void> {
  * Check a page at rest: an axe scan half-way through a fade reads colours
  * never shown, and a screenshot catches a box mid-slide.
  */
-export async function settled(page: Page): Promise<void> {
+export async function settled(
+	page: Page,
+	{ illustrations }: SettledOptions = {},
+): Promise<void> {
+	// First: a drawing that arrives may animate in.
+	await illustrationsDrawn(page, illustrations);
 	await page.evaluate(async () => {
 		const active = () =>
 			(

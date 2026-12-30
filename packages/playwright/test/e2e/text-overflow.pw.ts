@@ -312,3 +312,58 @@ test('a text under a transform is skipped', async ({ page }) => {
 	);
 	await expectNoTextOverflow(page);
 });
+
+const clipped = `<span style="${CLIP}">${WIDE}</span>`;
+
+for (const [case_, markup] of [
+	['a button named by its content', `<button>${clipped}</button>`],
+	[
+		'a button whose content holds more than the text',
+		`<button>${clipped}<span>3 items</span></button>`,
+	],
+	[
+		'a link whose aria-label holds the text among other words',
+		`<a href="#" aria-label="Open  ${WIDE}\n now">${clipped}<span>!</span></a>`,
+	],
+	[
+		'a focusable element named by aria-labelledby',
+		`<div tabindex="0" aria-labelledby="a b">${clipped}</div><span id="a" hidden>Report</span><span id="b" hidden>${WIDE}</span>`,
+	],
+	[
+		'a labelled landmark',
+		`<nav aria-label="Section ${WIDE}"><div>${clipped}</div><p style="margin:0">more</p></nav>`,
+	],
+] as const) {
+	test(`passes: ${case_}`, async ({ page }) => {
+		await page.setContent(html(markup));
+		await expectNoTextOverflow(page);
+	});
+}
+
+for (const [case_, markup] of [
+	[
+		'a control whose aria-label does not hold the text',
+		`<button aria-label="Open">${clipped}<span>!</span></button>`,
+	],
+	[
+		'a focusable element with no role takes no name from its content',
+		`<div tabindex="0">${clipped}</div>`,
+	],
+	[
+		'the closest control decides, not one further out',
+		`<div role="group" aria-label="${WIDE}"><button aria-label="Open">${clipped}<span>!</span></button></div>`,
+	],
+	[
+		'aria-label on a generic ancestor names nothing',
+		`<div aria-label="${WIDE}"><div>${clipped}</div><p style="margin:0">more</p></div>`,
+	],
+	[
+		'a text the accessible name leaves out',
+		`<button><span aria-hidden="true">${clipped}</span>Open</button>`,
+	],
+] as const) {
+	test(`fails: ${case_}`, async ({ page }) => {
+		await page.setContent(html(markup));
+		await failure(expectNoTextOverflow(page));
+	});
+}

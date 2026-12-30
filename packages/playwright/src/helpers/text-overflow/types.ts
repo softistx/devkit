@@ -7,7 +7,8 @@ export type OverflowingText = {
 	/**
 	 * `clipped`: the box hides what does not fit (`overflow: hidden` or
 	 * `clip`, which `text-overflow: ellipsis` and a line clamp need) and gives
-	 * the full text nowhere (no `title`, no `aria-label`). `spills`: the box
+	 * the full text nowhere (no `title` or `aria-label`, and not in the
+	 * accessible name of the control around it). `spills`: the box
 	 * leaves it visible, so it runs over its surroundings.
 	 */
 	kind: 'clipped' | 'spills';

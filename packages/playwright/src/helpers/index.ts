@@ -1,5 +1,5 @@
 export { type FillSettledOptions, fillSettled, fillUntilEnabled } from './fill';
-export { nextFrames, settled } from './frames';
+export { nextFrames, type SettledOptions, settled } from './frames';
 export {
 	DEFAULT_HYDRATION_MARKER,
 	type HydrationFixture,
@@ -10,6 +10,7 @@ export {
 	hydrationWarnings,
 	withHydration,
 } from './hydration';
+export type { IllustrationWait } from './illustrations';
 export { isMobileProject } from './mobile';
 export {
 	expectNoHorizontalScroll,

@@ -2,6 +2,7 @@ import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { Page, PageScreenshotOptions, TestInfo } from '@playwright/test';
 import { nextFrames, settled } from '../helpers/frames';
+import type { IllustrationWait } from '../helpers/illustrations';
 import { screensDir, screensMetadata } from './dir';
 import { type FixedElements, withFixedElements } from './fixed-elements';
 import { restoreScroll, type SavedScroll, scrollToTop } from './scroll';
@@ -35,6 +36,8 @@ export type SaveScreenOptions = {
 	 * Default: the page's own viewport.
 	 */
 	viewport?: ScreenViewport;
+	/** `settled`'s `illustrations`, before the capture. */
+	illustrations?: IllustrationWait;
 };
 
 /** Whether this run saves screens: `defineAppConfig`'s `screens` variable is `1`. */
@@ -88,7 +91,13 @@ async function saveCurrentScreen(
 	page: Page,
 	testInfo: TestInfo,
 	name: string,
-	{ dir, fixed = 'end', maxGrowth = 5, screenshot }: SaveScreenOptions,
+	{
+		dir,
+		fixed = 'end',
+		maxGrowth = 5,
+		screenshot,
+		illustrations,
+	}: SaveScreenOptions,
 ): Promise<string> {
 	const path = join(
 		screensDir(testInfo.config, dir),
@@ -98,7 +107,7 @@ async function saveCurrentScreen(
 	// A `name` may hold folders of its own: `auth/sign-in`.
 	mkdirSync(dirname(path), { recursive: true });
 	const viewport = page.viewportSize();
-	await settled(page);
+	await settled(page, { illustrations });
 	let scroll: SavedScroll | undefined;
 	try {
 		// Sticky elements are laid out at the current scroll offset: from the
@@ -129,7 +138,9 @@ async function saveCurrentScreen(
 				// What reacts to a resize (a menu placed against its trigger)
 				// settles before the spec reads the page again.
 				await nextFrames(page);
-				await settled(page);
+				// The capture is taken: nothing left to wait a drawing for, and a
+				// throw here would hide the capture's own failure.
+				await settled(page, { illustrations: false });
 			}
 		} finally {
 			// Always runs, so the handle is disposed and the scroll put back.

@@ -1,3 +1,4 @@
+import type { accessibleNames } from './accessible-name';
 import type { OverflowingText } from './types';
 
 export type Measured = {
@@ -17,6 +18,8 @@ export type Measured = {
 export async function measure(args: {
 	include: string[];
 	exclude: string[];
+	/** `accessibleNames`, already running in the page. */
+	names: ReturnType<typeof accessibleNames>;
 }): Promise<Measured> {
 	// Web fonts change widths.
 	await document.fonts.ready;
@@ -75,11 +78,12 @@ export async function measure(args: {
 		inlineOnly: (box: Element) =>
 			[...box.children].every((c) => getComputedStyle(c).display === 'inline'),
 		// A title or aria-label on the box, or on an ancestor that holds only
-		// its text, gives the full text to whoever hovers or listens.
+		// its text, gives the full text to whoever hovers or listens; so does
+		// the accessible name of the control around it.
 		hasFullText: (box: Element) => {
 			const own = collapse(box.textContent ?? '');
 			for (let p: Element | null = box; p; p = p.parentElement) {
-				if (p !== box && collapse(p.textContent ?? '') !== own) return false;
+				if (p !== box && collapse(p.textContent ?? '') !== own) break;
 				if (
 					(p.getAttribute('title') ?? '').trim() ||
 					(p.getAttribute('aria-label') ?? '').trim()
@@ -87,7 +91,7 @@ export async function measure(args: {
 					return true;
 				}
 			}
-			return false;
+			return args.names.holds(box);
 		},
 	};
 	// The nearest ancestor that is not `inline`.
