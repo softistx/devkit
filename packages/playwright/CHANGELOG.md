@@ -1,5 +1,13 @@
 # @softistx/playwright
 
+## 0.23.0
+
+### Minor Changes
+
+- [#221](https://github.com/softistx/devkit/pull/221) [`4c406f0`](https://github.com/softistx/devkit/commit/4c406f0c058b077f6d4a6beb93e3ce97bf4b7412) Thanks [@SteveGT96](https://github.com/SteveGT96)! - `settled`, and so `checkScreen`, `saveScreen` and `expectAccessible`, now wait until every shown `[data-slot="illustration"]` box holds its drawing, and throw when one is still empty after 5 s (`illustrations: { timeout }` changes it, `illustrations: false` skips the wait).
+  
+  `expectNoTextOverflow` now accepts a clipped text whose closest focusable or labelled element has it in full in its accessible name, so a truncated label in a plain button or link passes.
+
 ## 0.22.4
 
 ### Patch Changes
