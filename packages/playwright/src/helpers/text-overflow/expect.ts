@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { toList } from '../list';
+import { accessibleNames } from './accessible-name';
 import { formatTextOverflow } from './format';
 import { measure } from './measure';
 import type { TextOverflowOptions } from './types';
@@ -11,7 +12,9 @@ import type { TextOverflowOptions } from './types';
  * read it in full. Text that wraps, a box that scrolls (`overflow: auto`),
  * a text hidden for screen readers only and a decoration clipped by its
  * card are fine; so is a clipped text whose box (or the link around it) has
- * a `title` or an `aria-label`. A one-pixel rounding is tolerated.
+ * a `title` or an `aria-label`, or whose closest focusable or labelled
+ * element has it in full in its accessible name (a button or a link named by
+ * its content is one). A one-pixel rounding is tolerated.
  *
  * Limits: a text under a CSS `transform`, `scale` or `rotate` (on itself or
  * an ancestor) is skipped, its rectangles and its box being in different
@@ -28,10 +31,14 @@ export async function expectNoTextOverflow(
 	page: Page,
 	{ include, exclude, max = 5 }: TextOverflowOptions = {},
 ): Promise<void> {
-	const { viewport, found, matched } = await page.evaluate(measure, {
-		include: toList(include),
-		exclude: toList(exclude),
-	});
+	const names = await page.evaluateHandle(accessibleNames);
+	const { viewport, found, matched } = await page
+		.evaluate(measure, {
+			include: toList(include),
+			exclude: toList(exclude),
+			names,
+		})
+		.finally(() => names.dispose());
 	if (matched === 0) {
 		throw new Error(
 			`expectNoTextOverflow: \`include\` matched no element (${toList(include).join(', ')}). Fix the selector, or drop \`include\` to check the whole body.`,

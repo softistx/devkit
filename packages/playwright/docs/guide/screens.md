@@ -39,6 +39,7 @@ type SaveScreenOptions = {
 	maxGrowth?: number; // default 5
 	screenshot?: Omit<PageScreenshotOptions, 'path'>;
 	viewport?: { width: number; height: number };
+	illustrations?: false | { timeout?: number }; // settled's, before the capture
 };
 
 function saveScreen(page: Page, testInfo: TestInfo, name: string, options?: SaveScreenOptions): Promise<string>;
@@ -53,6 +54,7 @@ hold folders (`'auth/sign-in'`); a project without a name saves under
 | `dir` | `string` | the config's `screens` folder, else `./playwright/screenshots` | The screens folder, relative to the config file. |
 | `fixed` | `'end' \| 'keep'` | `'end'` | What the full-page image does with `position: fixed` elements and bottom-stuck `sticky` ones. `'end'` shows them where a user sees them at the end of the scroll; `'keep'` leaves them where the browser paints them. See below. |
 | `maxGrowth` | `number` | `5` | How many times the viewport may grow to show nested scrolling content. |
+| `illustrations` | `false \| { timeout?: number }` | `{ timeout: 5000 }` | [`settled`](helpers.md#nextframes-and-settled)'s wait for the illustrations before the capture. |
 | `screenshot` | `PageScreenshotOptions` without `path` | `{}` | Passed to `page.screenshot`, over the defaults below. |
 | `viewport` | `{ width, height }` | the page's own | Resizes the page for the save, then restores the previous viewport in a `finally`, so a save that throws restores it too. |
 
@@ -159,7 +161,8 @@ Three things to know:
 ## One call per screen: `checkScreen`
 
 `checkScreen(page, testInfo, name, options?)` is what a screen goes through, in
-this order: web fonts loaded (`document.fonts.ready`), motion over (`settled`),
+this order: web fonts loaded (`document.fonts.ready`), illustrations drawn and
+motion over (`settled`),
 the screen saved when the run saves them (before the checks, so a failing one
 still leaves the image to look at), the accessibility scan, the
 no-sideways-scroll check, then, when asked, the text-overflow check and the
@@ -190,10 +193,11 @@ test('students list', async ({ page }, testInfo) => {
 | `horizontalScroll` | `true` | `false` skips the sideways-scroll check. |
 | `textOverflow` | `false` | `true` runs `expectNoTextOverflow` on the whole body, an options object (`include`, `exclude`, `max`) is its own, and a function of the `testInfo` returning either picks per project, as `tapTargets` does. Off by default: a design may clip a text on purpose, and a screen opts in. |
 | `tapTargets` | `false` | `true` runs `expectTapTargets` (44x44px) in every project, an options object (`size`, `spacing`, `hitArea`, `targets`, `include`, `exclude`, `max`) is its own, and a function of the `testInfo` returning either picks per project: `(info) => isMobileProject(info)` for phones only. Off by default: a desktop layout has small targets on purpose. WCAG 2.5.8's 24px is axe's `target-size`, already in the default `a11y` scan. Runs last. |
+| `illustrations` | `{ timeout: 5000 }` | [`settled`](helpers.md#nextframes-and-settled)'s wait for each shown `[data-slot="illustration"]` box to hold its drawing, before the save and the scan: the call fails after `timeout`. `false` does not wait. An `a11y` function waits with its own. |
 | `max` | `5` | How many offending elements the sideways-scroll message lists (and the text-overflow and tap-target ones', unless `textOverflow` or `tapTargets` sets its own). |
 | `viewport` | the page's own | `{ width, height }`: the page is resized for the whole call, so the save and every check (sideways scroll, axe, text overflow, tap targets) judge that size, then the previous viewport is restored in a `finally`, also when a check throws. Wins over `save.viewport`. |
 | `pointer` | the project's own | `'coarse'` judges the screen with a finger for the whole call: `@media (pointer: coarse)` and `hover: none` match, so tap targets a component library enlarges on touch are measured at the size a phone gets. **Chromium only** (CDP `Emulation.setTouchEmulationEnabled`, switched off and detached in a `finally`, also when a check throws); on Firefox or WebKit it throws `checkScreen: pointer: 'coarse' needs Chromium …` before anything runs, because a silent skip would judge the wrong sizes and report a pass or a failure for the wrong reason. `'fine'` keeps the project's own pointer (it does not force a mouse). A page that already has touch (`navigator.maxTouchPoints > 0`, a `hasTouch` project) is left alone. Any other value throws `checkScreen: pointer must be 'fine' or 'coarse', got …`. |
-| `save` | none | `saveScreen`'s options (`dir`, `fixed`, `maxGrowth`, `screenshot`), used when the run saves screens. |
+| `save` | none | `saveScreen`'s options (`dir`, `fixed`, `maxGrowth`, `screenshot`, `illustrations`), used when the run saves screens. |
 
 `@axe-core/playwright` is needed when the scan runs (the default, or an options
 object), and loaded only then: with `a11y: false` or a function, `/screens` needs nothing beyond

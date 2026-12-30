@@ -39,6 +39,12 @@ Nothing is planned yet.
 
 ## Shipped
 
+- **Illustrations waited for, truncated control labels accepted** — `settled`,
+  and so `checkScreen`, waits for each shown `[data-slot="illustration"]` box
+  to hold its drawing (`illustrations` sets the timeout or skips it), and
+  `expectNoTextOverflow` accepts a clipped text held in full in the accessible
+  name of the control around it.
+
 - **Tab indicators settled before the axe scan** — `expectAccessible` waits
   for each tablist's sliding indicator to sit under its selected tab
   (`tabsSettled`, exported from `./helpers`), then for the animations

@@ -67,6 +67,7 @@ throws itself are quoted exactly.
   - [`color-contrast` fails, then passes on a retry](#color-contrast-fails-then-passes-on-a-retry)
   - [`color-contrast` on an unselected tab, one run in a few](#color-contrast-on-an-unselected-tab-one-run-in-a-few)
   - [`tabsSettled: the tab indicator … is not under the selected tab "…" after <n>ms`](#tabssettled-the-tab-indicator--is-not-under-the-selected-tab--after-nms)
+  - [`settled: <n> illustration boxes are still empty after <n>ms`](#settled-n-illustration-boxes-are-still-empty-after-nms)
   - [`expectNoHorizontalScroll` passes on a phone for a page that is clearly too wide](#expectnohorizontalscroll-passes-on-a-phone-for-a-page-that-is-clearly-too-wide)
   - [`The scroll container <tag#id.class> scrolls horizontally`](#the-scroll-container-tagidclass-scrolls-horizontally)
 - [Responsive](#responsive)
@@ -1138,6 +1139,25 @@ await settled(page);
 await page.screenshot({ path: 'done.png' });
 ```
 
+### `settled: <n> illustration boxes are still empty after <n>ms`
+
+The message continues `([data-slot="illustration"])`; for a single box it says
+`1 illustration box is`.
+
+**When:** `settled`, `checkScreen`, `saveScreen` or `expectAccessible`, on a
+page with a shown `[data-slot="illustration"]` element that holds no `svg`,
+`img`, `canvas` or `video`.
+**Why:** its drawing never arrived: a lazy chunk that failed or is slower than
+the timeout, or a box that stays empty on purpose or draws with CSS only.
+**Fix:** look at why the drawing does not load. For a slow one, raise the
+timeout; for a box meant to be empty, hide it (`display: none`) or skip the
+wait:
+
+```ts
+await checkScreen(page, testInfo, 'items', { illustrations: { timeout: 15_000 } });
+await settled(page, { illustrations: false });
+```
+
 ### `expectNoHorizontalScroll` passes on a phone for a page that is clearly too wide
 
 **When:** on a `mobile-chromium` or `mobile-webkit` project.
@@ -1179,7 +1199,8 @@ box hides the rest (`overflow: hidden`, usually with `text-overflow: ellipsis`
 or a line clamp) and nothing gives the full text.
 **Fix:** let the text wrap (`white-space: normal`, a `min-width: 0` on a flex
 child), widen the box, or, for a clipped text that is meant to be, give it
-its full text in a `title` or `aria-label`, or leave the box out:
+its full text in a `title`, an `aria-label` or the accessible name of the
+control around it, or leave the box out:
 
 ```html
 <span class="title" title="Quarterly report for the whole group">Quarterly report for the whole group</span>
@@ -1198,10 +1219,12 @@ never reported: the check does not measure it.
 
 **When:** the label is cut with an ellipsis, a tooltip shows the full text on
 hover, and the check still says `clipped … no title`.
-**Why:** the check reads attributes, not what a script draws on hover. A
-tooltip component's popup is not a `title`.
-**Fix:** add `title` or `aria-label` with the full text to the box (or to the
-link around it that holds nothing else), or exclude the box.
+**Why:** the check reads attributes and accessible names, not what a script
+draws on hover. A tooltip component's popup is not a `title`.
+**Fix:** put the full text in the accessible name of the control around the box
+(a button or a link named by its content already has it, unless an
+`aria-label` or `aria-labelledby` replaces it), or in a `title`, or exclude the
+box. See [Giving a clipped text its full text](guide/helpers.md#giving-a-clipped-text-its-full-text).
 
 ### `<n> tap targets are smaller than 44x44px`
 

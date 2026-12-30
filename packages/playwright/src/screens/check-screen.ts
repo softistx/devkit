@@ -1,6 +1,7 @@
 import type { Locator, Page, TestInfo } from '@playwright/test';
 import { type ExpectAccessibleOptions, expectAccessible } from '../a11y/scan';
 import { settled } from '../helpers/frames';
+import type { IllustrationWait } from '../helpers/illustrations';
 import {
 	expectNoHorizontalScroll,
 	type NoHorizontalScrollOptions,
@@ -88,6 +89,13 @@ export type CheckScreenOptions = {
 	 * pointer; it does not force a mouse. A page that already has touch is left alone.
 	 */
 	pointer?: ScreenPointer;
+	/**
+	 * `settled`'s `illustrations`, for the wait, the save and the scan: each
+	 * shown `[data-slot="illustration"]` box holds its drawing first, or the
+	 * call fails after `timeout` (default `5000` ms). `false` does not wait.
+	 * An `a11y` function waits with its own.
+	 */
+	illustrations?: IllustrationWait;
 	/** `saveScreen`'s options, used when the run saves screens. */
 	save?: SaveScreenOptions;
 	/** `expectNoHorizontalScroll`'s `max`, and `expectNoTextOverflow`'s and `expectTapTargets`'s unless they set their own. */
@@ -132,6 +140,7 @@ async function checkCurrentScreen(
 		horizontalScroll = true,
 		textOverflow = false,
 		tapTargets = false,
+		illustrations,
 		save,
 		max,
 	}: CheckScreenOptions,
@@ -139,13 +148,18 @@ async function checkCurrentScreen(
 	// Web fonts change widths, and a scan half-way through a transition reads
 	// colours never shown at rest: measure once fonts are in and motion is over.
 	await page.evaluate(() => document.fonts.ready);
-	await settled(page);
+	await settled(page, { illustrations });
 	// The resize is done by checkScreen, once: not passed on to saveScreen.
 	// Saved first, so a failing check still leaves the screen to look at.
 	if (savingScreens(testInfo))
-		await saveScreen(page, testInfo, name, { ...save, viewport: undefined });
+		await saveScreen(page, testInfo, name, {
+			illustrations,
+			...save,
+			viewport: undefined,
+		});
 	if (typeof a11y === 'function') await a11y(page);
-	else if (a11y !== false) await expectAccessible(page, { ...a11y, testInfo });
+	else if (a11y !== false)
+		await expectAccessible(page, { illustrations, ...a11y, testInfo });
 	if (horizontalScroll) {
 		await expectNoHorizontalScroll(page, {
 			max,

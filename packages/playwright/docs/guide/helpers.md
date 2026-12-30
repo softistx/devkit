@@ -107,12 +107,23 @@ menu mid-slide.
 
 ```ts
 function nextFrames(page: Page, count?: number): Promise<void>; // count default 2
-function settled(page: Page): Promise<void>;
+function settled(page: Page, options?: SettledOptions): Promise<void>;
+type SettledOptions = {
+	illustrations?: false | { timeout?: number }; // timeout default 5000
+};
 ```
 
 - `nextFrames` resolves after `count` animation frames. After a render, the
   first frame commits it and the second has run the effects it scheduled.
-- `settled` resolves once the active view transition has finished, then once
+- `settled` first waits until every `[data-slot="illustration"]` box that is
+  shown holds its drawing (an `svg`, `img`, `canvas` or `video`): a component
+  that loads it lazily renders an empty box first. A page without one, and a
+  box hidden by `display: none` or `visibility: hidden`, wait for nothing. A
+  box still empty after `illustrations.timeout` makes it throw
+  ([troubleshooting](../troubleshooting.md#settled-n-illustration-boxes-are-still-empty-after-nms));
+  `illustrations: false` skips the wait. A box that is not in the page yet is
+  not waited for: assert what the page shows first.
+- Then `settled` resolves once the active view transition has finished, then once
   every finite CSS animation, CSS transition and Web Animation in the document
   has ended (`document.getAnimations()`). An infinite one, such as a spinner,
   is left running; a cancelled one counts as ended. A view transition (React's
@@ -357,7 +368,7 @@ depends on the box's `overflow` on that axis:
 
 | `overflow` | Result |
 | --- | --- |
-| `hidden`, `clip` | `clipped`: fails, unless the box (or an ancestor that holds only its text) has a non-empty `title` or `aria-label`. |
+| `hidden`, `clip` | `clipped`: fails, unless the full text is [given another way](#giving-a-clipped-text-its-full-text). |
 | `visible` | `spills`: always fails, the text runs over what is beside it. |
 | `auto`, `scroll` | passes, the reader can scroll to it. |
 
@@ -395,8 +406,28 @@ The message counts every offender and lists at most `max`.
 ```
 
 A `title` or an `aria-label` on the box, or on a link or button around it that
-holds nothing else, is enough. A tooltip a script draws is not a `title`: add
-the attribute as well, or `exclude` the box. Text you let wrap needs nothing.
+holds nothing else, is enough. So is the accessible name of the closest
+focusable or labelled element around the box (the box included), when it holds
+the full text:
+
+```html
+<!-- named by its content: nothing to add -->
+<button><span class="truncate">Quarterly report for the whole group</span></button>
+<!-- named by aria-label: the label must hold the full text -->
+<a href="/r/4" aria-label="Open Quarterly report for the whole group"><span class="truncate">Quarterly report for the whole group</span></a>
+```
+
+The name is read from `aria-labelledby`, then `aria-label`, then the content
+(for the roles named by it: button, link, tab, option, menu item, cell,
+heading and the like; `aria-hidden` parts left out), then `title`, with spaces
+collapsed; the match is case-sensitive. Only the closest such element counts.
+`aria-label` on a generic element (a `div` or a `span` with no role that cannot
+be focused) names nothing there.
+
+A clipped label inside a plain button or link therefore passes, whether or not
+a sighted user can read it in full: show it in a tooltip, or let it wrap. A
+tooltip a script draws is not read; where nothing above applies, add the
+attribute, or `exclude` the box. Text you let wrap needs nothing.
 
 An `include` that matches no element throws
 (``expectNoTextOverflow: `include` matched no element (<selectors>)``) instead

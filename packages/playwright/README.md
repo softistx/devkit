@@ -300,7 +300,9 @@ export default defineAppConfig({
 
 ### A page at rest
 
-`settled(page)` resolves once the active view transition has finished and every
+`settled(page)` resolves once every shown `[data-slot="illustration"]` box holds
+its drawing (it throws after 5 s; `illustrations: false` skips that wait), the
+active view transition has finished and every
 animation and transition that ends has ended (a spinner is left running); `nextFrames(page, count = 2)` once a render is
 committed and the effects it scheduled have run. Call them before a screenshot
 (`expectAccessible` already waits, see [Accessibility](#accessibility)):
@@ -392,8 +394,9 @@ test('fits', async ({ page }, testInfo) => {
 
 A label that runs past its button, or a title cut short by an ellipsis with
 nothing to read it in full, is a phone bug no scroll check sees.
-`expectNoTextOverflow` fails on them (text that wraps, a box that scrolls and
-a clipped text with a `title` or an `aria-label` pass); `checkScreen` runs it
+`expectNoTextOverflow` fails on them (text that wraps and a box that scrolls
+pass, and so does a clipped text with a `title` or an `aria-label`, or held in
+full in the accessible name of the control around it); `checkScreen` runs it
 with `textOverflow: true`:
 
 ```ts

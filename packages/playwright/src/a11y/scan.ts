@@ -1,6 +1,7 @@
 import type { AxeBuilder } from '@axe-core/playwright';
 import { type Page, type TestInfo, test } from '@playwright/test';
 import { settled } from '../helpers/frames';
+import type { IllustrationWait } from '../helpers/illustrations';
 import { toList } from '../helpers/list';
 import { DEFAULT_TAB_INDICATOR, tabsSettled } from '../helpers/tabs';
 import { importPeer, missingPeerMessage, type OptionalPeer } from '../peers';
@@ -34,6 +35,8 @@ export type ExpectAccessibleOptions = A11yOptions & {
 	 * `DEFAULT_TAB_INDICATOR`; `false` skips that wait (`settled` still runs).
 	 */
 	tabIndicator?: string | false;
+	/** `settled`'s `illustrations`, while settling. */
+	illustrations?: IllustrationWait;
 };
 
 export const MISSING_AXE = missingPeerMessage('a11y', '@axe-core/playwright');
@@ -104,6 +107,7 @@ export async function expectAccessible(
 		testInfo,
 		settle = true,
 		tabIndicator = DEFAULT_TAB_INDICATOR,
+		illustrations,
 		...options
 	}: ExpectAccessibleOptions = {},
 ): Promise<AccessibilityResults> {
@@ -112,7 +116,7 @@ export async function expectAccessible(
 	if (settle) {
 		if (tabIndicator !== false)
 			await tabsSettled(page, { indicator: tabIndicator });
-		await settled(page);
+		await settled(page, { illustrations });
 	}
 	const results = await accessibilityScan(page, options);
 	if (results.violations.length === 0) return results;
