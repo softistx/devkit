@@ -9,7 +9,7 @@
  * From nxgt-janus's `scripts/plugin-index.ts` (the reference of the package
  * plugins). One divergence: the optional peers are read from
  * `nxgt.optionalPeers`, where this repository keeps them (they are not
- * declared in `peerDependencies`, see AGENTS.md "Layering and peers").
+ * declared in `peerDependencies`, see docs/agents/layering-and-peers.md).
  */
 
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
