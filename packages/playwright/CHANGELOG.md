@@ -1,5 +1,11 @@
 # @softistx/playwright
 
+## 0.23.1
+
+### Patch Changes
+
+- [#226](https://github.com/softistx/devkit/pull/226) [`afef859`](https://github.com/softistx/devkit/commit/afef859e49d8fe87043588b9e42733b547245c6e) Thanks [@SteveGT96](https://github.com/SteveGT96)! - `expectAccessible` with `unstick`, and `withOverlaysInFlow`, let the page measure itself again once the sticky bars are restored: a `scroll` event on `document`, then two animation frames. A widget that placed itself on scroll while a bar was in flow no longer keeps that stale position.
+
 ## 0.23.0
 
 ### Minor Changes
