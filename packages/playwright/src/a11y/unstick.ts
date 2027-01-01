@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { nextFrames } from '../helpers/frames';
 
 type Saved = {
 	/** Scans in progress on this page: the last one out removes the rule. */
@@ -50,22 +51,47 @@ function putInFlow(selectors: string[]): boolean {
 	return true;
 }
 
-/** Removes the injected rule once the last scan is done. */
-function restore(): void {
+/**
+ * Removes the injected rule once the last scan is done, then fires `scroll` on
+ * `document`: restoring fires no scroll nor resize, so a widget that measured
+ * itself with the bar in flow would keep that position. Returns whether the
+ * rule was removed.
+ */
+function restore(): boolean {
 	const key = Symbol.for('@softistx/playwright/a11y/unstick');
 	const w = window as unknown as Record<symbol, Saved | undefined>;
 	const saved = w[key];
-	if (!saved || --saved.depth > 0) return;
+	if (!saved || --saved.depth > 0) return false;
 	document.adoptedStyleSheets = document.adoptedStyleSheets.filter(
 		(sheet) => sheet !== saved.sheet,
 	);
 	delete w[key];
+	// Bubbles, as the browser's own document scroll does.
+	document.dispatchEvent(new Event('scroll', { bubbles: true }));
+	return true;
+}
+
+/** Under a paused `page.clock` no animation frame comes: give up after this. */
+const FRAMES_TIMEOUT = 500;
+
+/** Two animation frames, for the listeners of that `scroll` to have rendered. */
+async function remeasured(page: Page): Promise<void> {
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	await Promise.race([
+		// Rejects later when the page closes on a frame that never came.
+		nextFrames(page).catch(() => {}),
+		new Promise<void>((resolve) => {
+			timer = setTimeout(resolve, FRAMES_TIMEOUT);
+		}),
+	]);
+	clearTimeout(timer);
 }
 
 /**
  * Runs `run` with the sticky or fixed overlays matching `selectors` put back
  * in the flow (`position: static`), then removes the injected sheet, even
- * when `run` throws. No element's `style` attribute is written. Top document only: a bar inside an iframe or a
+ * when `run` throws, and lets the page measure itself again: a `scroll` on
+ * `document`, then two animation frames. No element's `style` attribute is written. Top document only: a bar inside an iframe or a
  * shadow root is not reached. The page is not touched when nothing matches.
  */
 export async function withOverlaysInFlow<T>(
@@ -81,6 +107,8 @@ export async function withOverlaysInFlow<T>(
 	} finally {
 		// A page closed mid-scan has nothing left to restore, and its error
 		// must not replace axe's.
-		if (touched) await page.evaluate(restore).catch(() => {});
+		if (touched && (await page.evaluate(restore).catch(() => false))) {
+			await remeasured(page);
+		}
 	}
 }
