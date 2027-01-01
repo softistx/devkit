@@ -22,7 +22,7 @@ bun run test
 bun run verify:artifacts
 ```
 
-Agents: read [AGENTS.md](AGENTS.md).
+Agents: read [AGENTS.md](AGENTS.md), the digest of `docs/agents/`.
 
 ## License
 
