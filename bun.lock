@@ -33,7 +33,7 @@
     },
     "packages/playwright": {
       "name": "@softistx/playwright",
-      "version": "0.23.0",
+      "version": "0.23.1",
       "devDependencies": {
         "@axe-core/playwright": "4.14.1",
         "@msw/playwright": "^0.7.0",
