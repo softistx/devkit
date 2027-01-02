@@ -1,5 +1,11 @@
 # @softistx/playwright
 
+## 0.23.2
+
+### Patch Changes
+
+- [#229](https://github.com/softistx/devkit/pull/229) [`92fa588`](https://github.com/softistx/devkit/commit/92fa588f24cefaddce4643908efada05db93bab8) Thanks [@SteveGT96](https://github.com/SteveGT96)! - `expectTapTargets` and `tapTargetVerdict` no longer report a target as `small` when its 44px `::before` / `::after` has rounded corners that show the control behind, as a slider handle's does.
+
 ## 0.23.1
 
 ### Patch Changes
