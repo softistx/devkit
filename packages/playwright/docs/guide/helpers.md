@@ -587,6 +587,10 @@ the check probes the `size` by `size` square centred on the box with
 edges). The target passes when every probe hits
 the target itself, one of its descendants (a pseudo-element hit-tests as its
 element), or, for a checkbox or radio, one of its labels or their descendants.
+Rounded corners are cut out of hit testing, so when a `::before` / `::after`
+of the target or its label is rounded, an outer point of the grid (the middle
+of each side excepted) may show an ancestor, as a rounded 44px box would. A
+neighbour there still fails it.
 The square is centred on the target's box, joined with its labels' for a
 checkbox or radio.
 
