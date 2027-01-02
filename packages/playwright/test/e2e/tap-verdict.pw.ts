@@ -172,3 +172,45 @@ test('a small link beside a large unrelated block stays small', async ({
 	);
 	expect(await verdictOf(page, '#a')).toMatchObject({ ok: false });
 });
+
+// A slider handle: a thin bar whose `::before` is 44x44 with rounded corners.
+// Rounded corners are cut out of hit testing, so outer points of the grid
+// land on what is behind, the control that holds the handle.
+const handle = (before: string) =>
+	`<style>body{margin:24px}#track{position:relative;width:200px;height:44px}#a{position:absolute;left:50px;top:2px;width:4px;height:40px}#a::before{content:"";position:absolute;${before}}</style><div id="track"><span id="a" role="slider" tabindex="0"></span></div>`;
+
+test('rounded corners of a 44px ::before that show the control behind are not a miss', async ({
+	page,
+}) => {
+	await page.setContent(handle('inset:-2px -20px;border-radius:22px / 4px'));
+	expect(await verdictOf(page, '#a')).toEqual({
+		verdict: 'enlarged',
+		ok: true,
+		width: 4,
+		height: 40,
+	});
+});
+
+test('a wider rounding (a 28px bar) is not a miss either', async ({ page }) => {
+	await page.setContent(
+		handle('inset:-8px -20px;border-radius:22px / 10px').replace(
+			'top:2px;width:4px;height:40px',
+			'top:8px;width:4px;height:28px',
+		),
+	);
+	expect((await verdictOf(page, '#a')).verdict).toBe('enlarged');
+});
+
+test('a rounded ::before narrower than 44px stays small', async ({ page }) => {
+	await page.setContent(handle('inset:-2px -18px;border-radius:20px / 4px'));
+	expect((await verdictOf(page, '#a')).verdict).toBe('small');
+});
+
+test('a neighbour on a rounded corner of the hit area makes it small', async ({
+	page,
+}) => {
+	await page.setContent(
+		`${handle('inset:-2px -20px;border-radius:22px / 4px')}<div style="position:absolute;left:54px;top:24px;width:2px;height:2px;z-index:5"></div>`,
+	);
+	expect((await verdictOf(page, '#a')).verdict).toBe('small');
+});

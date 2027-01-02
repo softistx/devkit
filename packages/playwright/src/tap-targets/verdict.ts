@@ -47,7 +47,9 @@ export type TapTargetVerdict = {
  * `<input>` checkbox or radio). A box under `size` still passes when a
  * `size` square centred on it, moved inside the viewport, is all hit (a 5x5
  * grid inset 1px) by the element, its descendants (`::before` / `::after`
- * count), or a checkbox's or radio's labels; failing that, any such square
+ * count), or a checkbox's or radio's labels (the rounded corners of a
+ * `::before` / `::after` may show an ancestor: the grid's outer points, the
+ * middle of each side excepted); failing that, any such square
  * holding the box's centre (a stretched link: a title whose `::after` covers
  * its card, off-centre in it); a floating layer over part of
  * the square is measured through. An element that is off screen, clipped by
@@ -150,6 +152,28 @@ export async function tapTargetVerdict(
 	// Whether `hit` is the target, inside it, or inside one of its labels.
 	const owns = (el: Element, labels: HTMLLabelElement[], hit: Element) =>
 		el.contains(hit) || labels.some((l) => l.contains(hit));
+	// Whether a pseudo-element of the target (or of its label) is rounded:
+	// rounded corners are cut out of hit testing.
+	const rounded = (el: Element) =>
+		[el, ...labelsOf(el)].some((e) =>
+			['::before', '::after'].some((p) => {
+				const s = getComputedStyle(e, p);
+				return (
+					!/^(none|normal)$/.test(s.content) &&
+					[
+						s.borderTopLeftRadius,
+						s.borderTopRightRadius,
+						s.borderBottomLeftRadius,
+						s.borderBottomRightRadius,
+					].some((r) => Number.parseFloat(r) > 0)
+				);
+			}),
+		);
+	// Whether a miss at an outer point of the square, off the middle of its
+	// side, is such a corner showing what is behind: an ancestor, never a
+	// neighbour. A rounded 44px box is `large`; so is a rounded hit area.
+	const cutCorner = (el: Element, hit: Element) =>
+		hit.contains(el) && rounded(el);
 	// The elements on top at the points of the 5x5 grid inset 1px that miss
 	// the target (`null`: nothing there).
 	const misses = (el: Element, x0: number, y0: number) => {
@@ -161,7 +185,10 @@ export async function tapTargetVerdict(
 					x0 + 1 + (i * (size - 2)) / 4,
 					y0 + 1 + (j * (size - 2)) / 4,
 				);
-				if (!hit || !owns(el, labels, hit)) out.push(hit);
+				if (hit && owns(el, labels, hit)) continue;
+				const outer = i % 4 === 0 || j % 4 === 0;
+				if (hit && outer && i !== 2 && j !== 2 && cutCorner(el, hit)) continue;
+				out.push(hit);
 			}
 		}
 		return out;
@@ -411,7 +438,10 @@ export async function tapTargetVerdict(
 				const cornerFails = [1, size - 1].some((a) =>
 					[1, size - 1].some((b) => {
 						const hit = document.elementFromPoint(x + a, y + b);
-						return !hit || !(owns(el, labels, hit) || inLayer(el, hit));
+						return (
+							!hit ||
+							!(owns(el, labels, hit) || cutCorner(el, hit) || inLayer(el, hit))
+						);
 					}),
 				);
 				if (cornerFails) continue;
